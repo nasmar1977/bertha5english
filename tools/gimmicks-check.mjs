@@ -16,7 +16,7 @@
 //                einer Seite melden, steht unten in HAKEN: Fällt eine weg, fällt es auf.
 //   Kommentare zählen nicht: Eine auskommentierte Einbindung ist keine.
 //   abgleich     Was gimmicks.js aus index.html wiederholt, muss dort genauso stehen: Speicher-Schlüssel,
-//                Server-Adresse der Liste „Gerade da“, Punkte je Antwort, Länge der Serie, Takt der Liste.
+//                Server-Adresse der Liste „Gerade da“, Tiere der anonymen Namen, Punkte je Antwort, Länge der Serie, Takt der Liste.
 // =====================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -89,7 +89,9 @@ const PAARE = [   // [Name in gimmicks.js, Name in index.html, was es ist]
   ['PUNKTE_KEY', 'PUNKTE_KEY', 'Speicher der Punkte'],
   ['NAME_KEY', 'NAME_KEY', 'Speicher des Vornamens'],
   ['GERAET_KEY', 'DEVICE_KEY', 'Speicher der Geräte-Kennung'],
-  ['AUS_KEY', 'PRESENCE_OFF_KEY', 'Speicher „Liste ausgeschaltet“'],
+  ['AUS_KEY', 'PRESENCE_OFF_KEY', 'Speicher „Liste ausgeblendet“'],
+  ['ANON_TIERE', 'ANON_TIERE', 'Tiere der anonymen Namen'],
+  ['LISTE_NEU_KEY', 'LISTE_NEU_KEY', 'Speicher „unter den neuen Regeln der Liste entschieden“'],
   ['DA_API', 'PRESENCE_API', 'Server-Adresse der Liste „Gerade da“'],
   ['PUNKTE_JE_ANTWORT', 'PUNKTE_JE_ANTWORT', 'Punkte je richtiger Antwort'],
   ['SERIE_ZIEL', 'SERIE_ZIEL', 'Richtige in Folge bis zum großen Konfetti'],

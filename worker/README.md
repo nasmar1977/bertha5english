@@ -387,9 +387,16 @@ SELECT substr(tag,1,7) AS monat, MAX(name) AS kind, ROUND(SUM(aktive)*20/60.0) A
 
 ### Was die Zahlen nicht sagen
 
-- **Nur Kinder mit eingeschalteter Liste werden gezählt.** Wer den Schalter 👥
-  ausgeschaltet oder „Lieber nicht anzeigen" geklickt hat, meldet sich nie beim
-  Worker — und soll das auch nicht, sonst wäre der Schalter eine Attrappe.
+- **Gezählt wird jedes Gerät mit Namen oder Tiernamen** (seit App-Version 2.57.0),
+  auch wenn es die Liste mit 👥/🙈 nur ausgeblendet hat. Nie melden sich Geräte
+  ohne Namen (früher „Lieber nicht anzeigen", seit 2.57.0 „Gar nicht in der Liste
+  stehen"); Geräte, die vor 2.57.0 mit Namen
+  ausgeschaltet hatten, schweigen, bis sie auf der Startseite neu gefragt wurden.
+- **Anonyme Kinder heißen „Igel 23“ & Co.** und bekommen bei jedem erneuten
+  Anonym-Wählen ein neues Tier. In den Abfragen nach `lower(name)` zerfällt ein
+  solches Kind deshalb in mehrere Zeilen; für die Übezeit pro Gerät `id` statt
+  `lower(name)` nehmen. Anonym ist es gegenüber den anderen Kindern – in
+  `nutzung` steht zur Geräte-ID an früheren Tagen weiter der damalige Name.
 - **Gezählt wird nach Vorname.** Wer auf Tablet und Laptop übt, erscheint
   einmal — die Übezeiten beider Geräte werden addiert. Zwei Kinder mit
   demselben Vornamen wären dagegen eins; für `pro Gerät` statt `pro Kind`

@@ -97,10 +97,10 @@ Die Zahl der Melde-Stellen gehört in `HAKEN` in `tools/gimmicks-check.mjs`.
     Ein Fehler setzt die Serie auf null, und zwar sofort beim ersten Fehlgriff eines Schritts (nicht erst bei
     „Weiter“ – sonst ließe er sich mit „Beenden“ wegklicken); beim Übersetzen ist „Nochmal üben“ der Fehler.
     Läuft gerade schon ein Regen, bleibt die Belohnung stehen, und die Leiste sagt kurz Bescheid.
-  - **„Gerade da“:** dieselbe Liste und derselbe Server wie im Haupttrainer. Gesendet wird nur, wenn dort ein Vorname
-    eingetragen wurde und die Liste nicht ausgeschaltet ist; die Unterseiten fragen nie selbst nach einem Namen.
-    Vor jedem Senden sehen Unterseiten und Haupttrainer frisch nach: Wird die Liste auf einer Seite ausgeschaltet,
-    hört auch jede andere offene Seite sofort auf zu senden. Breit steht die Liste links neben der Seite, sonst
+  - **„Gerade da“:** dieselbe Liste und derselbe Server wie im Haupttrainer. Gesendet wird, solange dort ein Vorname
+    oder ein Tiername (anonym, „Igel 23“) eingetragen ist – seit 2.57.0 auch bei ausgeblendeter Liste (👥/🙈 blendet nur
+    aus); die Unterseiten fragen nie selbst nach einem Namen. Vor jedem Senden sehen Unterseiten und Haupttrainer frisch
+    nach: Ändert sich der Name oder wird er gelöscht, gilt das sofort auf jeder offenen Seite. Breit steht die Liste links neben der Seite, sonst
     klappt sie unter dem Knopf auf.
   - **Nachtmodus:** nach 5 Richtigen in Folge umschaltbar, wie im Haupttrainer.
   - **Was sich die Leiste merkt:** Serie, verdiente Belohnung und Nachtmodus gelten, solange das Fenster offen ist –
@@ -456,6 +456,24 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 - **Enter/Space:** Antwort prüfen / Weiter
 
 ## 📝 Changelog
+
+### Version 2.57.0 (20.12.2026)
+- **„Gerade da“ anonym:** Die Namensfrage bietet „🦔 Lieber anonym bleiben“ statt „Lieber nicht anzeigen“: Der Name wird
+  ein Tier mit Zahl („Igel 23“, `ANON_TIERE`, 20 Tiere × 10–99), bei jedem erneuten Wählen ein neuer – so wird daraus
+  keine feste Zuordnung. Ein echter Vorname ersetzt ihn wieder (eigene Zeile antippen). Alle Seiten erkennen anonyme
+  Namen am Muster und zeigen sie kursiv mit Tier. `ANON_TIERE` steht in index.html und gimmicks.js (gimmicks-check
+  vergleicht). Der Worker braucht keine Änderung.
+- **Der Schalter 👥/🙈 blendet nur noch aus** (`vokabelAnwesenheitAus`): Gesendet wird, solange ein Name oder Tiername da
+  ist. Bisher hieß „aus“: nichts senden. Geräte, die früher „Lieber nicht anzeigen“ gewählt haben (ausgeblendet und ohne
+  Namen), senden weiterhin nichts und werden nicht erneut gefragt, bis sie 👥 antippen.
+- Geräte, die mit Namen „aus“ gewählt hatten (damals: nichts senden), werden auf der Startseite einmal neu gefragt
+  (Hinweis über der Namensfrage) und senden bis dahin nirgends (`vokabelListeNeu`, auch in gimmicks.js).
+- Anonyme Tiernamen werden in der Liste nie mit gleichnamigen zusammengezogen (Schlüssel mit Geräte-ID); das Tier-Emoji
+  ist für Screenreader ausgeblendet. „Liste ausschalten“ heißt jetzt „Liste ausblenden“. Namensfrage mit „oder“ und
+  „Zurück – so lassen“.
+- **Ganz raus:** In der Namensfrage steht klein „Gar nicht in der Liste stehen“ (`garNichtInDerListe`): löscht den Namen,
+  blendet aus – dann wird nichts gesendet, auch keine Übungszeit. Über 👥 jederzeit wieder rein (die Namensfrage kommt).
+  Das ist der Widerruf für die Datenschutzerklärung.
 
 ### Version 2.56.0 (20.12.2026)
 - **Neu-Punkte** (`NEU_DINGE`, `neuAuffrischen`, localStorage `paukiNeuGesehen`), drei Ebenen, jede zählt nur ihre

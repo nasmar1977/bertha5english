@@ -2714,14 +2714,28 @@
         }
         .name-input:focus { border-color: #667eea; }
 
-        .name-skip {
-            display: inline-block;
-            margin-top: 14px;
-            color: #9aa0ae;
-            font-size: 0.85em;
-            text-decoration: underline;
-            cursor: pointer;
-        }
+        .name-anon { font: inherit; font-size: 0.95em; margin-top: 14px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+            background: #f3f0ff; color: #5a4fcf; border: 2px solid #d9d2ff; }
+        .name-anon:hover { background: #ebe5ff; }
+        .name-anon-info { color: #666; font-size: 0.8em; margin-top: 6px; }
+        .name-oder { color: #888; font-size: 0.85em; margin-top: 10px; }
+        .header h1.name-titel { color: #333; text-shadow: none; }
+        .header p.name-unter { color: #666; margin-top: 10px; }
+        body.april-dark .header p.name-unter { color: #b0bec5; }
+        body.april-dark .header h1.name-titel { color: #e8eaf6; }
+        .name-neu-hinweis { color: #5a4fcf; background: #f3f0ff; border-radius: 10px; padding: 8px 12px; margin: 10px auto 0; max-width: 420px; font-size: 0.9em; }
+        body.april-dark .name-neu-hinweis { color: #c4b5fd; background: #2d2a4a; }
+        .name-raus { font: inherit; font-size: 0.75em; margin-top: 14px; background: none; border: 0; color: #888; text-decoration: underline; cursor: pointer; }
+        body.april-dark .name-raus { color: #8b93a7; }
+        .name-zurueck { font: inherit; font-size: 0.85em; margin-top: 12px; background: none; border: 0; color: #666; text-decoration: underline; cursor: pointer; }
+        body.april-dark .name-zurueck { color: #9ca3af; }
+        .name-anon-jetzt { color: #5a4fcf; margin-top: 8px; font-weight: bold; }
+        body.april-dark .name-anon { background: #2d2a4a; color: #c4b5fd; border-color: #4c4580; }
+        body.april-dark .name-anon-info { color: #9ca3af; }
+        body.april-dark .name-anon-jetzt { color: #c4b5fd; }
+        .presence-row.anonym .presence-name { font-style: italic; color: #6b7085; }
+        .presence-row.self.anonym .presence-name { color: #5a4fcf; }
+        body.april-dark .presence-row.anonym .presence-name { color: #9ca3af; }
 
         body.april-dark .name-input { background: #1e2030; border-color: #2d3142; color: #e8eaf6; }
         body.april-dark .name-input:focus { border-color: #5e35b1; }
@@ -3259,20 +3273,26 @@
         <div class="presence-title">Gerade da</div>
         <div id="presenceList"></div>
         <div class="presence-note" id="presenceNote">Beispiel&shy;daten &ndash; noch kein Server</div>
-        <span class="presence-aus" id="presenceAus" onclick="presenceAusschalten(event)" style="display: none;">Liste ausschalten</span>
+        <span class="presence-aus" id="presenceAus" onclick="presenceAusschalten(event)" style="display: none;">Liste ausblenden</span>
     </div>
 
     <!-- VORNAME — einmalig beim ersten Start, nach dem Changelog -->
     <div class="game-container" id="nameSplash" style="display: none;">
         <div class="header">
-            <h1 style="color: #333;">Wie hei&szlig;t du?</h1>
-            <p style="color: #666; margin-top: 10px;">Dein Vorname steht dann links in der Liste &ndash;<br>so sehen die anderen, dass du da bist.</p>
+            <h1 class="name-titel">Wie hei&szlig;t du?</h1>
+            <p class="name-unter">Dein Vorname steht dann in der Liste &bdquo;Gerade da&ldquo; &ndash;<br>so sehen die anderen, dass du da bist.</p>
+            <p id="nameNeuHinweis" class="name-neu-hinweis" hidden>Neu: Der Knopf 🙈 blendet nur noch <i>deine</i> Liste aus &ndash; die anderen sehen dich trotzdem. Magst du lieber anonym sein?</p>
+            <p id="nameAnonJetzt" class="name-anon-jetzt" hidden></p>
         </div>
         <div style="text-align: center; padding: 10px 20px 0;">
             <input type="text" id="nameInput" class="name-input" maxlength="16" placeholder="Vorname" autocomplete="off" spellcheck="false" data-vorschlag-ok>
             <div id="nameHint" style="color: #f5576c; font-size: 0.85em; height: 1.2em; margin-top: 6px;"></div>
             <button class="btn btn-check" onclick="saveMyName()" style="margin-top: 10px; font-size: 1.1em;">Los geht&rsquo;s</button>
-            <div><span class="name-skip" onclick="skipMyName()">Lieber nicht anzeigen</span></div>
+            <div class="name-oder">oder</div>
+            <div><button type="button" class="name-anon" onclick="anonymWerden()"><span aria-hidden="true">🦔 </span>Lieber anonym bleiben</button></div>
+            <div class="name-anon-info">Dann stehst du als Tier mit Zahl in der Liste, zum Beispiel &bdquo;Igel 23&ldquo;. Tippst du später wieder hierauf, bekommst du ein neues Tier.</div>
+            <div><button type="button" class="name-zurueck" id="nameZurueck" onclick="nameZurueck()" hidden>Zurück &ndash; so lassen</button></div>
+            <div><button type="button" class="name-raus" onclick="garNichtInDerListe()">Gar nicht in der Liste stehen</button></div>
         </div>
     </div>
 
@@ -8410,9 +8430,17 @@
         // CHANGELOG SPLASH – shown once per version
         // ===================================================================
 
-        const APP_VERSION = '2.56.0';
+        const APP_VERSION = '2.57.0';
 
         const changelogEntries = [
+            {
+                version: '2.57.0',
+                date: '20.12.2026',
+                items: [
+                    '<b>Anonym in „Gerade da“:</b> Du willst deinen Namen nicht zeigen? Tipp auf „🦔 Lieber anonym bleiben“ – dann stehst du als Tier in der Liste, z. B. „🦔 Igel 23“. Tipp auf deine Zeile in der Liste, um das zu ändern.',
+                    'Der Knopf 👥 / 🙈 blendet die Liste nur noch aus – die anderen sehen dich trotzdem. Wer gar nicht in der Liste stehen will, tippt bei der Namensfrage auf „Gar nicht in der Liste stehen“.'
+                ]
+            },
             {
                 version: '2.56.0',
                 date: '20.12.2026',
@@ -9499,9 +9527,8 @@
         // ===================================================================
         // ANWESENHEIT — wer ist gerade da
         //
-        // Stand: nur die Oberfläche. Es gibt noch KEINEN Server, also liefert
-        // fetchPresence() Platzhalter. Wenn später eine Gegenstelle dazukommt,
-        // ist das die einzige Funktion, die sich ändert — Rückgabeform:
+        // Server: der Worker unter PRESENCE_API (Quelltext in worker/). Ohne Adresse liefert
+        // fetchPresence() Platzhalter — Rückgabeform:
         //     [{ name: 'Anton', lastSeen: <ms seit 1970>, self: false }, …]
         // Schlägt sie fehl (Flugmodus, Server weg), bleibt die App vollständig
         // benutzbar; unter der Liste steht dann „keine Verbindung".
@@ -9509,7 +9536,22 @@
         // ===================================================================
         const NAME_KEY = 'vokabelVorname';
         const DEVICE_KEY = 'vokabelGeraeteId';
-        const PRESENCE_OFF_KEY = 'vokabelAnwesenheitAus';
+        const PRESENCE_OFF_KEY = 'vokabelAnwesenheitAus';   // „1“ = Liste ausgeblendet (gesendet wird trotzdem, solange ein Name da ist)
+        // Bis 2.56 hieß „aus“: nichts senden. Wer damals mit Namen ausgeschaltet hat, wird einmal neu gefragt und sendet bis
+        // dahin nichts. „1“ = unter den neuen Regeln entschieden (Name, anonym, ein-/ausgeblendet). Auch in gimmicks.js.
+        const LISTE_NEU_KEY = 'vokabelListeNeu';
+        // Anonym: Tier + Zahl (10–99) statt Vorname, z. B. „Igel 23“. Dieselbe Liste steht in gimmicks.js (ANON_TIERE) –
+        // alle Seiten erkennen daran anonyme Zeilen und zeigen sie mit Tier und kursiv.
+        const ANON_TIERE = 'Igel:🦔,Fuchs:🦊,Eule:🦉,Biber:🦫,Otter:🦦,Dachs:🦡,Panda:🐼,Koala:🐨,Pinguin:🐧,Frosch:🐸,Hase:🐰,Wal:🐳,Delfin:🐬,Krake:🐙,Faultier:🦥,Lama:🦙,Zebra:🦓,Giraffe:🦒,Tiger:🐯,Wolf:🐺';
+        const ANON_LISTE = ANON_TIERE.split(',').map(t => t.split(':'));
+        const ANON_MUSTER = new RegExp('^(' + ANON_LISTE.map(t => t[0]).join('|') + ') [1-9][0-9]$');
+        const istAnonym = n => ANON_MUSTER.test(n || '');
+        const anonTier = n => { const t = ANON_LISTE.find(x => (n || '').startsWith(x[0] + ' ')); return t ? t[1] : ''; };
+        function neuerAnonymName(alt) {   // jedes Mal ein neuer – so wird aus dem Tiernamen nie eine feste Zuordnung
+            let n;
+            do { const t = ANON_LISTE[Math.floor(Math.random() * ANON_LISTE.length)]; n = t[0] + ' ' + (10 + Math.floor(Math.random() * 90)); } while (n === alt);
+            return n;
+        }
         const PRESENCE_REFRESH_MS = 20000;   // Takt der Liste
         const PRESENCE_ONLINE_MS = 120000;   // bis hierher gilt jemand als „online"
         const PRESENCE_FENSTER_MS = 7 * 24 * 60 * 60 * 1000;   // so weit zurück zeigt die Liste
@@ -9538,6 +9580,12 @@
         function presenceSchmal() {
             return window.matchMedia('(max-width: 1180px)').matches;
         }
+
+        let listeNeuJetzt = false;   // gilt für diese Seite auch, wenn sich der Speicher nicht schreiben lässt
+        function listeNeuMerken() { listeNeuJetzt = true; try { localStorage.setItem(LISTE_NEU_KEY, '1'); } catch (e) { } }
+        function listeNeuEntschieden() { if (listeNeuJetzt) return true; try { return localStorage.getItem(LISTE_NEU_KEY) === '1'; } catch (e) { return true; } }
+        // Name da, aber noch mit altem „aus“ (= damals: nichts senden) und noch nicht neu gefragt → still bleiben
+        const presenceAltAus = () => !!myName && presenceOff && !listeNeuEntschieden();
 
         function loadPresencePrefs() {
             try {
@@ -9606,6 +9654,7 @@
                         name: e.name,
                         lastSeen: e.lastSeen + versatz,
                         self: e.id === id,
+                        id: e.id,
                     }))
                     .filter(e => (Date.now() - e.lastSeen) < PRESENCE_FENSTER_MS)
             );
@@ -9617,7 +9666,8 @@
         function buendleNachName(liste) {
             const nach = new Map();
             liste.forEach(e => {
-                const schluessel = (e.name || '').toLocaleLowerCase('de-DE');
+                // anonyme Tiernamen nie zusammenziehen – jedes Gerät hat ja sein eigenes Tier
+                const schluessel = (e.name || '').toLocaleLowerCase('de-DE') + (istAnonym(e.name) ? '|' + (e.id || '') : '');
                 const da = nach.get(schluessel);
                 if (!da) {
                     nach.set(schluessel, { name: e.name, lastSeen: e.lastSeen, self: !!e.self });
@@ -9650,14 +9700,18 @@
                 const row = document.createElement('div');
                 row.className = 'presence-row'
                     + (Date.now() - p.lastSeen < PRESENCE_ONLINE_MS ? ' online' : '')
-                    + (p.self ? ' self' : '');
+                    + (p.self ? ' self' : '')
+                    + (istAnonym(p.name) ? ' anonym' : '');
 
                 const dot = document.createElement('span');
                 dot.className = 'presence-dot';
 
                 const name = document.createElement('span');
                 name.className = 'presence-name';
-                name.textContent = p.name;          // bewusst textContent, nicht innerHTML
+                if (istAnonym(p.name)) {             // Tier nur fürs Auge, vorgelesen wird „Igel 23“
+                    const t = document.createElement('span'); t.setAttribute('aria-hidden', 'true'); t.textContent = anonTier(p.name) + ' ';
+                    name.append(t, p.name);
+                } else name.textContent = p.name;   // bewusst textContent, nicht innerHTML
 
                 const zeit = document.createElement('span');
                 zeit.className = 'presence-time';
@@ -9668,8 +9722,8 @@
                 row.appendChild(zeit);
 
                 if (p.self) {                        // eigener Name: Klick ändert ihn
-                    row.title = 'Klick: anderen Vornamen eintragen';
-                    row.addEventListener('click', () => openNameSplash());
+                    row.title = istAnonym(p.name) ? 'Klick: Vornamen eintragen oder neues Tier' : 'Klick: anderen Vornamen eintragen';
+                    row.addEventListener('click', () => { presenceZuklappen(); openNameSplash(); });
                 }
                 box.appendChild(row);
             });
@@ -9682,23 +9736,24 @@
             el.style.display = text ? 'block' : 'none';
         }
 
-        // Die Unterseiten (gimmicks.js) und ein zweites Fenster können die Liste aus- und einschalten. Vor jedem Senden
-        // wird deshalb frisch nachgesehen; „aus“ heißt ab sofort: Es wird nichts mehr gesendet.
-        // Liefert true, wenn sich etwas geändert hat – dann ist schon gestoppt oder neu gestartet.
+        // Die Unterseiten (gimmicks.js) und ein zweites Fenster können die Liste ein- und ausblenden oder den Namen ändern.
+        // Vor jedem Senden wird deshalb frisch nachgesehen. Gesendet wird, solange ein Name (oder Tiername) da ist;
+        // „aus“ blendet nur die Liste aus. Liefert true, wenn der Name sich geändert hat – dann ist schon neu gestartet.
         function presenceAbgleichen() {
             if (presenceOhneSpeicher) return false;
             let aus, name;
             try { aus = localStorage.getItem(PRESENCE_OFF_KEY) === '1'; name = localStorage.getItem(NAME_KEY) || ''; } catch (e) { return false; }
-            if (aus === presenceOff && name === myName) return false;
-            presenceOff = aus; myName = name;
-            if (presenceOff || !myName) stopPresence(); else startPresence();
+            if (aus !== presenceOff) { presenceOff = aus; if (presenceOff) presenceOffen = false; updatePresenceSicht(); updatePresenceToggle(); }
+            if (name === myName) return false;
+            myName = name;
+            if (!myName) stopPresence(); else startPresence();
             return true;
         }
         window.addEventListener('storage', e => { if (e.key === PRESENCE_OFF_KEY || e.key === NAME_KEY || e.key === null) presenceAbgleichen(); });
         window.addEventListener('pageshow', e => { if (e.persisted) presenceAbgleichen(); });
 
         async function refreshPresence() {
-            if (presenceAbgleichen() || presenceOff || !myName) return;
+            if (presenceAbgleichen() || !myName || presenceAltAus()) return;
             try {
                 renderPresence(await fetchPresence());
                 setPresenceNote(PRESENCE_NOTE);
@@ -9708,9 +9763,9 @@
         }
 
         function startPresence() {
-            if (!document.getElementById('presencePanel')) return;
+            if (!document.getElementById('presencePanel') || presenceAltAus()) return;
             refreshPresence();
-            if (presenceOff || !myName) return;      // der Abgleich darin hat gerade gestoppt
+            if (!myName) return;                     // der Abgleich darin hat gerade gestoppt
             if (presenceTimer) clearInterval(presenceTimer);
             presenceTimer = setInterval(refreshPresence, PRESENCE_REFRESH_MS);
             updatePresenceSicht();
@@ -9728,7 +9783,7 @@
         function updatePresenceSicht() {
             const panel = document.getElementById('presencePanel');
             if (!panel) return;
-            const laeuft = !presenceOff && !!myName && !!presenceTimer;
+            const laeuft = !presenceOff && !!myName && !!presenceTimer;   // gesendet wird auch bei presenceOff – nur nicht gezeigt
             panel.style.display = laeuft ? 'block' : 'none';
             panel.classList.toggle('mobil-offen', laeuft && presenceSchmal() && presenceOffen);
             const aus = document.getElementById('presenceAus');
@@ -9754,11 +9809,13 @@
             updatePresenceSicht();
         }
 
-        function presenceAusschalten(e) {
+        function presenceAusschalten(e) {    // blendet nur aus – der Herzschlag läuft weiter
             if (e) e.stopPropagation();
             presenceOff = true;
+            listeNeuMerken();
             savePresencePrefs();
-            stopPresence();
+            presenceZuklappen();
+            updatePresenceToggle();
         }
 
         // Tippen irgendwo sonst schließt das Fenster wieder.
@@ -9776,24 +9833,30 @@
             btn.classList.toggle('off', presenceOff);
             document.getElementById('presenceToggleIcon').textContent = presenceOff ? '\uD83D\uDE48' : '\uD83D\uDC65';
             document.getElementById('presenceToggleTip').textContent = presenceOff
-                ? 'Die Liste „Gerade da" ist aus. Klick, um sie einzublenden.'
+                ? 'Die Liste „Gerade da" ist ausgeblendet – die anderen sehen dich trotzdem. Klick, um sie einzublenden.'
                 : presenceSchmal()
                     ? 'Klick zeigt dir kurz, wer gerade übt.'
                     : 'Die Liste „Gerade da" ist an. Klick, um sie auszublenden.';
         }
 
         function togglePresence() {
+            // altes 🙈 mit Namen: erst die gestellte Frage beantworten (sonst ginge der echte Name raus, bevor „anonym?“ beantwortet ist)
+            if (presenceAltAus()) {
+                if (document.getElementById('nameSplash').style.display !== 'block') openNameSplash();
+                return;
+            }
             // an, aber (nicht mehr) mit Vornamen – etwa weil er anderswo gelöscht wurde: erst fragen.
             // Steht die Frage schon da (erster Start), bleibt sie einfach stehen.
             if (!presenceOff && !myName) {
                 if (document.getElementById('nameSplash').style.display !== 'block') openNameSplash();
                 return;
             }
-            if (presenceOff) {                       // aus → an
+            if (presenceOff) {                       // ausgeblendet → einblenden
                 presenceOff = false;
+                listeNeuMerken();
                 savePresencePrefs();
                 if (!myName) { openNameSplash(); return; }   // noch kein Name: erst fragen
-                startPresence();
+                if (!presenceTimer) startPresence(); else { refreshPresence(); updatePresenceSicht(); updatePresenceToggle(); }
                 if (presenceSchmal()) presenceAufklappen();
                 return;
             }
@@ -9801,9 +9864,11 @@
                 if (presenceOffen) presenceZuklappen(); else presenceAufklappen();
                 return;
             }
-            presenceOff = true;                      // breit: ganz abschalten
+            presenceOff = true;                      // breit: ausblenden (gesendet wird weiter)
+            listeNeuMerken();
             savePresencePrefs();
-            stopPresence();
+            updatePresenceSicht();
+            updatePresenceToggle();
         }
 
         // --- Vornamen-Frage --------------------------------------------------
@@ -9827,8 +9892,19 @@
             nameReturnEl.style.display = 'none';
             document.getElementById('nameSplash').style.display = 'block';
             const feld = document.getElementById('nameInput');
-            feld.value = myName;
+            feld.value = istAnonym(myName) ? '' : myName;
             document.getElementById('nameHint').textContent = '';
+            const jetzt = document.getElementById('nameAnonJetzt');
+            jetzt.hidden = !istAnonym(myName);
+            jetzt.textContent = '';
+            if (istAnonym(myName)) {
+                jetzt.append('Gerade bist du anonym dabei: ');
+                const t = document.createElement('span'); t.setAttribute('aria-hidden', 'true'); t.textContent = anonTier(myName) + ' ';
+                jetzt.append(t, myName);
+            }
+            const alt = presenceAltAus();
+            document.getElementById('nameNeuHinweis').hidden = !alt;
+            document.getElementById('nameZurueck').hidden = !myName || alt;   // ohne Namen gibt es kein „so lassen“
             setTimeout(() => { feld.focus(); feld.select(); }, 50);
         }
 
@@ -9849,24 +9925,50 @@
             }
             myName = wert;
             presenceOff = false;
+            listeNeuMerken();
             savePresencePrefs();
             closeNameSplash();
             startPresence();
             if (presenceSchmal()) presenceAufklappen();
         }
 
-        function skipMyName() {
+        // Anonym bleiben: ein Tiername mit Zahl, bei jedem Klick ein neuer. Ein echter Vorname ersetzt ihn wieder.
+        function anonymWerden() {
+            myName = neuerAnonymName(myName);
+            presenceOff = false;
+            listeNeuMerken();
+            savePresencePrefs();
+            closeNameSplash();
+            startPresence();
+            if (presenceSchmal()) presenceAufklappen();
+        }
+
+        // Ganz raus: kein Name, nichts wird gesendet (auch keine Übungszeit). Über 👥 jederzeit wieder rein (dann wird gefragt).
+        function garNichtInDerListe() {
+            myName = '';
             presenceOff = true;
+            listeNeuMerken();
+            try { localStorage.removeItem(NAME_KEY); } catch (e) { }
             savePresencePrefs();
             closeNameSplash();
             stopPresence();
         }
 
-        // Beim Start: Name bekannt oder Liste abgeschaltet? Sonst einmal fragen.
+        // „Zurück – so lassen“: Name bleibt, wie er ist
+        function nameZurueck() {
+            listeNeuMerken();
+            closeNameSplash();
+            if (myName && !presenceTimer) startPresence();
+        }
+
+        // Beim Start: Name (oder Tiername) da → senden. Sonst einmal fragen – außer bei Geräten, die vor 2.57.0
+        // „Lieber nicht anzeigen“ gewählt haben (ausgeblendet, ohne Namen): Die bleiben still, bis sie selbst 👥 antippen.
+        // Mit Namen, aber damals ausgeschaltet: einmal neu fragen (bis dahin wird nichts gesendet).
         function maybeAskName() {
             updatePresenceToggle();
+            if (presenceAltAus()) { openNameSplash(document.getElementById('languageSelection')); return; }
+            if (myName) { if (!presenceOff) listeNeuMerken(); startPresence(); return; }
             if (presenceOff) return;
-            if (myName) { startPresence(); return; }
             openNameSplash(document.getElementById('languageSelection'));
         }
 
@@ -18111,6 +18213,6 @@
         document.getElementById('clearBtn').addEventListener('click', clearAnswer);
         document.getElementById('continueBtn').addEventListener('click', continueToNextWord);
     </script>
-<script src="gimmicks.js?v=307fdf4b" data-gim="haupt"></script>
+<script src="gimmicks.js?v=995d5567" data-gim="haupt"></script>
 </body>
 </html>

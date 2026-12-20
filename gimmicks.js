@@ -110,6 +110,8 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 .gim-da .zeile.online .punkt{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
 .gim-da .name{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gim-da .zeile.ich .name{font-weight:700;color:#5a4fcf}
+.gim-da .zeile.anonym .name{font-style:italic;color:#6b7085}
+.gim-da .zeile.ich.anonym .name{color:#5a4fcf}
 .gim-da .zeit{flex:0 0 auto;color:#9aa0ae;font-size:12px}
 .gim-da .notiz{margin-top:10px;padding-top:8px;border-top:1px solid #ececf2;font-size:11px;color:#9aa0ae;text-align:center}
 .gim-da .notiz:empty{display:none}
@@ -601,15 +603,24 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 
   // ===================================================================
   // Unterseiten: „Gerade da“ – dieselbe Liste und derselbe Server wie im Haupttrainer (worker/README.md).
-  // Gesendet wird nur, wenn dort ein Vorname eingetragen wurde und die Liste nicht ausgeschaltet ist.
+  // Gesendet wird, solange dort ein Vorname oder Tiername (anonym) eingetragen ist – auch bei ausgeblendeter Liste.
+  // Ausnahme: Name aus der Zeit vor 2.57.0, als „aus“ noch „nichts senden“ hieß und noch nicht neu gefragt (LISTE_NEU_KEY).
   // Schlägt die Verbindung fehl, steht unter der Liste „keine Verbindung“; die Seite läuft unverändert weiter.
   // ===================================================================
-  const NAME_KEY = 'vokabelVorname', GERAET_KEY = 'vokabelGeraeteId', AUS_KEY = 'vokabelAnwesenheitAus';
+  const NAME_KEY = 'vokabelVorname', GERAET_KEY = 'vokabelGeraeteId', AUS_KEY = 'vokabelAnwesenheitAus';   // AUS = nur ausgeblendet
+  // anonyme Namen (Tier + Zahl) – dieselbe Liste wie ANON_TIERE in index.html (gimmicks-check vergleicht)
+  const LISTE_NEU_KEY = 'vokabelListeNeu';   // wie in index.html
+  const ANON_TIERE = 'Igel:🦔,Fuchs:🦊,Eule:🦉,Biber:🦫,Otter:🦦,Dachs:🦡,Panda:🐼,Koala:🐨,Pinguin:🐧,Frosch:🐸,Hase:🐰,Wal:🐳,Delfin:🐬,Krake:🐙,Faultier:🦥,Lama:🦙,Zebra:🦓,Giraffe:🦒,Tiger:🐯,Wolf:🐺';
+  const ANON_LISTE = ANON_TIERE.split(',').map(x => x.split(':'));
+  const ANON_MUSTER = new RegExp('^(' + ANON_LISTE.map(x => x[0]).join('|') + ') [1-9][0-9]$');
+  const anonTier = n => { const x = ANON_LISTE.find(y => (n || '').startsWith(y[0] + ' ')); return x ? x[1] : ''; };
   const DA_API = 'https://bertha-presence.marcator.workers.dev/';     // dieselbe Adresse wie PRESENCE_API in index.html
   const DA_TAKT_MS = 20000, DA_ONLINE_MS = 120000, DA_FENSTER_MS = 7 * 24 * 60 * 60 * 1000, AKTIV_MS = 90000;
   let daName = '', daAus = false, daUhr = null, daOffen = false, daZu = null, daGeradeAuf = false, daKnopf = null, daBox = null;
   let daOhneSpeicher = false;              // true, sobald sich der Schalter nicht speichern ließ: Dann gilt, was diese Seite weiß
-  const daMerken = aus => { daAus = aus; if (!schreiben(AUS_KEY, aus ? '1' : '0')) daOhneSpeicher = true; };
+  const daMerken = aus => { daAus = aus; schreiben(LISTE_NEU_KEY, '1'); if (!schreiben(AUS_KEY, aus ? '1' : '0')) daOhneSpeicher = true; };
+  // Name zum Senden: leer, solange ein Name noch unter dem alten „aus“ steht und nicht neu gefragt wurde
+  const nameLesen = () => (lesen(AUS_KEY) === '1' && lesen(LISTE_NEU_KEY) !== '1') ? '' : (lesen(NAME_KEY) || '');
   const daSchmal = () => medium('(max-width: 1259px)');
   function geraeteId() {
     let id = lesen(GERAET_KEY) || '';
@@ -623,7 +634,7 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
   function buendeln(liste) {
     const nach = new Map();
     liste.forEach(e => {
-      const k = (e.name || '').toLocaleLowerCase('de-DE'), da = nach.get(k);
+      const k = (e.name || '').toLocaleLowerCase('de-DE') + (ANON_MUSTER.test(e.name || '') ? '|' + (e.id || '') : ''), da = nach.get(k);   // Tiernamen nie zusammenziehen
       if (!da) { nach.set(k, { name: e.name, lastSeen: e.lastSeen, ich: !!e.ich }); return; }
       if (e.ich) da.ich = true;
       if (e.lastSeen > da.lastSeen) { da.lastSeen = e.lastSeen; da.name = e.name; }
@@ -639,7 +650,7 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
     });
     if (!antw.ok) throw new Error('Server antwortet ' + antw.status);
     const daten = await antw.json(), versatz = Date.now() - (daten.now || Date.now());      // falsch gestellte Uhr ausgleichen
-    return buendeln((daten.liste || []).map(e => ({ name: e.name, lastSeen: e.lastSeen + versatz, ich: e.id === id })).filter(e => (Date.now() - e.lastSeen) < DA_FENSTER_MS));
+    return buendeln((daten.liste || []).map(e => ({ name: e.name, id: e.id, lastSeen: e.lastSeen + versatz, ich: e.id === id })).filter(e => (Date.now() - e.lastSeen) < DA_FENSTER_MS));
   }
   function seit(lastSeen) {
     const sek = Math.max(0, Math.round((Date.now() - lastSeen) / 1000));
@@ -652,47 +663,52 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
     const box = daBox.querySelector('.liste');
     box.textContent = '';
     liste.slice().sort((a, b) => b.lastSeen - a.lastSeen).forEach(p => {
-      const zeile = el('div', 'zeile' + (Date.now() - p.lastSeen < DA_ONLINE_MS ? ' online' : '') + (p.ich ? ' ich' : ''));
-      const name = el('span', 'name'); name.textContent = p.name;       // bewusst textContent
+      const anon = ANON_MUSTER.test(p.name || '');
+      const zeile = el('div', 'zeile' + (Date.now() - p.lastSeen < DA_ONLINE_MS ? ' online' : '') + (p.ich ? ' ich' : '') + (anon ? ' anonym' : ''));
+      const name = el('span', 'name');
+      if (anon) { const tier = el('span'); tier.setAttribute('aria-hidden', 'true'); tier.textContent = anonTier(p.name) + ' '; name.append(tier, p.name); }
+      else name.textContent = p.name;       // bewusst textContent
       const zeit = el('span', 'zeit'); zeit.textContent = seit(p.lastSeen);
       zeile.appendChild(el('span', 'punkt')); zeile.appendChild(name); zeile.appendChild(zeit);
       box.appendChild(zeile);
     });
   }
   // Vor jedem Senden frisch nachsehen: Die Liste kann inzwischen im Haupttrainer oder in einem zweiten Fenster aus- oder
-  // eingeschaltet, der Vorname gelöscht worden sein. „Aus“ heißt ab sofort: Es wird nichts mehr gesendet.
-  // Liefert true, wenn sich etwas geändert hat – dann ist schon gestoppt oder neu gestartet.
+  // eingeblendet, der Name geändert worden sein. Gesendet wird, solange ein Name (oder Tiername) da ist; „aus“ blendet
+  // nur aus. Liefert true, wenn sich der Name geändert hat – dann ist schon gestoppt oder neu gestartet.
   function daAbgleichen() {
     if (!daBox || daOhneSpeicher) return false;
-    const name = lesen(NAME_KEY) || '', aus = lesen(AUS_KEY) === '1';
-    if (name === daName && aus === daAus) return false;
-    daName = name; daAus = aus;
-    if (daAus || !daName) daStopp(); else daStart();
+    const name = nameLesen(), aus = lesen(AUS_KEY) === '1';
+    if (aus !== daAus) { daAus = aus; if (daAus) daOffen = false; daSicht(); }
+    if (name === daName) return false;
+    daName = name;
+    if (!daName) daStopp(); else daStart();
     return true;
   }
   async function daAuffrischen() {
-    if (daAbgleichen() || daAus || !daName) return;
+    if (daAbgleichen() || !daName) return;
     const notiz = daBox.querySelector('.notiz');
     try { daMalen(await daHolen()); notiz.textContent = ''; } catch (e) { notiz.textContent = 'keine Verbindung'; }
   }
-  const daLaeuft = () => !daAus && !!daName && !!daUhr;
+  const daLaeuft = () => !!daName && !!daUhr;            // Herzschlag läuft (auch ausgeblendet)
+  const daZeigen = () => daLaeuft() && !daAus;
   function daSicht() {
     if (!daBox) return;
-    daBox.classList.toggle('an', daLaeuft());
-    daBox.classList.toggle('offen', daLaeuft() && daOffen);
+    daBox.classList.toggle('an', daZeigen());
+    daBox.classList.toggle('offen', daZeigen() && daOffen);
     daKnopf.classList.toggle('aus', daAus || !daName);
     daKnopf.querySelector('.gim-z').textContent = (daAus || !daName) ? '🙈' : '👥';
     // aufgeklappt sitzt die Liste unter dem Knopf (die Leiste ist am Handy zwei Zeilen hoch)
-    const auf = daLaeuft() && daOffen && daSchmal(), r = auf ? daKnopf.getBoundingClientRect() : null;
+    const auf = daZeigen() && daOffen && daSchmal(), r = auf ? daKnopf.getBoundingClientRect() : null;
     daBox.style.top = auf ? Math.round(r.bottom + 10) + 'px' : '';
     daBox.style.right = auf ? Math.max(12, Math.round(window.innerWidth - r.right)) + 'px' : '';      // bündig unter dem Knopf, nicht am Fensterrand
-    daKnopf.setAttribute('aria-label', 'Liste „Gerade da“ – ' + (!daName ? 'noch ohne Vornamen' : daAus ? 'ausgeschaltet' : 'eingeschaltet'));
+    daKnopf.setAttribute('aria-label', 'Liste „Gerade da“ – ' + (!daName ? (lesen(NAME_KEY) ? 'erst auf der Startseite eine kurze Frage beantworten' : 'noch ohne Vornamen') : daAus ? 'ausgeblendet' : 'eingeblendet'));
     tipAuffrischen();
   }
   function daStart() {
-    if (daAus || !daName) { daSicht(); return; }
+    if (!daName) { daSicht(); return; }
     daAuffrischen();
-    if (daAus || !daName) return;            // der Abgleich darin hat gerade gestoppt
+    if (!daName) return;                     // der Abgleich darin hat gerade gestoppt
     clearInterval(daUhr);
     daUhr = setInterval(() => { if (!document.hidden) daAuffrischen(); }, DA_TAKT_MS);
     daSicht();
@@ -706,24 +722,25 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
   }
   function daZuklappen() { daOffen = false; clearTimeout(daZu); daSicht(); }
   function daBauen() {
-    daName = lesen(NAME_KEY) || ''; daAus = lesen(AUS_KEY) === '1';
+    daName = nameLesen(); daAus = lesen(AUS_KEY) === '1';
     daKnopf = el('button', 'gim-k da', '<span class="gim-z">👥</span>');
     daKnopf.type = 'button'; daKnopf.setAttribute('aria-label', 'Liste „Gerade da“');
     tipAnbinden(daKnopf, () => !daName
-      ? 'Die Liste „Gerade da“ zeigt, wer sonst gerade übt. Trag dafür einmal deinen Vornamen auf der Startseite ein.'
-      : daAus ? 'Die Liste „Gerade da“ ist aus. Tipp drauf, um sie einzublenden.'
+      ? (lesen(NAME_KEY) ? 'Schau einmal auf der Startseite vorbei – dort gibt es eine kurze Frage zur Liste „Gerade da“.'
+        : 'Die Liste „Gerade da“ zeigt, wer sonst gerade übt. Trag dafür einmal auf der Startseite deinen Vornamen ein – oder bleib anonym.')
+      : daAus ? 'Die Liste „Gerade da“ ist ausgeblendet – die anderen sehen dich trotzdem. Tipp drauf, um sie einzublenden.'
       : daSchmal() ? 'Tipp drauf: Dann siehst du kurz, wer gerade übt.' : 'Die Liste „Gerade da“ ist an. Tipp drauf, um sie auszublenden.');
-    daBox = el('div', 'gim-da', '<h6>Gerade da</h6><div class="liste"></div><div class="notiz"></div><button type="button" class="ausknopf">Liste ausschalten</button>');
+    daBox = el('div', 'gim-da', '<h6>Gerade da</h6><div class="liste"></div><div class="notiz"></div><button type="button" class="ausknopf">Liste ausblenden</button>');
     document.body.appendChild(daBox);
     daKnopf.addEventListener('click', e => {
       e.stopPropagation();
       if (!daName) { tipUmschalten(daKnopf); return; }
       tipWeg();
-      if (daAus) { daMerken(false); daStart(); if (daSchmal()) daAuf(true); return; }      // daStart hat schon geholt
+      if (daAus) { daMerken(false); if (daUhr) daAuffrischen(); else daStart(); daSicht(); if (daSchmal()) daAuf(true); return; }
       if (daSchmal()) { if (daOffen) daZuklappen(); else daAuf(); return; }
-      daMerken(true); daStopp();                                       // breit: ganz abschalten
+      daMerken(true); daOffen = false; daSicht();                      // breit: ausblenden (gesendet wird weiter)
     });
-    daBox.querySelector('.ausknopf').addEventListener('click', e => { e.stopPropagation(); daMerken(true); daStopp(); });
+    daBox.querySelector('.ausknopf').addEventListener('click', e => { e.stopPropagation(); daMerken(true); daZuklappen(); });
     document.addEventListener('click', e => {                          // Tippen irgendwo sonst schließt das Fenster
       if (!daOffen || daGeradeAuf) return;
       if (e.target.closest('.gim-da') || e.target.closest('.gim-k.da')) return;
