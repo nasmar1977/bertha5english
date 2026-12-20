@@ -457,6 +457,10 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.54.2 (20.12.2026)
+- Platzhalter-Kachel „Mathe · Bruchrechnung – kommt bald“ von der Startseite entfernt (wird nicht gebaut),
+  samt CSS `.lang-card.mathe` und `.lang-card.inaktiv`.
+
 ### Version 2.54.1 (25.11.2026)
 - Anlass: Gesamtprüfung von v2.50.0–v2.54.0 durch zwei Prüfer, danach eine Nachprüfung der Korrekturen.
 - **Perfekt-Baukasten:**
