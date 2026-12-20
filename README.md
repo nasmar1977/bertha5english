@@ -457,6 +457,11 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.54.3 (20.12.2026)
+- Ankündigung in Englisch: roter Zählpunkt (`.neu-punkt`, „2“) an der Englisch-Kachel wie bei iOS-Apps, im Untermenü
+  zwei schattierte, nicht anklickbare Kacheln (`.module-card.bald`) „6. Klasse · Theme 2“ und „Klassenarbeit 2“.
+  Beim Freischalten die Kachel ersetzen und die Zahl im Punkt herunterzählen bzw. den Punkt entfernen.
+
 ### Version 2.54.2 (20.12.2026)
 - Platzhalter-Kachel „Mathe · Bruchrechnung – kommt bald“ von der Startseite entfernt (wird nicht gebaut),
   samt CSS `.lang-card.mathe` und `.lang-card.inaktiv`.
