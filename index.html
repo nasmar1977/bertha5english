@@ -1954,6 +1954,10 @@
             display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 10px;
             background: #ff3b30; color: #fff; font-size: 0.8em; font-weight: 700;
         }
+        .bald-schild.neu-schild { background: #16a34a; }
+        .k6t2-card {
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+        }
         .set-card.arbeit-karte {
             grid-column: 1 / -1;
             background: linear-gradient(135deg, #fde68a 0%, #fca5a5 100%);
@@ -3271,7 +3275,7 @@
             <p class="pauki-unter">Was üben wir heute?</p>
         </div>
         <div class="set-selection">
-            <div class="lang-card mit-punkt" onclick="selectLanguage('english')" aria-label="English – 2 Neuigkeiten kommen bald">
+            <div class="lang-card mit-punkt" onclick="selectLanguage('english')" aria-label="English – 2 Neuigkeiten: Theme 2 ist da, Klassenarbeit 2 kommt bald">
                 <span class="neu-punkt" aria-hidden="true">2</span>
                 <div class="lang-icon">🇬🇧</div>
                 <div class="lang-title">English</div>
@@ -3358,13 +3362,13 @@
         </div>
 
         <div class="set-selection">
-            <!-- Angekündigt (Stand 20.12.2026): Inhalte folgen. Beim Freischalten Kachel ersetzen und den Punkt (.neu-punkt) an der Englisch-Kachel herunterzählen. -->
-            <div class="module-card theme1-card bald" aria-disabled="true" title="Kommt bald">
-                <div class="module-icon">📚</div>
+            <div class="module-card k6t2-card" onclick="selectEnglishTheme('k6t2')">
+                <div class="module-icon">🎉</div>
                 <div class="module-title">6. Klasse · Theme 2</div>
-                <div class="module-info">Neue Vokabeln</div>
-                <span class="bald-schild">kommt bald</span>
+                <div class="module-info">Celebrations · 30 Vokabeln + Vokabelheft</div>
+                <span class="bald-schild neu-schild">neu</span>
             </div>
+            <!-- Angekündigt (Stand 20.12.2026): Inhalte folgen. Beim Freischalten Kachel ersetzen und den Punkt (.neu-punkt) an der Englisch-Kachel entfernen. -->
             <div class="module-card klassenarbeit-card bald" aria-disabled="true" title="Kommt bald">
                 <div class="module-icon">📝</div>
                 <div class="module-title">Klassenarbeit 2</div>
@@ -3414,7 +3418,7 @@
             <div class="module-card mixed" onclick="startGame('all')">
                 <div class="module-icon">🌟</div>
                 <div class="module-title">Alle Vokabeln</div>
-                <div class="module-info">265 Vokabeln gemischt</div>
+                <div class="module-info" id="alleVokabelnInfo">Vokabeln gemischt</div>
             </div>
         </div>
 
@@ -3635,7 +3639,7 @@
             <div class="module-card vokabelheft-card" id="enVokabelheftCard" onclick="openVokabelheftEnglish()">
                 <div class="module-icon">📓</div>
                 <div class="module-title">Vokabelheft</div>
-                <div class="module-info">66 Vokabeln nachlesen, Abdeckblatt &amp; Markieren</div>
+                <div class="module-info" id="enHeftInfo">Vokabeln nachlesen, Abdeckblatt &amp; Markieren</div>
             </div>
 
             <div class="module-card hoer-card" id="enHoerCard" onclick="hdOpen()">
@@ -7401,6 +7405,78 @@
               distractors: ['lustig', 'leicht', 'harmlos', 'merkwürdig'], dvWord: 'serious' },
         ];
 
+        // Theme 2: Celebrations (6. Klasse), Buch S. 230–231 ab A9 (A1–A8 auf S. 229
+        // fehlen noch – wird ggf. nachgeschoben). Nur die fett gesetzten Einträge (30).
+        // Klammern und Apostroph → mcOnly (kein Buchstaben-Puzzle).
+        const vocabularyK6T2 = [
+
+            // Päckchen A
+            { english: 'to think of', german: 'denken an, sich ausdenken, hier: halten von', image: '💭', hint: 'Eine Meinung über etwas haben',
+              distractors: ['vergessen, hier: nicht beachten', 'sich beeilen, hetzen', 'träumen von, sich wünschen', 'zweifeln an, misstrauen'], dvWord: 'to think of' },
+            { english: 'annoying', german: 'ärgerlich, hier: nervig', image: '😤', hint: 'Wenn etwas oder jemand stört',
+              distractors: ['erfreulich, hier: angenehm', 'langweilig, öde', 'gefährlich, riskant', 'traurig, hier: enttäuschend'], dvWord: 'annoying' },
+            { english: 'embarrassing', german: 'peinlich, unangenehm', image: '😳', hint: 'Da möchte man im Boden versinken',
+              distractors: ['lustig, witzig', 'spannend, aufregend', 'gemütlich, bequem', 'ehrlich, offen'], dvWord: 'embarrassing' },
+            { english: 'person', german: 'Person', image: '🧍', hint: 'Ein einzelner Mensch',
+              distractors: ['Gruppe', 'Familie', 'Nachbar', 'Fremder'], dvWord: 'person' },
+            { english: 'worse', german: 'schlechter, schlimmer', image: '📉', hint: 'Gegenteil von „better“',
+              distractors: ['besser, schöner', 'am schlechtesten, am schlimmsten', 'genauso schlecht', 'weniger, kleiner'], dvWord: 'worse' },
+            { english: 'loud', german: 'laut', image: '🔊', hint: 'Da hält man sich die Ohren zu',
+              distractors: ['leise', 'hell', 'schnell', 'lustig'], dvWord: 'loud' },
+            { english: 'street', german: 'Straße', image: '🛣️', hint: 'Dort fahren Autos, dort wohnt man',
+              distractors: ['Weg, Pfad', 'Platz', 'Ecke', 'Brücke'], dvWord: 'street' },
+            { english: 'worst', german: 'schlechteste(r, s), schlimmste(r, s)', image: '👎', hint: 'Gegenteil von „best“',
+              distractors: ['beste(r, s), schönste(r, s)', 'letzte(r, s), hinterste(r, s)', 'kleinste(r, s), wenigste(r, s)', 'älteste(r, s), früheste(r, s)'], dvWord: 'worst' },
+            { english: 'to fill in', german: '(aus)füllen, eintragen', image: '📝', hint: 'Ein Formular vollständig machen',
+              distractors: ['(aus)schneiden, abtrennen', '(ab)schreiben, kopieren', '(durch)streichen, löschen', '(ab)geben, einreichen'], dvWord: 'to fill in' },
+            { english: 'missing', german: 'verschwunden, fehlend', image: '🔍', hint: 'Man sucht überall danach',
+              distractors: ['vorhanden, anwesend', 'versteckt, verborgen', 'verspätet, unpünktlich', 'kaputt, beschädigt'], dvWord: 'missing' },
+
+            // Päckchen B
+            { english: 'have to', german: 'müssen', image: '☝️', hint: 'Etwas tun, ob man will oder nicht',
+              distractors: ['dürfen', 'können', 'wollen', 'mögen'], dvWord: 'have to' },
+            { english: 'to compare', german: 'vergleichen', image: '⚖️', hint: 'Schauen, was gleich und was anders ist',
+              distractors: ['verbinden', 'verwechseln', 'vertauschen', 'verbessern'], dvWord: 'to compare' },
+            { english: 'bag', german: 'Tasche, hier: Tüte', image: '🛍️', hint: 'Darin trägt man Einkäufe',
+              distractors: ['Kiste, hier: Karton', 'Korb, Körbchen', 'Dose, hier: Büchse', 'Flasche, Kanne'], dvWord: 'bag' },
+            { english: 'attractive', german: 'attraktiv, verlockend', image: '✨', hint: 'Das will man unbedingt haben oder sehen',
+              distractors: ['langweilig, öde', 'hässlich, abstoßend', 'gefährlich, riskant', 'teuer, kostbar'], dvWord: 'attractive' },
+            { english: 'to get', german: 'erhalten, bekommen, hier: (hin)kommen', image: '🎁', hint: 'Etwas kriegen – oder irgendwo ankommen',
+              distractors: ['geben, schenken, hier: (weg)gehen', 'verlieren, vermissen, hier: zurückbleiben', 'schicken, senden', 'leihen, borgen, hier: ausleihen'], dvWord: 'to get' },
+            { english: 'close', german: 'nah(e)', image: '📍', hint: 'Nicht weit weg',
+              distractors: ['weit (weg), fern', 'drinnen, innen', 'hinter, dahinter', 'oben, darüber'], dvWord: 'close' },
+            { english: 'soon', german: 'bald, gleich', image: '⏳', hint: 'In kurzer Zeit',
+              distractors: ['später, nachher', 'oft, häufig', 'spät, verspätet', 'nie, niemals'], dvWord: 'soon' },
+            { english: 'lovely', german: 'schön, hübsch, hier: lecker', image: '😋', hint: 'Wenn etwas richtig gut ist',
+              distractors: ['hässlich, hier: eklig', 'verliebt, verknallt', 'bitter, hier: sauer', 'langweilig, fade'], dvWord: 'lovely' },
+            { english: 'What\'s wrong?', german: 'Was ist los?', image: '😟', hint: 'So fragt man, wenn jemand traurig aussieht',
+              distractors: ['Wie geht\'s?', 'Wie spät ist es?', 'Was machst du da?', 'Wer war das?'], mcOnly: true, dvWord: 'What\'s wrong?' },
+            { english: 'to cheer up', german: 'aufmuntern', image: '😊', hint: 'Jemanden wieder fröhlich machen',
+              distractors: ['anfeuern', 'aufregen', 'aufwecken', 'aufhalten'], dvWord: 'to cheer up' },
+
+            // Päckchen C
+            { english: 'someone', german: '(irgend)jemand, irgendwer', image: '🙋', hint: 'Eine Person – man weiß nicht, wer',
+              distractors: ['(irgend)etwas, irgendwas', 'niemand, keiner', 'jeder, alle', '(irgend)wo, irgendwohin'], dvWord: 'someone' },
+            { english: 'after that', german: 'danach', image: '➡️', hint: 'Zuerst das eine, dann …',
+              distractors: ['davor', 'dabei', 'trotzdem', 'deshalb'], dvWord: 'after that' },
+            { english: 'to cry', german: 'weinen, schreien', image: '😢', hint: 'Wenn man sehr traurig ist',
+              distractors: ['lachen, kichern', 'flüstern, murmeln', 'singen, summen', 'schlafen, träumen'], dvWord: 'to cry' },
+            { english: 'usual', german: 'gewöhnlich, üblich, normal', image: '🔁', hint: 'Wie immer',
+              distractors: ['selten, ungewöhnlich', 'besonders, seltsam', 'neu, unbekannt', 'plötzlich, unerwartet'], dvWord: 'usual' },
+            { english: 'toward(s)', german: 'in Richtung, gegenüber', image: '🧭', hint: 'Auf etwas zu',
+              distractors: ['weg von, fort', 'neben, bei', 'hinter, dahinter', 'über, oberhalb'], mcOnly: true, dvWord: 'toward(s)' },
+            { english: '(in the) beginning', german: '(am) Anfang, (zu) Beginn', image: '🎬', hint: 'Ganz am Start',
+              distractors: ['(am) Ende, (zum) Schluss', '(in der) Mitte', '(seit) gestern', '(im) Moment'], mcOnly: true, dvWord: '(in the) beginning' },
+            { english: 'at the end', german: 'am Ende', image: '🏁', hint: 'Wenn alles vorbei ist',
+              distractors: ['am Anfang', 'in der Mitte', 'zuerst', 'vorher'], dvWord: 'at the end' },
+            { english: 'next', german: 'als Nächste(r, s)', image: '⏭️', hint: 'Wer oder was gleich danach dran ist',
+              distractors: ['als Letzte(r, s)', 'als Erste(r, s)', 'vorher, zuvor', 'gleichzeitig'], dvWord: 'next' },
+            { english: 'to draw', german: 'zeichnen', image: '✏️', hint: 'Mit dem Stift ein Bild machen',
+              distractors: ['schreiben', 'radieren', 'ausschneiden', 'kleben'], dvWord: 'to draw' },
+            { english: 'ending', german: 'Ende, Schluss', image: '📖', hint: 'Wie eine Geschichte ausgeht',
+              distractors: ['Anfang, Beginn', 'Mitte, Hälfte', 'Titel, Überschrift', 'Kapitel, Abschnitt'], dvWord: 'ending' },
+        ];
+
         // Englisches Vokabelheft — alle 96 Einträge der Buchseite, auch die, die
         // nur zum Nachlesen da sind (nb: true, im Heft nicht fett). Spalte 2 führt
         // die Formen. Lautschrift steht bewusst nicht drin: zu viel fürs Auge.
@@ -7486,6 +7562,47 @@
                 { w:'to disagree', f:'', d:'nicht übereinstimmen, nicht einverstanden sein', ex:[['to agree ↔ to disagree','']] },
                 { w:'to present (sth to sb)', f:'', d:'(jdm etw) präsentieren', ex:[['Would you like to present your ideas in class?','']] },
                 { w:'serious', f:'', d:'ernst', ex:[['We forgot our tickets. – That\'s a serious problem.','']] },
+            ]},
+        ]};
+
+        // Vokabelheft Theme 2: Celebrations – nur die 30 fett gesetzten Einträge ab A9
+        // (S. 230–231), Beispielsätze aus der rechten Buchspalte.
+        vokabelheftData['en-k6t2'] = { name: '6. Klasse · Theme 2: Celebrations', packets: [
+            { label: 'A', rows: [
+                { w:'to think of', f:'_simple past:_ thought of', d:'denken an, sich ausdenken, _hier:_ halten von', ex:[['What do you think of the film?','']] },
+                { w:'annoying', f:'', d:'ärgerlich, _hier:_ nervig', ex:[['My little sister can be really annoying.','']] },
+                { w:'embarrassing', f:'', d:'peinlich, unangenehm', ex:[['I forgot your birthday. How embarrassing!','']] },
+                { w:'person', f:'', d:'Person', ex:[['My mother is a good person.','']] },
+                { w:'worse', f:'', d:'schlechter, schlimmer', ex:[['worse ↔ better','']] },
+                { w:'loud', f:'', d:'laut', ex:[['The music is very loud.','']] },
+                { w:'street', f:'', d:'Straße', ex:[['My best friend lives in my street.','']] },
+                { w:'worst', f:'', d:'schlechteste(r, s), schlimmste(r, s)', ex:[['worst ↔ best','']] },
+                { w:'to fill in', f:'', d:'(aus)füllen, eintragen', ex:[['Please fill in your name and address.','']] },
+                { w:'missing', f:'', d:'verschwunden, fehlend', ex:[['Where\'s Zoe? She\'s missing.','']] },
+            ]},
+            { label: 'B', rows: [
+                { w:'have to', f:'_simple past:_ had to', d:'müssen', ex:[['I have to tidy up my room before I can watch TV.','']] },
+                { w:'to compare', f:'', d:'vergleichen', ex:[['Compare your answers with your partner\'s.','']] },
+                { w:'bag', f:'', d:'Tasche, _hier:_ Tüte', ex:[['I bought four bags of crisps for the party.','']] },
+                { w:'attractive', f:'', d:'attraktiv, verlockend', ex:[['Use pictures to make your poster more attractive.','']] },
+                { w:'to get', f:'_simple past:_ got', d:'erhalten, bekommen, _hier:_ (hin)kommen', ex:[['When I got to the shop, it was 9 o\'clock.','']] },
+                { w:'close', f:'', d:'nah(e)', ex:[['I live close to the supermarket.','']] },
+                { w:'soon', f:'', d:'bald, gleich', ex:[['When is your birthday? – It\'s soon. It\'s next week.','']] },
+                { w:'lovely', f:'', d:'schön, hübsch, _hier:_ lecker', ex:[['We had a lovely dinner. I really enjoyed it.','']] },
+                { w:'What\'s wrong?', f:'', d:'Was ist los?', ex:[['What\'s wrong? You seem upset.','']] },
+                { w:'to cheer up', f:'', d:'aufmuntern', ex:[['I bought some chocolates to cheer you up.','']] },
+            ]},
+            { label: 'C', rows: [
+                { w:'someone', f:'', d:'(irgend)jemand, irgendwer', ex:[['Can someone please help?','']] },
+                { w:'after that', f:'', d:'danach', ex:[['Let\'s go to the park. After that we can go shopping.','']] },
+                { w:'to cry', f:'', d:'weinen, schreien', ex:[['The baby cried all night.','']] },
+                { w:'usual', f:'', d:'gewöhnlich, üblich, normal', ex:[['Hamida was more friendly than usual towards Rajiv.','']] },
+                { w:'toward(s)', f:'', d:'in Richtung, gegenüber', ex:[['Hamida was more friendly than usual towards Rajiv.','']] },
+                { w:'(in the) beginning', f:'', d:'(am) Anfang, (zu) Beginn', ex:[['in the beginning = at first','']] },
+                { w:'at the end', f:'', d:'am Ende', ex:[['We always have tests at the end of the year.','']] },
+                { w:'next', f:'', d:'als Nächste(r, s)', ex:[['What happened next?','']] },
+                { w:'to draw', f:'_simple past:_ drew', d:'zeichnen', ex:[['My little sister drew a picture for our parents.','']] },
+                { w:'ending', f:'', d:'Ende, Schluss', ex:[['Many stories have a happy ending.','']] },
             ]},
         ]};
 
@@ -8197,9 +8314,17 @@
         // CHANGELOG SPLASH – shown once per version
         // ===================================================================
 
-        const APP_VERSION = '2.54.3';
+        const APP_VERSION = '2.55.0';
 
         const changelogEntries = [
+            {
+                version: '2.55.0',
+                date: '20.12.2026',
+                items: [
+                    '<b>Neu in Englisch: 6. Klasse · Theme 2: Celebrations</b> 🎉 – 30 Vokabeln von „to think of“ bis „ending“, mit Spelling, Multiple Choice und Vokabelheft zum Markieren.',
+                    'Das Training für die <b>Klassenarbeit 2</b> kommt bald.'
+                ]
+            },
             {
                 version: '2.54.3',
                 date: '20.12.2026',
@@ -9671,14 +9796,27 @@
         let currentEnglishTheme = '';
 
         const ENGLISH_THEMES = {
-            theme1: { name: '6. Klasse · Theme 1: Back to Camden Town', heft: true },
+            theme1: { name: '6. Klasse · Theme 1: Back to Camden Town', heft: 'en-theme1', spiele: true },
+            k6t2:   { name: '6. Klasse · Theme 2: Celebrations',        heft: 'en-k6t2' },
             theme2: { name: '5. Klasse · Theme 2: At School',           heft: false },
             theme3: { name: '5. Klasse · Theme 3: Hobbies',             heft: false },
             april:  { name: '5. Klasse · Vokabeln April',               heft: false },
         };
 
+        // „Alle Vokabeln“: jedes englische Wort nur einmal (annoying steht in Theme 1 und 2,
+        // next in der 6. und 5. Klasse) – das neuere Thema gewinnt.
+        function alleVokabeln() {
+            const gesehen = new Set();
+            return [...vocabularyK6T2, ...vocabularyTheme1, ...vocabularyTheme2, ...vocabularyTheme3, ...vocabularyApril]
+                .filter(v => !gesehen.has(v.english) && gesehen.add(v.english));
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const el = document.getElementById('alleVokabelnInfo');
+            if (el) el.textContent = alleVokabeln().length + ' Vokabeln gemischt';
+        });
+
         function themeUmfang(key) {
-            return ({ theme1: vocabularyTheme1, theme2: vocabularyTheme2,
+            return ({ theme1: vocabularyTheme1, k6t2: vocabularyK6T2, theme2: vocabularyTheme2,
                       theme3: vocabularyTheme3, april: vocabularyApril }[key] || []).length;
         }
 
@@ -9686,15 +9824,20 @@
             const thema = ENGLISH_THEMES[key];
             if (!thema) return;
             currentEnglishTheme = key;
-            englishDvActive = !!thema.heft;      // nur Theme 1 hat ein Heft zum Markieren
+            englishDvActive = !!thema.heft;      // nur die 6.-Klasse-Themen haben ein Heft zum Markieren
             hideAllScreens();
             document.getElementById('enThemeName').textContent = thema.name;
             document.getElementById('enVocabInfo').textContent =
                 themeUmfang(key) + ' Vokabeln · Spelling & Multiple Choice';
             document.getElementById('enVokabelheftCard').style.display = thema.heft ? '' : 'none';
-            document.getElementById('enHoerCard').style.display = thema.heft ? '' : 'none';   // Sätze kommen aus dem Heft
-            document.getElementById('enFunkCard').style.display = thema.heft ? '' : 'none';   // Notrufe auch
-            document.getElementById('enSaetzeCard').style.display = thema.heft ? '' : 'none'; // Sätze auch
+            if (thema.heft) {   // nb-Zeilen (nur zum Nachlesen) zählen nicht mit – Theme 1: 66
+                const n = vokabelheftData[thema.heft].packets.reduce((a, pk) => a + pk.rows.filter(r => !r.nb).length, 0);
+                document.getElementById('enHeftInfo').textContent = n + ' Vokabeln nachlesen, Abdeckblatt & Markieren';
+            }
+            // Hör-Detektiv, Funkzentrale und Sätze schreiben sind auf Theme 1 gebaut
+            document.getElementById('enHoerCard').style.display = thema.spiele ? '' : 'none';
+            document.getElementById('enFunkCard').style.display = thema.spiele ? '' : 'none';
+            document.getElementById('enSaetzeCard').style.display = thema.spiele ? '' : 'none';
             document.getElementById('englishModuleSelection').style.display = 'block';
             dvUpdateToggle();
             applyAprilDarkBody();
@@ -9830,7 +9973,11 @@
         // Englisch am Vokabelheft von Theme 1. Alles andere (Theme 2/3, April)
         // hat kein Heft und damit nichts zu filtern.
         function dvContextKey() {
-            if (currentLanguage === 'english') return englishDvActive ? 'en-theme1' : '';
+            if (currentLanguage === 'english') {
+                if (!englishDvActive) return '';
+                const t = ENGLISH_THEMES[currentEnglishTheme];
+                return (t && t.heft) || 'en-theme1';   // Funkzentrale & Co. setzen currentEnglishTheme = 'theme1'
+            }
             return currentLatinChapterKey;
         }
 
@@ -11337,8 +11484,8 @@
             currentLanguage = 'english';
             isPhraseMode = false;
             isAprilChapter = (setChoice === 'april');
-            // Nur Theme 1 hat ein Vokabelheft und damit Markierungen zum Filtern.
-            englishDvActive = (setChoice === 'theme1');
+            // Nur die 6.-Klasse-Themen haben ein Vokabelheft und damit Markierungen zum Filtern.
+            englishDvActive = !!(ENGLISH_THEMES[setChoice] && ENGLISH_THEMES[setChoice].heft);
             // „Alle Vokabeln" und die Redewendungen gehören zu keinem Thema —
             // „Zurück" führt von dort auf die Themenauswahl.
             currentEnglishTheme = ENGLISH_THEMES[setChoice] ? setChoice : '';
@@ -11346,6 +11493,9 @@
             if (setChoice === 'theme1') {
                 vocabulary = vocabularyTheme1;
                 currentVocabularySet = '6. Klasse · Theme 1: Back to Camden Town';
+            } else if (setChoice === 'k6t2') {
+                vocabulary = vocabularyK6T2;
+                currentVocabularySet = '6. Klasse · Theme 2: Celebrations';
             } else if (setChoice === 'theme2') {
                 vocabulary = vocabularyTheme2;
                 currentVocabularySet = '5. Klasse · Theme 2: At School';
@@ -11356,8 +11506,8 @@
                 vocabulary = vocabularyApril;
                 currentVocabularySet = '5. Klasse · Vokabeln April';
             } else if (setChoice === 'all') {
-                vocabulary = [...vocabularyTheme1, ...vocabularyTheme2, ...vocabularyTheme3, ...vocabularyApril];
-                currentVocabularySet = 'Alle Vokabeln (Theme 1 + 2 + 3 + April)';
+                vocabulary = alleVokabeln();
+                currentVocabularySet = 'Alle Vokabeln (6. Klasse + 5. Klasse)';
             }
 
             hideAllScreens();
@@ -13665,7 +13815,8 @@
             talersEarned = 0;
 
             shuffledVocabulary.forEach(word => {
-                wordStats[word.english] = {
+                // klein wie in loadWord (currentWord) – sonst hängt die Runde bei „What's wrong?“ / „(Great) Britain“
+                wordStats[word.english.toLowerCase()] = {
                     attempts: 0,
                     mistakes: 0,
                     totalTime: 0,

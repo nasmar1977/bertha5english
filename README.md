@@ -457,6 +457,17 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.55.0 (20.12.2026)
+- **Englisch: 6. Klasse · Theme 2: Celebrations** (`k6t2`): 30 fett gesetzte Vokabeln von S. 230–231 ab A9
+  (`vocabularyK6T2`, Päckchen A–C à 10), Vokabelheft `en-k6t2` mit den Beispielsätzen des Buchs. Die Kästen
+  „Wortfelder“ und „Say it in English“ sind nicht drin; A1–A8 (S. 229) fehlen noch.
+- `ENGLISH_THEMES[...].heft` nennt jetzt den Heft-Schlüssel, `dvContextKey()` liest ihn; Hör-Detektiv,
+  Funkzentrale und Sätze schreiben bleiben bei Theme 1 (`spiele: true`).
+- „Alle Vokabeln“ ohne doppelte Wörter (`alleVokabeln()`), die Anzahl auf der Kachel wird gezählt.
+- Fix: Runde hing bei englischen Einträgen mit Großbuchstaben („What's wrong?“, schon vorher „(Great) Britain“) –
+  `initGame` schlüsselt `wordStats` jetzt klein wie `loadWord`. Die Vokabelheft-Kachel zählt ihre Einträge (ohne nb).
+- Platzhalter „6. Klasse · Theme 2“ durch die echte Kachel ersetzt (grünes „neu“), „Klassenarbeit 2“ bleibt angekündigt.
+
 ### Version 2.54.3 (20.12.2026)
 - Ankündigung in Englisch: roter Zählpunkt (`.neu-punkt`, „2“) an der Englisch-Kachel wie bei iOS-Apps, im Untermenü
   zwei schattierte, nicht anklickbare Kacheln (`.module-card.bald`) „6. Klasse · Theme 2“ und „Klassenarbeit 2“.
