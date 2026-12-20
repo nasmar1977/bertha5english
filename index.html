@@ -22,7 +22,7 @@
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;   /* alle Karten beginnen oben – kurze schweben nicht mitten im Fenster, nichts springt beim Wechsel */
             padding: 10px;
         }
 
@@ -68,6 +68,13 @@
             .pauki-kopf .pk-w { height: 50px; }
         }
         body.april-dark .header h1.pauki-kopf { color: #FFF4E6; }
+        /* dasselbe Logo in den Fach-Menüs (zweite Ebene), dort als Link zur Startseite; die kleine Eule neben „Zurück“ entfällt dort */
+        .header a.pauki-kopf.pauki-link { display: flex; align-items: center; justify-content: center; gap: 14px; width: max-content;
+            margin: 2px auto 14px; color: #1B2470; text-decoration: none; border-radius: 12px; padding: 2px 8px; }
+        .header a.pauki-kopf.pauki-link:focus-visible { outline: 2px solid #667eea; outline-offset: 2px; }
+        body.april-dark .header a.pauki-kopf.pauki-link { color: #FFF4E6; }
+        #musikSelection .pauki-neben, #setSelection .pauki-neben, #latinChapterSelection .pauki-neben { display: none !important; }
+        @media print { .header a.pauki-kopf.pauki-link { display: none; } }
         .header p.pauki-unter { color: #666; margin-top: 10px; }
         /* „Was ist neu?“ unten auf der Startseite */
         .neu-zeile { text-align: center; margin-top: 14px; color: #888; font-size: .9em; }
@@ -871,7 +878,10 @@
             background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
         }
         /* Ankündigung wie ein App-Symbol unter iOS: roter Punkt mit Zahl oben rechts (Zahl = angekündigte Kacheln im Untermenü) */
-        .lang-card.mit-punkt { position: relative; }
+        .lang-card[data-fach], .module-card[data-neu], .module-card[data-neu-gruppe], .module-card[data-neu-modul] { position: relative; }
+        /* unterste Ebene und Kacheln ohne Unterebene: nur ein Punkt, keine Zahl */
+        .neu-punkt.nur-punkt { min-width: 18px; width: 18px; height: 18px; padding: 0; top: -6px; right: -6px; }
+        .neu-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         .neu-punkt {
             position: absolute; top: -10px; right: -10px; min-width: 30px; height: 30px; padding: 0 8px; box-sizing: border-box;
             border-radius: 15px; background: #ff3b30; color: #fff; font: 700 16px/30px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -1946,15 +1956,24 @@
         }
         /* Angekündigte Kachel: schattiert, gestrichelt, nicht anklickbar – verschwindet, sobald die Inhalte da sind */
         .module-card.bald, body.april-dark .module-card.bald {
-            cursor: default; opacity: 0.5; filter: grayscale(0.6);
+            position: relative; cursor: default;
             border: 3px dashed #8a8fa3; box-shadow: none; transform: none;
         }
+        /* Schleier statt opacity auf der ganzen Kachel – sonst verblasst auch der rote Neu-Punkt */
+        .module-card.bald { background-clip: padding-box; }   /* Verlauf nicht in die Strichlücken */
+        .module-card.bald::before {   /* deckt auch den gestrichelten Rand */
+            content: ''; position: absolute; inset: -3px; border-radius: 20px; pointer-events: none;
+            background: rgba(255, 255, 255, 0.55); z-index: 1;
+        }
+        body.april-dark .module-card.bald::before { background: rgba(30, 32, 48, 0.55); }
+        .module-card.bald > :not(.neu-punkt) { filter: grayscale(0.6); }
+        .neu-punkt { z-index: 2; }
+        @media print { .neu-punkt { display: none !important; } }
         .module-card.bald:hover, body.april-dark .module-card.bald:hover { transform: none; box-shadow: none; border-color: #8a8fa3; }
         .bald-schild {
             display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 10px;
             background: #ff3b30; color: #fff; font-size: 0.8em; font-weight: 700;
         }
-        .bald-schild.neu-schild { background: #16a34a; }
         .k6t2-card {
             background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
         }
@@ -3275,8 +3294,7 @@
             <p class="pauki-unter">Was üben wir heute?</p>
         </div>
         <div class="set-selection">
-            <div class="lang-card mit-punkt" onclick="selectLanguage('english')" aria-label="English – 2 Neuigkeiten: Theme 2 ist da, Klassenarbeit 2 kommt bald">
-                <span class="neu-punkt" aria-hidden="true">2</span>
+            <div class="lang-card" data-fach="english" onclick="selectLanguage('english')">
                 <div class="lang-icon">🇬🇧</div>
                 <div class="lang-title">English</div>
                 <div class="lang-info">Spelling &amp; Multiple Choice</div>
@@ -3362,14 +3380,13 @@
         </div>
 
         <div class="set-selection">
-            <div class="module-card k6t2-card" onclick="selectEnglishTheme('k6t2')">
+            <div class="module-card k6t2-card" data-neu-gruppe="en-k6t2" onclick="selectEnglishTheme('k6t2')">
                 <div class="module-icon">🎉</div>
                 <div class="module-title">6. Klasse · Theme 2</div>
                 <div class="module-info">Celebrations · 30 Vokabeln + Vokabelheft</div>
-                <span class="bald-schild neu-schild">neu</span>
             </div>
-            <!-- Angekündigt (Stand 20.12.2026): Inhalte folgen. Beim Freischalten Kachel ersetzen und den Punkt (.neu-punkt) an der Englisch-Kachel entfernen. -->
-            <div class="module-card klassenarbeit-card bald" aria-disabled="true" title="Kommt bald">
+            <!-- Angekündigt (Stand 20.12.2026). Beim Freischalten: Kachel ersetzen, neue data-neu-ID (z. B. en-ka2) und in NEU_DINGE eintragen. -->
+            <div class="module-card klassenarbeit-card bald" data-neu="en-ka2-bald" aria-disabled="true" title="Kommt bald">
                 <div class="module-icon">📝</div>
                 <div class="module-title">Klassenarbeit 2</div>
                 <div class="module-info">Training für die nächste Arbeit</div>
@@ -3630,13 +3647,13 @@
             <p style="color: #666; margin-top: 10px;">Was möchtest du üben?</p>
         </div>
         <div class="set-selection">
-            <div class="module-card" onclick="startEnglishVocab()">
+            <div class="module-card" data-neu-modul="vokabeln" onclick="startEnglishVocab()">
                 <div class="module-icon">🎮</div>
                 <div class="module-title">Vokabeln üben</div>
                 <div class="module-info" id="enVocabInfo">Spelling &amp; Multiple Choice</div>
             </div>
 
-            <div class="module-card vokabelheft-card" id="enVokabelheftCard" onclick="openVokabelheftEnglish()">
+            <div class="module-card vokabelheft-card" id="enVokabelheftCard" data-neu-modul="heft" onclick="openVokabelheftEnglish()">
                 <div class="module-icon">📓</div>
                 <div class="module-title">Vokabelheft</div>
                 <div class="module-info" id="enHeftInfo">Vokabeln nachlesen, Abdeckblatt &amp; Markieren</div>
@@ -8136,6 +8153,85 @@
         let aprilStreak = 0;
         let aprilDarkReady = false;
         let aprilDarkActive = false;
+
+        // ===================================================================
+        // NEU-PUNKTE: roter Zähler wie bei iOS-Apps (localStorage „paukiNeuGesehen“).
+        // Ganz neuer Browser: keine Punkte, alles Eingetragene gilt als gesehen.
+        // Neues eintragen = Kachel mit data-neu… versehen + Zeile in NEU_DINGE; Altes nach ein paar Wochen löschen.
+        // ===================================================================
+        // Drei Ebenen, jede zählt nur ihre direkten Kinder:
+        //   Fachkachel (data-fach)            → Zahl = neue Kacheln im Untermenü
+        //   Kachel im Untermenü (data-neu-gruppe) → Zahl = neue Übungen darin
+        //   Übung (data-neu-modul, im Modulmenü des gerade offenen Themas) → nur ein Punkt
+        //   Kachel ohne Unterebene (data-neu, z. B. „kommt bald“) → nur ein Punkt
+        // Gesehen ist nur, was man anklickt (Übung bzw. Kachel ohne Unterebene); die Zahlen darüber ergeben sich daraus.
+        const NEU_DINGE = [
+            { id: 'en-k6t2/vokabeln', fach: 'english', gruppe: 'en-k6t2', modul: 'vokabeln' },   // Theme 2 (v2.55.0)
+            { id: 'en-k6t2/heft',     fach: 'english', gruppe: 'en-k6t2', modul: 'heft' },
+            { id: 'en-ka2-bald',      fach: 'english' },                                         // Klassenarbeit 2 angekündigt (v2.54.3)
+        ];
+        const NEU_KEY = 'paukiNeuGesehen';
+        let neuGesehen = new Set();
+        (function neuLaden() {
+            try {
+                const roh = localStorage.getItem(NEU_KEY);
+                if (roh) { const l = JSON.parse(roh); if (!Array.isArray(l)) throw new Error('kein Feld'); neuGesehen = new Set(l); return; }
+                // Hat dieser Browser die App schon benutzt? Dann ist das Eingetragene für ihn neu.
+                const spuren = ['changelog_seen_version', 'vocabProgress', 'vokabelVorname', 'punkteGesamt', 'vocabularyGameTalers'];
+                const bekannt = spuren.some(k => localStorage.getItem(k) !== null);
+                if (!bekannt) NEU_DINGE.forEach(d => neuGesehen.add(d.id));
+                localStorage.setItem(NEU_KEY, JSON.stringify([...neuGesehen]));
+            } catch (e) {   // ohne Speicher oder mit kaputtem Eintrag: keine Punkte – und den Eintrag reparieren,
+                NEU_DINGE.forEach(d => neuGesehen.add(d.id));   // damit künftige Neuigkeiten wieder erscheinen
+                try { localStorage.setItem(NEU_KEY, JSON.stringify([...neuGesehen])); } catch (e2) { }
+            }
+        })();
+        function neuPunkt(zahl) {   // zahl = 0 → nur Punkt
+            const p = document.createElement('span');
+            p.className = 'neu-punkt' + (zahl ? '' : ' nur-punkt');
+            p.innerHTML = (zahl ? `<span aria-hidden="true">${zahl}</span>` : '') +
+                `<span class="neu-sr">${zahl > 1 ? zahl + ' Neuigkeiten' : 'neu'}</span>`;
+            return p;
+        }
+        // Gruppe des gerade offenen Modulmenüs (Englisch: Thema)
+        function neuOffeneGruppe() {
+            return (typeof currentEnglishTheme === 'string' && currentEnglishTheme) ? 'en-' + currentEnglishTheme : '';
+        }
+        function neuAuffrischen() {
+            document.querySelectorAll('.neu-punkt').forEach(p => p.remove());
+            const offen = NEU_DINGE.filter(d => !neuGesehen.has(d.id));
+            const jeGruppe = {}, kachelnJeFach = {};
+            offen.forEach(d => {
+                const kachel = d.gruppe || d.id;   // die Kachel im Untermenü, zu der das gehört
+                if (!document.querySelector(d.gruppe ? `[data-neu-gruppe="${d.gruppe}"]` : `[data-neu="${d.id}"]`)) return;
+                (kachelnJeFach[d.fach] = kachelnJeFach[d.fach] || new Set()).add(kachel);
+                if (d.gruppe) jeGruppe[d.gruppe] = (jeGruppe[d.gruppe] || 0) + 1;
+                else document.querySelector(`[data-neu="${d.id}"]`).appendChild(neuPunkt(0));
+                if (d.modul && d.gruppe === neuOffeneGruppe()) {
+                    const m = document.querySelector(`[data-neu-modul="${d.modul}"]`);
+                    if (m) m.appendChild(neuPunkt(0));
+                }
+            });
+            Object.entries(jeGruppe).forEach(([g, n]) => document.querySelector(`[data-neu-gruppe="${g}"]`).appendChild(neuPunkt(n)));
+            Object.entries(kachelnJeFach).forEach(([f, set]) => {
+                const k = document.querySelector(`[data-fach="${f}"]`);
+                if (k) k.appendChild(neuPunkt(set.size));
+            });
+        }
+        function neuGesehenMerken(id) {
+            if (!id || neuGesehen.has(id) || !NEU_DINGE.some(d => d.id === id)) return;
+            neuGesehen.add(id);
+            try { localStorage.setItem(NEU_KEY, JSON.stringify([...neuGesehen])); } catch (e) { }
+            neuAuffrischen();
+        }
+        document.addEventListener('click', e => {
+            if (!e.target.closest) return;
+            const k = e.target.closest('[data-neu]');
+            if (k) neuGesehenMerken(k.dataset.neu);
+            const m = e.target.closest('[data-neu-modul]');
+            if (m && neuOffeneGruppe()) neuGesehenMerken(neuOffeneGruppe() + '/' + m.dataset.neuModul);
+        }, true);
+        document.addEventListener('DOMContentLoaded', neuAuffrischen);
         // Pauki oben lädt nach der Rückfrage neu (räumt jedes Spiel auf) – ein verdienter Nachtmodus soll das überstehen
         try { if (sessionStorage.getItem('paukiNacht') === '1') { aprilDarkActive = true; document.addEventListener('DOMContentLoaded', () => applyAprilDarkBody()); } sessionStorage.removeItem('paukiNacht'); } catch (e) { }
         let isAprilChapter = false;
@@ -8314,9 +8410,17 @@
         // CHANGELOG SPLASH – shown once per version
         // ===================================================================
 
-        const APP_VERSION = '2.55.0';
+        const APP_VERSION = '2.56.0';
 
         const changelogEntries = [
+            {
+                version: '2.56.0',
+                date: '20.12.2026',
+                items: [
+                    '<b>Rote Punkte</b> zeigen dir, wo etwas Neues auf dich wartet – oben an der Fach-Kachel steht, wie viel. Hast du einmal hineingeschaut, verschwindet der Punkt.',
+                    'Pauki steht jetzt auch in den Fach-Menüs groß oben im Kasten – und zwinkert dir zu, wenn du eine Kachel antippst.'
+                ]
+            },
             {
                 version: '2.55.0',
                 date: '20.12.2026',
@@ -9293,16 +9397,32 @@
         }
         // Pauki oben verschwindet auf der Startseite (großes Logo) und solange Namensfrage oder „Was ist neu?“ offen sind –
         // dort ginge ein Tipp an deren eigenem Weiter vorbei. Beobachtet wird das style-Attribut der drei Bildschirme.
+        // Zweite Menüebene (Fach-Menüs): Pauki steht dort groß im Kasten wie auf der Startseite (.pauki-kopf.pauki-link)
+        const PAUKI_EBENE2 = ['musikSelection', 'setSelection', 'latinChapterSelection'];
         function paukiObenAuffrischen() {
-            const offen = ['languageSelection', 'nameSplash', 'changelogSplash'].some(id => {
+            const offen = ['languageSelection', 'nameSplash', 'changelogSplash', ...PAUKI_EBENE2].some(id => {
                 const el = document.getElementById(id); return el && el.style.display !== 'none';
             });
             document.getElementById('paukiOben').classList.toggle('weg', offen);
         }
         document.addEventListener('DOMContentLoaded', () => {
             const mo = new MutationObserver(paukiObenAuffrischen);
-            ['languageSelection', 'nameSplash', 'changelogSplash'].forEach(id => {
+            ['languageSelection', 'nameSplash', 'changelogSplash', ...PAUKI_EBENE2].forEach(id => {
                 const el = document.getElementById(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ['style'] });
+            });
+            // großes Logo aus dem Kopf der Startseite in die Fach-Menüs kopieren – als Link zur Startseite
+            const vorlage = document.querySelector('#languageSelection h1.pauki-kopf');
+            PAUKI_EBENE2.forEach(id => {
+                const kopf = document.querySelector('#' + id + ' .header');
+                if (!vorlage || !kopf) return;
+                const a = document.createElement('a');
+                a.className = 'pauki-kopf pauki-link'; a.href = 'index.html'; a.setAttribute('aria-label', 'Pauki – zur Startseite');
+                vorlage.querySelectorAll('svg').forEach(svg => {
+                    const k = svg.cloneNode(true); k.removeAttribute('role'); k.removeAttribute('aria-label'); k.setAttribute('aria-hidden', 'true');
+                    a.appendChild(k);
+                });
+                a.addEventListener('click', paukiZurStartseite);
+                kopf.prepend(a);
             });
             paukiObenAuffrischen();
         });
@@ -9839,6 +9959,7 @@
             document.getElementById('enFunkCard').style.display = thema.spiele ? '' : 'none';
             document.getElementById('enSaetzeCard').style.display = thema.spiele ? '' : 'none';
             document.getElementById('englishModuleSelection').style.display = 'block';
+            neuAuffrischen();   // Punkte an den Übungen gehören zum gerade gewählten Thema
             dvUpdateToggle();
             applyAprilDarkBody();
             window.scrollTo(0, 0);
@@ -17990,6 +18111,6 @@
         document.getElementById('clearBtn').addEventListener('click', clearAnswer);
         document.getElementById('continueBtn').addEventListener('click', continueToNextWord);
     </script>
-<script src="gimmicks.js?v=aa278580" data-gim="haupt"></script>
+<script src="gimmicks.js?v=307fdf4b" data-gim="haupt"></script>
 </body>
 </html>

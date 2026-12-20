@@ -457,6 +457,25 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.56.0 (20.12.2026)
+- **Neu-Punkte** (`NEU_DINGE`, `neuAuffrischen`, localStorage `paukiNeuGesehen`), drei Ebenen, jede zählt nur ihre
+  direkten Kinder: Fachkachel (`data-fach`) = Zahl der neuen Kacheln im Untermenü; Kachel im Untermenü
+  (`data-neu-gruppe`) = Zahl der neuen Übungen darin; Übung im Modulmenü (`data-neu-modul`, nur für das offene Thema)
+  und Kachel ohne Unterebene (`data-neu`) = nur ein Punkt. Gesehen wird nur, was man anklickt. Ein ganz neuer Browser
+  (keine Spuren wie `changelog_seen_version`, `vocabProgress`, Name, Punkte, Taler) startet ohne Punkte.
+  Eingetragen: Theme 2 mit „Vokabeln üben“ und „Vokabelheft“ (`en-k6t2/…`) und die angekündigte Klassenarbeit 2
+  (`en-ka2-bald`; beim Freischalten neue ID vergeben, damit der Punkt wiederkommt).
+  Ersetzt die feste „2“ und das grüne „neu“-Schild aus 2.54.3/2.55.0.
+- **Pauki in den Fach-Menüs** (zweite Ebene: Englisch, Latein, Musik): dasselbe große Logo wie auf der Startseite oben
+  im Kasten (`PAUKI_EBENE2`, beim Laden aus `#languageSelection h1.pauki-kopf` kopiert, Link zur Startseite); dort
+  entfallen die Eule im lila Streifen und die kleine Eule neben „Zurück“.
+- Alle Karten beginnen oben (`body { align-items: flex-start }` statt mittig): kurze Menüs schweben nicht mehr mitten
+  im Fenster, und beim Wechsel Startseite ↔ Menü springt nichts.
+- **Pauki zwinkert** (gimmicks.js, alle Seiten): beim Darüberfahren mit der Maus und bei jedem Tipp auf eine Kachel
+  (`.lang-card, .module-card, .set-card, .tile`, ohne die Wort- und Buchstaben-Bausteine in klassenarbeit.html), beim
+  Darüberfahren nur über Eule oder Schriftzug; rechtes Auge = die
+  Kreise mit `cx=130`, der Lidstrich wird beim ersten Zwinkern eingesetzt.
+
 ### Version 2.55.0 (20.12.2026)
 - **Englisch: 6. Klasse · Theme 2: Celebrations** (`k6t2`): 30 fett gesetzte Vokabeln von S. 230–231 ab A9
   (`vocabularyK6T2`, Päckchen A–C à 10), Vokabelheft `en-k6t2` mit den Beispielsätzen des Buchs. Die Kästen

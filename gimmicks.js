@@ -780,3 +780,60 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
   window.Gimmicks = { regen: regen, antwort: antwort, aktiv: aktiv, auffrischen: knoepfeAuffrischen, laeuft: () => laeuft, modus: MODUS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aufbauen); else aufbauen();
 })();
+
+/* ---------------------------------------------------------------------
+   Pauki zwinkert: wenn die Maus über eine Pauki-Eule fährt und bei jedem Tipp auf eine Kachel.
+   Gilt auf allen Seiten, in jeder Betriebsart. Die Eule (svg.pk-e) ist überall dieselbe Zeichnung:
+   rechtes Auge = die zwei Kreise mit cx=130. Beim ersten Zwinkern bekommt jede Eule einen Lidstrich
+   (der gleiche Bogen wie in der Startanimation), das rechte Auge wird dafür kurz ausgeblendet.
+   --------------------------------------------------------------------- */
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const KACHEL = '.lang-card, .module-card, .set-card, .tile';
+  const KEINE_KACHEL = '.tile[data-otile], .tile[data-oplaced], .tile[data-spell-tile], .ghost-tile';   // Wort- und Buchstaben-Bausteine in klassenarbeit.html
+  const EULE_ORT = 'a.pauki, .pauki-oben, .pauki-neben, .pauki-kopf';
+  const st = document.createElement('style');
+  st.textContent =
+    'svg.pk-e .pk-zw{opacity:0}' +
+    'svg.pk-e.zwinkert .pk-ra{opacity:0}' +
+    'svg.pk-e.zwinkert .pk-zw{opacity:1}';
+  document.head.appendChild(st);
+
+  function vorbereiten(svg) {
+    if (svg.querySelector('.pk-zw')) return;
+    svg.querySelectorAll('circle[cx="130"]').forEach(c => c.classList.add('pk-ra'));
+    const lid = document.createElementNS(NS, 'path');
+    lid.setAttribute('class', 'pk-zw');
+    lid.setAttribute('d', 'M106 104 Q130 80 154 104');
+    lid.setAttribute('fill', 'none');
+    lid.setAttribute('stroke', '#1B2470');
+    lid.setAttribute('stroke-width', '8');
+    lid.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(lid);
+  }
+  function zwinkern(eulen) {
+    eulen.forEach(svg => {
+      if (svg.classList.contains('zwinkert')) return;
+      vorbereiten(svg);
+      svg.classList.add('zwinkert');
+      setTimeout(() => svg.classList.remove('zwinkert'), 380);
+    });
+  }
+  const sichtbar = svg => svg.getClientRects().length > 0;
+
+  // Maus über einer Eule (nicht bei jeder Bewegung darin – nur beim Hineinfahren)
+  document.addEventListener('mouseover', e => {
+    // nur über der Zeichnung selbst (Eule oder Schriftzug) – die Überschrift der Startseite ist viel breiter
+    const bild = e.target.closest && e.target.closest('svg');
+    const ort = bild && bild.closest(EULE_ORT);
+    if (!ort || (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('svg') && ort.contains(e.relatedTarget))) return;
+    zwinkern([...ort.querySelectorAll('svg.pk-e')]);
+  });
+  // Tipp auf eine Kachel: alle sichtbaren Eulen zwinkern (die Seite wechselt oft gleich – die Eule oben bleibt)
+  document.addEventListener('click', e => {
+    const k = e.target.closest && e.target.closest(KACHEL);
+    if (!k || k.matches(KEINE_KACHEL)) return;
+    requestAnimationFrame(() => zwinkern([...document.querySelectorAll('svg.pk-e')].filter(sichtbar)));
+  }, true);
+  window.paukiZwinkern = () => zwinkern([...document.querySelectorAll('svg.pk-e')].filter(sichtbar));
+})();
