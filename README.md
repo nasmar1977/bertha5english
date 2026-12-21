@@ -457,6 +457,15 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.58.0 (21.12.2026)
+- **Englisch: Theme 2: Celebrations neu festgelegt** (Stand Klassenarbeit): alle fett gesetzten Einträge von S. 227–230,
+  „celebration“ bis „to think of“ – 71 Vokabeln, Päckchen A–H à 9 (H: 8), Vokabelheft `en-k6t2` mit den Beispielsätzen.
+  Die 29 Wörter danach (ab „annoying“) sind raus; der Gegensätze-Kasten auf S. 228 bleibt draußen.
+- Neu-Punkte: Theme 2 trägt neue IDs (`en-k6t2/vokabeln@2`, `…/heft@2`), damit der Punkt auch bei Kindern
+  wiederkommt, die die alte Liste schon geöffnet hatten. Der Klick-Merker sucht die ID über Gruppe + Übung.
+- `vhMigriereMarken('en-k6t2')` beim Laden: Marken weggefallener Wörter fallen weg (zählten sonst ewig bei den
+  Knackpunkten), „to think of“ zieht von Päckchen A nach H um. Quiz-Deutsch bei „event“ ohne „Event“ (verriet die Lösung).
+
 ### Version 2.57.0 (20.12.2026)
 - **„Gerade da“ anonym:** Die Namensfrage bietet „🦔 Lieber anonym bleiben“ statt „Lieber nicht anzeigen“: Der Name wird
   ein Tier mit Zahl („Igel 23“, `ANON_TIERE`, 20 Tiere × 10–99), bei jedem erneuten Wählen ein neuer – so wird daraus

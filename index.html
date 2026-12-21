@@ -3403,7 +3403,7 @@
             <div class="module-card k6t2-card" data-neu-gruppe="en-k6t2" onclick="selectEnglishTheme('k6t2')">
                 <div class="module-icon">🎉</div>
                 <div class="module-title">6. Klasse · Theme 2</div>
-                <div class="module-info">Celebrations · 30 Vokabeln + Vokabelheft</div>
+                <div class="module-info">Celebrations · 71 Vokabeln + Vokabelheft</div>
             </div>
             <!-- Angekündigt (Stand 20.12.2026). Beim Freischalten: Kachel ersetzen, neue data-neu-ID (z. B. en-ka2) und in NEU_DINGE eintragen. -->
             <div class="module-card klassenarbeit-card bald" data-neu="en-ka2-bald" aria-disabled="true" title="Kommt bald">
@@ -7442,76 +7442,169 @@
               distractors: ['lustig', 'leicht', 'harmlos', 'merkwürdig'], dvWord: 'serious' },
         ];
 
-        // Theme 2: Celebrations (6. Klasse), Buch S. 230–231 ab A9 (A1–A8 auf S. 229
-        // fehlen noch – wird ggf. nachgeschoben). Nur die fett gesetzten Einträge (30).
-        // Klammern und Apostroph → mcOnly (kein Buchstaben-Puzzle).
+        // Theme 2: Celebrations (6. Klasse), Buch S. 227–230: alle fett gesetzten Einträge
+        // von „celebration“ bis „to think of“ (71) – Stand der Klassenarbeit. Was danach
+        // kommt (ab „annoying“), muss nicht gelernt werden. Kästen bleiben draußen.
+        // Klammern, Apostroph, „!“ und „sb“ → mcOnly (kein Buchstaben-Puzzle).
         const vocabularyK6T2 = [
 
             // Päckchen A
-            { english: 'to think of', german: 'denken an, sich ausdenken, hier: halten von', image: '💭', hint: 'Eine Meinung über etwas haben',
-              distractors: ['vergessen, hier: nicht beachten', 'sich beeilen, hetzen', 'träumen von, sich wünschen', 'zweifeln an, misstrauen'], dvWord: 'to think of' },
-            { english: 'annoying', german: 'ärgerlich, hier: nervig', image: '😤', hint: 'Wenn etwas oder jemand stört',
-              distractors: ['erfreulich, hier: angenehm', 'langweilig, öde', 'gefährlich, riskant', 'traurig, hier: enttäuschend'], dvWord: 'annoying' },
-            { english: 'embarrassing', german: 'peinlich, unangenehm', image: '😳', hint: 'Da möchte man im Boden versinken',
-              distractors: ['lustig, witzig', 'spannend, aufregend', 'gemütlich, bequem', 'ehrlich, offen'], dvWord: 'embarrassing' },
-            { english: 'person', german: 'Person', image: '🧍', hint: 'Ein einzelner Mensch',
-              distractors: ['Gruppe', 'Familie', 'Nachbar', 'Fremder'], dvWord: 'person' },
-            { english: 'worse', german: 'schlechter, schlimmer', image: '📉', hint: 'Gegenteil von „better“',
-              distractors: ['besser, schöner', 'am schlechtesten, am schlimmsten', 'genauso schlecht', 'weniger, kleiner'], dvWord: 'worse' },
-            { english: 'loud', german: 'laut', image: '🔊', hint: 'Da hält man sich die Ohren zu',
-              distractors: ['leise', 'hell', 'schnell', 'lustig'], dvWord: 'loud' },
-            { english: 'street', german: 'Straße', image: '🛣️', hint: 'Dort fahren Autos, dort wohnt man',
-              distractors: ['Weg, Pfad', 'Platz', 'Ecke', 'Brücke'], dvWord: 'street' },
-            { english: 'worst', german: 'schlechteste(r, s), schlimmste(r, s)', image: '👎', hint: 'Gegenteil von „best“',
-              distractors: ['beste(r, s), schönste(r, s)', 'letzte(r, s), hinterste(r, s)', 'kleinste(r, s), wenigste(r, s)', 'älteste(r, s), früheste(r, s)'], dvWord: 'worst' },
-            { english: 'to fill in', german: '(aus)füllen, eintragen', image: '📝', hint: 'Ein Formular vollständig machen',
-              distractors: ['(aus)schneiden, abtrennen', '(ab)schreiben, kopieren', '(durch)streichen, löschen', '(ab)geben, einreichen'], dvWord: 'to fill in' },
-            { english: 'missing', german: 'verschwunden, fehlend', image: '🔍', hint: 'Man sucht überall danach',
-              distractors: ['vorhanden, anwesend', 'versteckt, verborgen', 'verspätet, unpünktlich', 'kaputt, beschädigt'], dvWord: 'missing' },
+            { english: 'celebration', german: 'Feier, Fest', image: '🎉', hint: 'Wenn man zusammen etwas Schönes begeht',
+              distractors: ['Arbeit, Pflicht', 'Streit, Zank', 'Pause, Ruhe', 'Reise, Ausflug'], dvWord: 'celebration' },
+            { english: 'festival', german: 'Fest', image: '🎪', hint: 'Ostern oder Diwali ist so eins',
+              distractors: ['Urlaub', 'Wettkampf', 'Markt', 'Unterricht'], dvWord: 'festival' },
+            { english: 'to guess', german: '(er)raten, hier: annehmen', image: '🤔', hint: 'Ohne es genau zu wissen, eine Antwort sagen',
+              distractors: ['(ver)gessen, hier: übersehen', '(er)klären, hier: beschreiben', '(nach)fragen, hier: prüfen', '(ver)stecken, hier: verbergen'], dvWord: 'to guess' },
+            { english: 'Christmas', german: 'Weihnachten, Weihnachts-', image: '🎄', hint: 'Am 24. und 25. Dezember',
+              distractors: ['Ostern, Oster-', 'Silvester, Neujahrs-', 'Pfingsten, Pfingst-', 'Geburtstag, Geburtstags-'], dvWord: 'Christmas' },
+            { english: 'Easter', german: 'Ostern, Oster-', image: '🐣', hint: 'Da sucht man bunte Eier',
+              distractors: ['Weihnachten, Weihnachts-', 'Fasching, Faschings-', 'Halloween, Halloween-', 'Erntedank, Erntedank-'], dvWord: 'Easter' },
+            { english: 'New Year\'s Eve', german: 'Silvester', image: '🥂', hint: 'Der 31. Dezember',
+              distractors: ['Neujahr', 'Heiligabend', 'Ostersonntag', 'Valentinstag'], mcOnly: true, dvWord: 'New Year\'s Eve' },
+            { english: 'Valentine\'s Day', german: 'Valentinstag', image: '💘', hint: 'Der 14. Februar – Tag der Verliebten',
+              distractors: ['Muttertag', 'Silvester', 'Nikolaustag', 'Kindertag'], mcOnly: true, dvWord: 'Valentine\'s Day' },
+            { english: 'egg', german: 'Ei', image: '🥚', hint: 'Das legt ein Huhn',
+              distractors: ['Nest', 'Huhn', 'Kuchen', 'Nuss'], dvWord: 'egg' },
+            { english: 'present', german: 'Geschenk', image: '🎁', hint: 'Bekommt man zum Geburtstag',
+              distractors: ['Gutschein', 'Brief', 'Rechnung', 'Paket'], dvWord: 'present' },
 
             // Päckchen B
-            { english: 'have to', german: 'müssen', image: '☝️', hint: 'Etwas tun, ob man will oder nicht',
-              distractors: ['dürfen', 'können', 'wollen', 'mögen'], dvWord: 'have to' },
-            { english: 'to compare', german: 'vergleichen', image: '⚖️', hint: 'Schauen, was gleich und was anders ist',
-              distractors: ['verbinden', 'verwechseln', 'vertauschen', 'verbessern'], dvWord: 'to compare' },
-            { english: 'bag', german: 'Tasche, hier: Tüte', image: '🛍️', hint: 'Darin trägt man Einkäufe',
-              distractors: ['Kiste, hier: Karton', 'Korb, Körbchen', 'Dose, hier: Büchse', 'Flasche, Kanne'], dvWord: 'bag' },
-            { english: 'attractive', german: 'attraktiv, verlockend', image: '✨', hint: 'Das will man unbedingt haben oder sehen',
-              distractors: ['langweilig, öde', 'hässlich, abstoßend', 'gefährlich, riskant', 'teuer, kostbar'], dvWord: 'attractive' },
-            { english: 'to get', german: 'erhalten, bekommen, hier: (hin)kommen', image: '🎁', hint: 'Etwas kriegen – oder irgendwo ankommen',
-              distractors: ['geben, schenken, hier: (weg)gehen', 'verlieren, vermissen, hier: zurückbleiben', 'schicken, senden', 'leihen, borgen, hier: ausleihen'], dvWord: 'to get' },
-            { english: 'close', german: 'nah(e)', image: '📍', hint: 'Nicht weit weg',
-              distractors: ['weit (weg), fern', 'drinnen, innen', 'hinter, dahinter', 'oben, darüber'], dvWord: 'close' },
-            { english: 'soon', german: 'bald, gleich', image: '⏳', hint: 'In kurzer Zeit',
-              distractors: ['später, nachher', 'oft, häufig', 'spät, verspätet', 'nie, niemals'], dvWord: 'soon' },
-            { english: 'lovely', german: 'schön, hübsch, hier: lecker', image: '😋', hint: 'Wenn etwas richtig gut ist',
-              distractors: ['hässlich, hier: eklig', 'verliebt, verknallt', 'bitter, hier: sauer', 'langweilig, fade'], dvWord: 'lovely' },
-            { english: 'What\'s wrong?', german: 'Was ist los?', image: '😟', hint: 'So fragt man, wenn jemand traurig aussieht',
-              distractors: ['Wie geht\'s?', 'Wie spät ist es?', 'Was machst du da?', 'Wer war das?'], mcOnly: true, dvWord: 'What\'s wrong?' },
-            { english: 'to cheer up', german: 'aufmuntern', image: '😊', hint: 'Jemanden wieder fröhlich machen',
-              distractors: ['anfeuern', 'aufregen', 'aufwecken', 'aufhalten'], dvWord: 'to cheer up' },
+            { english: 'tree', german: 'Baum', image: '🌳', hint: 'Hat einen Stamm, Äste und Blätter',
+              distractors: ['Busch', 'Blume', 'Wald', 'Ast'], dvWord: 'tree' },
+            { english: 'to take notes', german: '(sich) Notizen machen', image: '🗒️', hint: 'Wichtiges schnell aufschreiben',
+              distractors: ['(sich) Bücher ausleihen', '(sich) Fotos ansehen', '(sich) eine Pause gönnen', '(sich) Fragen stellen'], dvWord: 'to take notes' },
+            { english: 'where', german: 'wo, hier: wohin', image: '📍', hint: 'Fragewort für den Ort',
+              distractors: ['wann, hier: wie lange', 'wer, hier: wen', 'warum, hier: wieso', 'was, hier: welches'], dvWord: 'where' },
+            { english: 'inside', german: 'innen, in(nerhalb), (nach) drinnen', image: '🏠', hint: 'Nicht draußen',
+              distractors: ['außen, außerhalb, (nach) draußen', 'oben, oberhalb, (nach) oben', 'unten, unterhalb, (nach) unten', 'hinten, dahinter, (nach) hinten'], dvWord: 'inside' },
+            { english: 'light', german: 'Licht, Lichtquelle, Lampe', image: '💡', hint: 'Macht es hell',
+              distractors: ['Schatten, Dunkelheit', 'Fenster, Scheibe', 'Schalter, Knopf', 'Kabel, Stecker'], dvWord: 'light' },
+            { english: '(good) luck', german: 'Glück', image: '🍀', hint: 'Das wünscht man vor einer Prüfung',
+              distractors: ['Pech', 'Mut', 'Spaß', 'Hoffnung'], mcOnly: true, dvWord: '(good) luck' },
+            { english: 'a lot (of)', german: 'viel(e), eine Menge', image: '📚', hint: 'Nicht nur ein bisschen',
+              distractors: ['wenig(e), kaum', 'kein(e), nichts', 'einige, ein paar', 'genug, ausreichend'], mcOnly: true, dvWord: 'a lot (of)' },
+            { english: 'candle', german: 'Kerze', image: '🕯️', hint: 'Steht auf dem Geburtstagskuchen',
+              distractors: ['Lampe', 'Streichholz', 'Laterne', 'Fackel'], dvWord: 'candle' },
+            { english: 'also', german: 'auch', image: '➕', hint: 'Das kommt noch dazu',
+              distractors: ['aber', 'oder', 'nur', 'noch nicht'], dvWord: 'also' },
 
             // Päckchen C
-            { english: 'someone', german: '(irgend)jemand, irgendwer', image: '🙋', hint: 'Eine Person – man weiß nicht, wer',
-              distractors: ['(irgend)etwas, irgendwas', 'niemand, keiner', 'jeder, alle', '(irgend)wo, irgendwohin'], dvWord: 'someone' },
-            { english: 'after that', german: 'danach', image: '➡️', hint: 'Zuerst das eine, dann …',
-              distractors: ['davor', 'dabei', 'trotzdem', 'deshalb'], dvWord: 'after that' },
-            { english: 'to cry', german: 'weinen, schreien', image: '😢', hint: 'Wenn man sehr traurig ist',
-              distractors: ['lachen, kichern', 'flüstern, murmeln', 'singen, summen', 'schlafen, träumen'], dvWord: 'to cry' },
-            { english: 'usual', german: 'gewöhnlich, üblich, normal', image: '🔁', hint: 'Wie immer',
-              distractors: ['selten, ungewöhnlich', 'besonders, seltsam', 'neu, unbekannt', 'plötzlich, unerwartet'], dvWord: 'usual' },
-            { english: 'toward(s)', german: 'in Richtung, gegenüber', image: '🧭', hint: 'Auf etwas zu',
-              distractors: ['weg von, fort', 'neben, bei', 'hinter, dahinter', 'über, oberhalb'], mcOnly: true, dvWord: 'toward(s)' },
-            { english: '(in the) beginning', german: '(am) Anfang, (zu) Beginn', image: '🎬', hint: 'Ganz am Start',
-              distractors: ['(am) Ende, (zum) Schluss', '(in der) Mitte', '(seit) gestern', '(im) Moment'], mcOnly: true, dvWord: '(in the) beginning' },
-            { english: 'at the end', german: 'am Ende', image: '🏁', hint: 'Wenn alles vorbei ist',
-              distractors: ['am Anfang', 'in der Mitte', 'zuerst', 'vorher'], dvWord: 'at the end' },
-            { english: 'next', german: 'als Nächste(r, s)', image: '⏭️', hint: 'Wer oder was gleich danach dran ist',
-              distractors: ['als Letzte(r, s)', 'als Erste(r, s)', 'vorher, zuvor', 'gleichzeitig'], dvWord: 'next' },
-            { english: 'to draw', german: 'zeichnen', image: '✏️', hint: 'Mit dem Stift ein Bild machen',
-              distractors: ['schreiben', 'radieren', 'ausschneiden', 'kleben'], dvWord: 'to draw' },
-            { english: 'ending', german: 'Ende, Schluss', image: '📖', hint: 'Wie eine Geschichte ausgeht',
-              distractors: ['Anfang, Beginn', 'Mitte, Hälfte', 'Titel, Überschrift', 'Kapitel, Abschnitt'], dvWord: 'ending' },
+            { english: 'each other', german: 'einander, gegenseitig', image: '🤝', hint: 'Der eine dem anderen und umgekehrt',
+              distractors: ['allein, selbst', 'jeder, alle', 'niemand, keiner', 'nacheinander, der Reihe nach'], dvWord: 'each other' },
+            { english: 'sweets', german: 'Süßigkeiten', image: '🍬', hint: 'Schlecht für die Zähne',
+              distractors: ['Gewürze', 'Getränke', 'Brötchen', 'Früchte'], dvWord: 'sweets' },
+            { english: 'fireworks', german: 'Feuerwerk', image: '🎆', hint: 'Bunte Lichter am Himmel an Silvester',
+              distractors: ['Lagerfeuer', 'Gewitter', 'Sternschnuppe', 'Laterne'], dvWord: 'fireworks' },
+            { english: 'than', german: 'als', image: '⚖️', hint: '„Ice cream is better … chocolate.“',
+              distractors: ['wie', 'dann', 'weil', 'damit'], dvWord: 'than' },
+            { english: '(a week) ago', german: 'vor (einer Woche)', image: '📅', hint: 'So lange ist es schon her',
+              distractors: ['in (einer Woche)', 'seit (einer Woche)', 'nach (einer Woche)', 'für (eine Woche)'], mcOnly: true, dvWord: '(a week) ago' },
+            { english: 'people', german: 'Volk', image: '👥', hint: 'Alle Menschen eines Landes zusammen',
+              distractors: ['Stadt', 'Familie', 'Regierung', 'Armee'], dvWord: 'people' },
+            { english: 'to fight', german: '(be)kämpfen', image: '🥊', hint: 'Mit aller Kraft gegeneinander antreten',
+              distractors: ['(be)schützen', '(er)zählen', '(ver)stecken', '(auf)geben'], dvWord: 'to fight' },
+            { english: 'to thank', german: 'danken', image: '🙏', hint: '„Danke“ sagen',
+              distractors: ['bitten', 'grüßen', 'loben', 'fragen'], dvWord: 'to thank' },
+            { english: 'every', german: 'jede(r, s)', image: '🔁', hint: 'Ausnahmslos alle, einer nach dem anderen',
+              distractors: ['keine(r, s)', 'manche(r, s)', 'andere(r, s)', 'beide'], dvWord: 'every' },
+
+            // Päckchen D
+            { english: 'middle', german: 'Mitte', image: '🎯', hint: 'Nicht am Rand',
+              distractors: ['Rand', 'Ende', 'Ecke', 'Anfang'], dvWord: 'middle' },
+            { english: 'king', german: 'König', image: '👑', hint: 'Trägt eine Krone',
+              distractors: ['Prinz', 'Ritter', 'Diener', 'Herzog'], dvWord: 'king' },
+            { english: 'safe', german: 'sicher, hier: in Sicherheit', image: '🛡️', hint: 'Keine Gefahr mehr',
+              distractors: ['gefährlich, hier: in Gefahr', 'verletzt, hier: verwundet', 'verloren, hier: verschwunden', 'müde, hier: erschöpft'], dvWord: 'safe' },
+            { english: 'tradition', german: 'Tradition, Brauch', image: '🏮', hint: 'Das macht man schon seit vielen Jahren so',
+              distractors: ['Erfindung, Neuheit', 'Regel, Gesetz', 'Ausnahme, Zufall', 'Mode, Trend'], dvWord: 'tradition' },
+            { english: 'event', german: 'Ereignis, Veranstaltung', image: '🎟️', hint: 'Etwas, das an einem bestimmten Tag stattfindet',
+              distractors: ['Erinnerung, Andenken', 'Einladung, Karte', 'Eintritt, Preis', 'Ergebnis, Folge'], dvWord: 'event' },
+            { english: 'to copy', german: 'abschreiben, kopieren', image: '📄', hint: 'Genau das Gleiche noch einmal machen',
+              distractors: ['ausdenken, erfinden', 'durchstreichen, löschen', 'vorlesen, vortragen', 'zusammenfassen, kürzen'], dvWord: 'to copy' },
+            { english: 'to complete', german: 'vervollständigen, ausfüllen', image: '✅', hint: 'Das Fehlende ergänzen',
+              distractors: ['beginnen, anfangen', 'vergleichen, prüfen', 'auslassen, weglassen', 'verbessern, korrigieren'], dvWord: 'to complete' },
+            { english: 'would like to', german: 'würde(n/st/t) gern', image: '🙋', hint: 'Höflich einen Wunsch sagen',
+              distractors: ['müsste(n/st/t) eigentlich', 'könnte(n/st/t) vielleicht', 'sollte(n/st/t) lieber', 'dürfte(n/st/t) nicht'], dvWord: 'would like to' },
+            { english: 'to note down', german: '(sich) notieren', image: '✍️', hint: 'Dasselbe wie „to write down“',
+              distractors: ['(sich) merken', '(sich) erinnern', '(sich) melden', '(sich) entschuldigen'], dvWord: 'to note down' },
+
+            // Päckchen E
+            { english: 'to get ready (for sth)', german: 'sich (für etw) fertig machen', image: '👟', hint: 'Alles vorbereiten, bevor es losgeht',
+              distractors: ['sich (über etw) ärgern', 'sich (für etw) entschuldigen', 'sich (auf etw) freuen', 'sich (vor etw) fürchten'], mcOnly: true, dvWord: 'to get ready (for sth)' },
+            { english: 'ready', german: 'fertig, bereit', image: '🚦', hint: '„Are you …? Let\'s go!“',
+              distractors: ['müde, schläfrig', 'spät, verspätet', 'beschäftigt, eingespannt', 'unsicher, zögerlich'], dvWord: 'ready' },
+            { english: 'to invite', german: 'einladen', image: '💌', hint: 'Freunde zur Party bitten',
+              distractors: ['ausladen', 'abholen', 'begrüßen', 'besuchen'], dvWord: 'to invite' },
+            { english: 'to sound', german: 'klingen', image: '🎵', hint: '„… great!“ – so wirkt etwas, wenn man es hört',
+              distractors: ['schweigen', 'aussehen', 'riechen', 'schmecken'], dvWord: 'to sound' },
+            { english: 'anyone', german: '(irgend)jemand', image: '❓', hint: '„Is there … at home?“',
+              distractors: ['(irgend)etwas', '(irgend)wann', '(irgend)wo', 'manchmal'], dvWord: 'anyone' },
+            { english: 'to seem', german: 'scheinen', image: '🙂', hint: 'So wirken, so aussehen',
+              distractors: ['lächeln', 'zeigen', 'fühlen', 'hoffen'], dvWord: 'to seem' },
+            { english: 'to promise', german: 'versprechen', image: '🤞', hint: 'Fest sagen, dass man etwas bestimmt tut',
+              distractors: ['verraten', 'vergessen', 'verlangen', 'vermuten'], dvWord: 'to promise' },
+            { english: 'probably', german: 'wahrscheinlich', image: '🎲', hint: 'Ziemlich sicher, aber nicht ganz',
+              distractors: ['bestimmt', 'niemals', 'plötzlich', 'zufällig'], dvWord: 'probably' },
+            { english: 'the same', german: 'der-/die-/dasselbe, der/die/das Gleiche', image: '🟰', hint: 'Kein Unterschied',
+              distractors: ['ein anderer/eine andere/ein anderes', 'der/die/das Nächste', 'der/die/das Letzte', 'der/die/das Beste'], dvWord: 'the same' },
+
+            // Päckchen F
+            { english: 'anyway', german: 'sowieso, jedenfalls, überhaupt, hier: trotzdem', image: '🤷', hint: '„Let\'s try …“ – egal, wir machen es',
+              distractors: ['deshalb, darum, hier: also', 'vielleicht, eventuell, hier: kaum', 'sofort, gleich, hier: jetzt', 'zuerst, anfangs, hier: vorher'], dvWord: 'anyway' },
+            { english: 'guest', german: 'Gast, Gäste-', image: '🛎️', hint: 'Kommt zur Party, wohnt aber nicht hier',
+              distractors: ['Gastgeber, Gastgeber-', 'Nachbar, Nachbar-', 'Fremder, Fremden-', 'Kellner, Kellner-'], dvWord: 'guest' },
+            { english: 'list', german: 'Liste', image: '📋', hint: 'Darauf schreibt man, was man einkaufen will',
+              distractors: ['Rechnung', 'Tabelle', 'Karte', 'Brief'], dvWord: 'list' },
+            { english: 'statement', german: 'Äußerung, Aussage', image: '💬', hint: 'Etwas, das jemand sagt oder behauptet',
+              distractors: ['Frage, Rätsel', 'Aufgabe, Übung', 'Überschrift, Titel', 'Zeichnung, Bild'], dvWord: 'statement' },
+            { english: 'to correct', german: 'korrigieren', image: '🖍️', hint: 'Fehler verbessern',
+              distractors: ['kombinieren', 'kommentieren', 'komponieren', 'konzentrieren'], dvWord: 'to correct' },
+            { english: 'decoration', german: 'Dekoration, Verzierung', image: '🎀', hint: 'Macht den Raum für die Party schön',
+              distractors: ['Unordnung, Durcheinander', 'Verpackung, Hülle', 'Möbel, Einrichtung', 'Reinigung, Putzen'], dvWord: 'decoration' },
+            { english: 'until', german: 'bis', image: '⏰', hint: 'Zeitpunkt, an dem etwas aufhört',
+              distractors: ['seit', 'ab', 'während', 'nach'], dvWord: 'until' },
+            { english: 'idea', german: 'Idee, Einfall, hier: Vorstellung', image: '🧠', hint: '„I have no … what you are talking about.“',
+              distractors: ['Frage, Rätsel, hier: Zweifel', 'Traum, Wunsch, hier: Hoffnung', 'Meinung, Ansicht, hier: Urteil', 'Plan, Ziel, hier: Absicht'], dvWord: 'idea' },
+            { english: 'how much', german: 'wie viel', image: '💰', hint: 'Fragt nach der Menge',
+              distractors: ['wie oft', 'wie lange', 'wie weit', 'wie alt'], dvWord: 'how much' },
+
+            // Päckchen G
+            { english: 'a little', german: '(ein) wenig, (ein) bisschen', image: '🤏', hint: 'Nur eine kleine Menge',
+              distractors: ['(sehr) viel, (eine) Menge', '(gar) nicht, überhaupt nicht', '(viel) zu viel, übertrieben', '(ganz) genau, exakt'], dvWord: 'a little' },
+            { english: 'bottle', german: 'Flasche', image: '🍾', hint: 'Darin ist Wasser oder Saft',
+              distractors: ['Glas', 'Tasse', 'Dose', 'Krug'], dvWord: 'bottle' },
+            { english: 'cupboard', german: 'Schrank', image: '🗄️', hint: 'Darin hängen Jacken oder stehen Tassen',
+              distractors: ['Regal', 'Tisch', 'Schublade', 'Sofa'], dvWord: 'cupboard' },
+            { english: 'to relax', german: 'entspannen', image: '🧘', hint: 'Ruhig werden und ausruhen',
+              distractors: ['anstrengen', 'beeilen', 'aufregen', 'anspannen'], dvWord: 'to relax' },
+            { english: 'Hurry up!', german: 'Beeil dich!, Beeilt euch!', image: '🏃', hint: 'Wir sind schon spät dran!',
+              distractors: ['Pass auf!, Passt auf!', 'Hör zu!, Hört zu!', 'Setz dich!, Setzt euch!', 'Komm her!, Kommt her!'], mcOnly: true, dvWord: 'Hurry up!' },
+            { english: 'to finish', german: '(be)enden, aufhören', image: '🏁', hint: 'Etwas zu Ende machen',
+              distractors: ['(an)fangen, beginnen', '(unter)brechen, pausieren', '(ver)schieben, später machen', '(weiter)machen, fortsetzen'], dvWord: 'to finish' },
+            { english: 'to contact sb', german: 'sich mit jdm in Verbindung setzen', image: '📞', hint: 'Jemanden anrufen oder ihm schreiben',
+              distractors: ['sich mit jdm streiten', 'sich von jdm trennen', 'sich um jdn kümmern', 'sich vor jdm verstecken'], mcOnly: true, dvWord: 'to contact sb' },
+            { english: 'to suggest', german: 'vorschlagen', image: '🗣️', hint: '„What do you …?“ – eine Idee nennen',
+              distractors: ['vorlesen', 'vorstellen', 'vorbereiten', 'vorhersagen'], dvWord: 'to suggest' },
+            { english: 'upset', german: 'aufgeregt, aufgebracht, bestürzt', image: '😣', hint: 'Wenn einen etwas sehr mitnimmt',
+              distractors: ['ruhig, gelassen, entspannt', 'fröhlich, munter, heiter', 'müde, schläfrig, träge', 'stolz, zufrieden, glücklich'], dvWord: 'upset' },
+
+            // Päckchen H
+            { english: 'to mean', german: 'bedeuten, meinen', image: '🧐', hint: '„Let me explain what I …“',
+              distractors: ['erklären, zeigen', 'verstehen, begreifen', 'vergessen, verlieren', 'fragen, wissen'], dvWord: 'to mean' },
+            { english: 'half', german: 'Hälfte', image: '🌗', hint: 'Eins von zwei gleichen Teilen',
+              distractors: ['Viertel', 'Rest', 'Ganzes', 'Drittel'], dvWord: 'half' },
+            { english: 'together', german: 'zusammen', image: '👫', hint: 'Nicht allein, sondern miteinander',
+              distractors: ['allein', 'getrennt', 'nacheinander', 'gegeneinander'], dvWord: 'together' },
+            { english: 'even', german: 'selbst, sogar', image: '😮', hint: '„It\'s … colder than yesterday.“',
+              distractors: ['nur, bloß', 'kaum, fast nicht', 'trotzdem, dennoch', 'genau, exakt'], dvWord: 'even' },
+            { english: 'to say hello (to sb)', german: '(jdn) (be)grüßen', image: '👋', hint: 'Jemanden freundlich willkommen heißen',
+              distractors: ['(jdn) (an)rufen', '(jdn) (ein)laden', '(jdn) (aus)lachen', '(jdn) (be)suchen'], mcOnly: true, dvWord: 'to say hello (to sb)' },
+            { english: 'suggestion', german: 'Vorschlag', image: '🗳️', hint: 'Eine Idee, was man tun könnte',
+              distractors: ['Vorschrift', 'Vortrag', 'Vorteil', 'Vorsatz'], dvWord: 'suggestion' },
+            { english: 'to say goodbye (to sb)', german: '(jdm) Auf Wiedersehen sagen, sich (von jdm) verabschieden', image: '🖐️', hint: 'Am Ende eines Besuchs',
+              distractors: ['(jdm) Guten Tag sagen, (jdn) begrüßen', '(jdm) Danke sagen, sich (bei jdm) bedanken', '(jdm) Bescheid sagen, (jdn) informieren', '(jdm) die Meinung sagen, (jdn) kritisieren'], mcOnly: true, dvWord: 'to say goodbye (to sb)' },
+            { english: 'to think of', german: 'denken an, sich ausdenken, hier: halten von', image: '💭', hint: 'Eine Meinung über etwas haben',
+              distractors: ['vergessen, verlieren, hier: nicht beachten', 'sich beeilen, hetzen, hier: drängeln', 'träumen von, sich wünschen, hier: hoffen auf', 'zweifeln an, misstrauen, hier: fürchten'], dvWord: 'to think of' },
         ];
 
         // Englisches Vokabelheft — alle 96 Einträge der Buchseite, auch die, die
@@ -7602,44 +7695,95 @@
             ]},
         ]};
 
-        // Vokabelheft Theme 2: Celebrations – nur die 30 fett gesetzten Einträge ab A9
-        // (S. 230–231), Beispielsätze aus der rechten Buchspalte.
+        // Vokabelheft Theme 2: Celebrations – dieselben 71 fett gesetzten Einträge
+        // (S. 227–230), Beispielsätze aus der rechten Buchspalte.
         vokabelheftData['en-k6t2'] = { name: '6. Klasse · Theme 2: Celebrations', packets: [
             { label: 'A', rows: [
-                { w:'to think of', f:'_simple past:_ thought of', d:'denken an, sich ausdenken, _hier:_ halten von', ex:[['What do you think of the film?','']] },
-                { w:'annoying', f:'', d:'ärgerlich, _hier:_ nervig', ex:[['My little sister can be really annoying.','']] },
-                { w:'embarrassing', f:'', d:'peinlich, unangenehm', ex:[['I forgot your birthday. How embarrassing!','']] },
-                { w:'person', f:'', d:'Person', ex:[['My mother is a good person.','']] },
-                { w:'worse', f:'', d:'schlechter, schlimmer', ex:[['worse ↔ better','']] },
-                { w:'loud', f:'', d:'laut', ex:[['The music is very loud.','']] },
-                { w:'street', f:'', d:'Straße', ex:[['My best friend lives in my street.','']] },
-                { w:'worst', f:'', d:'schlechteste(r, s), schlimmste(r, s)', ex:[['worst ↔ best','']] },
-                { w:'to fill in', f:'', d:'(aus)füllen, eintragen', ex:[['Please fill in your name and address.','']] },
-                { w:'missing', f:'', d:'verschwunden, fehlend', ex:[['Where\'s Zoe? She\'s missing.','']] },
+                { w:'celebration', f:'', d:'Feier, Fest', ex:[['Everything is ready for the big celebration.','']] },
+                { w:'festival', f:'', d:'Fest', ex:[['My favourite festival is Easter.','']] },
+                { w:'to guess', f:'', d:'(er)raten, _hier:_ annehmen', ex:[['Guess what happened at my birthday party!','']] },
+                { w:'Christmas', f:'', d:'Weihnachten, Weihnachts-', ex:[['Lara spends Christmas with her family.','']] },
+                { w:'Easter', f:'', d:'Ostern, Oster-', ex:[['That is my favourite part of Easter!','']] },
+                { w:'New Year\'s Eve', f:'', d:'Silvester', ex:[['New Year\'s Eve = 31st December','']] },
+                { w:'Valentine\'s Day', f:'', d:'Valentinstag', ex:[['Valentine\'s Day is on 14th February.','']] },
+                { w:'egg', f:'', d:'Ei', ex:[['I feel sick. I ate too many chocolate eggs.','']] },
+                { w:'present', f:'', d:'Geschenk', ex:[['I have to buy Kim a present for her birthday.','']] },
             ]},
             { label: 'B', rows: [
-                { w:'have to', f:'_simple past:_ had to', d:'müssen', ex:[['I have to tidy up my room before I can watch TV.','']] },
-                { w:'to compare', f:'', d:'vergleichen', ex:[['Compare your answers with your partner\'s.','']] },
-                { w:'bag', f:'', d:'Tasche, _hier:_ Tüte', ex:[['I bought four bags of crisps for the party.','']] },
-                { w:'attractive', f:'', d:'attraktiv, verlockend', ex:[['Use pictures to make your poster more attractive.','']] },
-                { w:'to get', f:'_simple past:_ got', d:'erhalten, bekommen, _hier:_ (hin)kommen', ex:[['When I got to the shop, it was 9 o\'clock.','']] },
-                { w:'close', f:'', d:'nah(e)', ex:[['I live close to the supermarket.','']] },
-                { w:'soon', f:'', d:'bald, gleich', ex:[['When is your birthday? – It\'s soon. It\'s next week.','']] },
-                { w:'lovely', f:'', d:'schön, hübsch, _hier:_ lecker', ex:[['We had a lovely dinner. I really enjoyed it.','']] },
-                { w:'What\'s wrong?', f:'', d:'Was ist los?', ex:[['What\'s wrong? You seem upset.','']] },
-                { w:'to cheer up', f:'', d:'aufmuntern', ex:[['I bought some chocolates to cheer you up.','']] },
+                { w:'tree', f:'', d:'Baum', ex:[['Yesterday we bought a Christmas tree.','']] },
+                { w:'to take notes', f:'', d:'(sich) Notizen machen', ex:[['He is taking notes.','']] },
+                { w:'where', f:'', d:'wo, _hier:_ wohin', ex:[['Where would you like to go on holiday?','']] },
+                { w:'inside', f:'', d:'innen, in(nerhalb), (nach) drinnen', ex:[['It\'s cold. Let\'s go inside!','']] },
+                { w:'light', f:'', d:'Licht, Lichtquelle, Lampe', ex:[['Diwali is the festival of lights.','']] },
+                { w:'(good) luck', f:'', d:'Glück' },
+                { w:'a lot (of)', f:'', d:'viel(e), eine Menge', ex:[['Let\'s start! There\'s a lot of work to do.','']] },
+                { w:'candle', f:'', d:'Kerze', ex:[['We light the candles on the birthday cake.','']] },
+                { w:'also', f:'', d:'auch', ex:[['I have a cat and also a dog.','']] },
             ]},
             { label: 'C', rows: [
-                { w:'someone', f:'', d:'(irgend)jemand, irgendwer', ex:[['Can someone please help?','']] },
-                { w:'after that', f:'', d:'danach', ex:[['Let\'s go to the park. After that we can go shopping.','']] },
-                { w:'to cry', f:'', d:'weinen, schreien', ex:[['The baby cried all night.','']] },
-                { w:'usual', f:'', d:'gewöhnlich, üblich, normal', ex:[['Hamida was more friendly than usual towards Rajiv.','']] },
-                { w:'toward(s)', f:'', d:'in Richtung, gegenüber', ex:[['Hamida was more friendly than usual towards Rajiv.','']] },
-                { w:'(in the) beginning', f:'', d:'(am) Anfang, (zu) Beginn', ex:[['in the beginning = at first','']] },
-                { w:'at the end', f:'', d:'am Ende', ex:[['We always have tests at the end of the year.','']] },
-                { w:'next', f:'', d:'als Nächste(r, s)', ex:[['What happened next?','']] },
-                { w:'to draw', f:'_simple past:_ drew', d:'zeichnen', ex:[['My little sister drew a picture for our parents.','']] },
-                { w:'ending', f:'', d:'Ende, Schluss', ex:[['Many stories have a happy ending.','']] },
+                { w:'each other', f:'', d:'einander, gegenseitig', ex:[['My brother and I always help each other with our homework.','']] },
+                { w:'sweets', f:'_pl_', d:'Süßigkeiten', ex:[['Sweets can be bad for your teeth.','']] },
+                { w:'fireworks', f:'_pl_', d:'Feuerwerk', ex:[['We celebrate Guy Fawkes\' Night with fireworks.','']] },
+                { w:'than', f:'', d:'als', ex:[['I think ice cream is better than chocolate.','']] },
+                { w:'(a week) ago', f:'', d:'vor (einer Woche)', ex:[['A week ago I went to visit my grandma.','']] },
+                { w:'people', f:'', d:'Volk', ex:[['The Jewish people fought for their land.','']] },
+                { w:'to fight', f:'_simple past:_ fought', d:'(be)kämpfen', ex:[['The Jewish people fought for their land.','']] },
+                { w:'to thank', f:'', d:'danken', ex:[['Don\'t forget to thank your grandparents for your present.','']] },
+                { w:'every', f:'', d:'jede(r, s)', ex:[['Almost every child likes chocolate.','']] },
+            ]},
+            { label: 'D', rows: [
+                { w:'middle', f:'', d:'Mitte', ex:[['Don\'t stop in the middle of the road.','']] },
+                { w:'king', f:'', d:'König', ex:[['a king','']] },
+                { w:'safe', f:'', d:'sicher, _hier:_ in Sicherheit', ex:[['When people found out that the king was safe, they lit bonfires to celebrate.','']] },
+                { w:'tradition', f:'', d:'Tradition, Brauch', ex:[['It is a tradition to remember this event on 5th November.','']] },
+                { w:'event', f:'', d:'Ereignis, Veranstaltung, Event', ex:[['It is a tradition to remember this event on 5th November.','']] },
+                { w:'to copy', f:'', d:'abschreiben, kopieren', ex:[['No, you can\'t copy my homework.','']] },
+                { w:'to complete', f:'', d:'vervollständigen, ausfüllen', ex:[['Please complete the grid.','']] },
+                { w:'would like to', f:'', d:'würde(n/st/t) gern', ex:[['I would like to go swimming this weekend.','']] },
+                { w:'to note down', f:'', d:'(sich) notieren', ex:[['to note down = to write down','']] },
+            ]},
+            { label: 'E', rows: [
+                { w:'to get ready (for sth)', f:'', d:'sich (für etw) fertig machen', ex:[['It\'s 8 o\'clock. Let\'s get ready for the party!','']] },
+                { w:'ready', f:'', d:'fertig, bereit', ex:[['Are you ready? Let\'s go!','']] },
+                { w:'to invite', f:'', d:'einladen', ex:[['Helen invited all her friends to the party.','']] },
+                { w:'to sound', f:'', d:'klingen', ex:[['Let\'s have a party. – Sounds great!','']] },
+                { w:'anyone', f:'', d:'(irgend)jemand', ex:[['Is there anyone at home?','']] },
+                { w:'to seem', f:'', d:'scheinen', ex:[['He seems happy.','']] },
+                { w:'to promise', f:'', d:'versprechen', ex:[['I promise not to tell anyone.','']] },
+                { w:'probably', f:'', d:'wahrscheinlich', ex:[['Matt is a showoff and Adam is probably the same.','']] },
+                { w:'the same', f:'', d:'der-/die-/dasselbe, der/die/das Gleiche', ex:[['Matt is a showoff and Adam is probably the same.','']] },
+            ]},
+            { label: 'F', rows: [
+                { w:'anyway', f:'', d:'sowieso, jedenfalls, überhaupt, _hier:_ trotzdem', ex:[['It\'s probably too late to get tickets for the concert. – Let\'s try anyway.','']] },
+                { w:'guest', f:'', d:'Gast, Gäste-', ex:[['How many guests came to the party?','']] },
+                { w:'list', f:'', d:'Liste', ex:[['I always write a list before I go shopping.','']] },
+                { w:'statement', f:'', d:'Äußerung, Aussage', ex:[['Correct the wrong statements.','']] },
+                { w:'to correct', f:'', d:'korrigieren', ex:[['Correct the wrong statements.','']] },
+                { w:'decoration', f:'', d:'Dekoration, Verzierung', ex:[['Every year we hang decorations on our Christmas tree.','']] },
+                { w:'until', f:'', d:'bis', ex:[['You cannot watch TV until you finish your homework.','']] },
+                { w:'idea', f:'', d:'Idee, Einfall, _hier:_ Vorstellung', ex:[['I have no idea what you are talking about.','']] },
+                { w:'how much', f:'', d:'wie viel', ex:[['How much food do we need for the party?','']] },
+            ]},
+            { label: 'G', rows: [
+                { w:'a little', f:'', d:'(ein) wenig, (ein) bisschen', ex:[['I am a little bit nervous.','']] },
+                { w:'bottle', f:'', d:'Flasche', ex:[['Don\'t forget to bring a bottle of water.','']] },
+                { w:'cupboard', f:'', d:'Schrank', ex:[['Your coat is in the cupboard.','']] },
+                { w:'to relax', f:'', d:'entspannen', ex:[['Just relax. Everything\'s going to be fine.','']] },
+                { w:'Hurry up!', f:'', d:'Beeil dich!, Beeilt euch!', ex:[['Hurry up! We\'re late already.','']] },
+                { w:'to finish', f:'', d:'(be)enden, aufhören', ex:[['Let\'s play football. – Sorry, I have to finish my homework first.','']] },
+                { w:'to contact sb', f:'', d:'sich mit jdm in Verbindung setzen', ex:[['Mrs Duncan is worried because she can\'t contact her son.','']] },
+                { w:'to suggest', f:'', d:'vorschlagen', ex:[['What do you suggest?','']] },
+                { w:'upset', f:'', d:'aufgeregt, aufgebracht, bestürzt', ex:[['She\'s really upset.','']] },
+            ]},
+            { label: 'H', rows: [
+                { w:'to mean', f:'_simple past:_ meant', d:'bedeuten, meinen', ex:[['Let me explain what I mean.','']] },
+                { w:'half', f:'_pl_ halves', d:'Hälfte', ex:[['Let\'s eat only half of the cake so we can eat the other half tomorrow.','']] },
+                { w:'together', f:'', d:'zusammen', ex:[['Let\'s work together so we can finish sooner.','']] },
+                { w:'even', f:'', d:'selbst, sogar', ex:[['It\'s even colder than yesterday.','']] },
+                { w:'to say hello (to sb)', f:'', d:'(jdn) (be)grüßen', ex:[['Say hello to your parents from me.','']] },
+                { w:'suggestion', f:'', d:'Vorschlag', ex:[['These are my ideas. Do you have any suggestions?','']] },
+                { w:'to say goodbye (to sb)', f:'', d:'(jdm) Auf Wiedersehen sagen, sich (von jdm) verabschieden', ex:[['They are saying goodbye.','']] },
+                { w:'to think of', f:'_simple past:_ thought of', d:'denken an, sich ausdenken, _hier:_ halten von', ex:[['What do you think of the film?','']] },
             ]},
         ]};
 
@@ -8178,6 +8322,7 @@
         // NEU-PUNKTE: roter Zähler wie bei iOS-Apps (localStorage „paukiNeuGesehen“).
         // Ganz neuer Browser: keine Punkte, alles Eingetragene gilt als gesehen.
         // Neues eintragen = Kachel mit data-neu… versehen + Zeile in NEU_DINGE; Altes nach ein paar Wochen löschen.
+        // Soll ein Punkt nach einer Überarbeitung wiederkommen: neue ID (z. B. „…@2“), gruppe/modul bleiben.
         // ===================================================================
         // Drei Ebenen, jede zählt nur ihre direkten Kinder:
         //   Fachkachel (data-fach)            → Zahl = neue Kacheln im Untermenü
@@ -8186,8 +8331,9 @@
         //   Kachel ohne Unterebene (data-neu, z. B. „kommt bald“) → nur ein Punkt
         // Gesehen ist nur, was man anklickt (Übung bzw. Kachel ohne Unterebene); die Zahlen darüber ergeben sich daraus.
         const NEU_DINGE = [
-            { id: 'en-k6t2/vokabeln', fach: 'english', gruppe: 'en-k6t2', modul: 'vokabeln' },   // Theme 2 (v2.55.0)
-            { id: 'en-k6t2/heft',     fach: 'english', gruppe: 'en-k6t2', modul: 'heft' },
+            // Theme 2 neu geschnitten (v2.58.0): neue IDs, damit der Punkt auch bei Kindern wiederkommt, die schon drin waren
+            { id: 'en-k6t2/vokabeln@2', fach: 'english', gruppe: 'en-k6t2', modul: 'vokabeln' },
+            { id: 'en-k6t2/heft@2',     fach: 'english', gruppe: 'en-k6t2', modul: 'heft' },
             { id: 'en-ka2-bald',      fach: 'english' },                                         // Klassenarbeit 2 angekündigt (v2.54.3)
         ];
         const NEU_KEY = 'paukiNeuGesehen';
@@ -8249,7 +8395,8 @@
             const k = e.target.closest('[data-neu]');
             if (k) neuGesehenMerken(k.dataset.neu);
             const m = e.target.closest('[data-neu-modul]');
-            if (m && neuOffeneGruppe()) neuGesehenMerken(neuOffeneGruppe() + '/' + m.dataset.neuModul);
+            if (m && neuOffeneGruppe()) NEU_DINGE.filter(d => d.gruppe === neuOffeneGruppe() && d.modul === m.dataset.neuModul)
+                .forEach(d => neuGesehenMerken(d.id));   // die ID darf einen Stand tragen (…@2)
         }, true);
         document.addEventListener('DOMContentLoaded', neuAuffrischen);
         // Pauki oben lädt nach der Rückfrage neu (räumt jedes Spiel auf) – ein verdienter Nachtmodus soll das überstehen
@@ -8430,9 +8577,16 @@
         // CHANGELOG SPLASH – shown once per version
         // ===================================================================
 
-        const APP_VERSION = '2.57.0';
+        const APP_VERSION = '2.58.0';
 
         const changelogEntries = [
+            {
+                version: '2.58.0',
+                date: '21.12.2026',
+                items: [
+                    '<b>Englisch: Theme 2: Celebrations ist jetzt komplett</b> 🎉 – alle 71 Vokabeln für die Klassenarbeit, von „celebration“ bis „to think of“ (Buch S. 227–230). Die Wörter danach, von „annoying“ bis „ending“, musst du nicht lernen, deshalb sind sie raus. Deine Markierungen im Vokabelheft wandern mit; die der gestrichenen Wörter fallen weg.'
+                ]
+            },
             {
                 version: '2.57.0',
                 date: '20.12.2026',
@@ -10025,8 +10179,7 @@
             april:  { name: '5. Klasse · Vokabeln April',               heft: false },
         };
 
-        // „Alle Vokabeln“: jedes englische Wort nur einmal (annoying steht in Theme 1 und 2,
-        // next in der 6. und 5. Klasse) – das neuere Thema gewinnt.
+        // „Alle Vokabeln“: jedes englische Wort nur einmal (z. B. idea, than, every in der 6. und 5. Klasse) – das neuere Thema gewinnt.
         function alleVokabeln() {
             const gesehen = new Set();
             return [...vocabularyK6T2, ...vocabularyTheme1, ...vocabularyTheme2, ...vocabularyTheme3, ...vocabularyApril]
@@ -10151,6 +10304,7 @@
             loadVhMarks();
             vhMigriereMarken('en-theme1');
             vhMigriereMarken('ka1226');
+            vhMigriereMarken('en-k6t2');   // v2.58.0: 29 Wörter weg, „to think of“ von A nach H
         });
         window.addEventListener('resize', () => { if (vhMode !== 'read') vhSyncHeights(); });
 
