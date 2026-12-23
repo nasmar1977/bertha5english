@@ -457,6 +457,13 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.59.1 (23.12.2026)
+- **Winter-Thema: Der Schnee entsteht erst.** Boden und Hauben beginnen bei 0 statt bei 45 % (`bodenStand`, `kantenStand`);
+  die Grundrate ist dafür fünfmal so hoch (0,06 px/s je Dichte, Boden doppelt). Gemessen am Desktop: nach dem Auftakt
+  ein dünner Saum (Boden ~3 px), nach 1 min ~9 px, nach 4 min ~20 px. Innerhalb von 10 Minuten (zurück aus einer Übung,
+  neu geladen) liegt der Schnee weiter wie zuvor. Folge: Der Schneeschieber kommt über ❄️ erst, wenn genug liegt.
+  Bei reduzierter Bewegung liegt der Schnee wie bisher von Anfang an (dort fällt keiner).
+
 ### Version 2.59.0 (23.12.2026)
 - **Winter-Thema „Stilles Schneetreiben“** (gimmicks.js, Abschnitt WINTER; 1.12. bis Ende Februar, Gerätedatum):
   Schnee nur in den Menü-Ebenen – in index.html, solange eine der Menü-Karten zu sehen ist (`MENUES`), auf

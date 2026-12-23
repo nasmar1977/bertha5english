@@ -878,7 +878,7 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
   let c = null, ctx = null, W = 0, H = 0, HANDY = false, dpr = 1;
   const SP = 4;                                            // Spaltenbreite der Höhenprofile (px)
   let MAXB = 34, MAXK = 9, MAXKARTE = 14, DECKEL = 280, bremse = 1;
-  let boden = new Float32Array(1), bodenStand = RUHIG ? 0.6 : 0.45, kantenStand = RUHIG ? 0.6 : 0.45;
+  let boden = new Float32Array(1), bodenStand = RUHIG ? 0.6 : 0, kantenStand = RUHIG ? 0.6 : 0;      // anfangs liegt nichts: Der Schnee entsteht erst
   function groesse() {
     const alt = boden, altW = W, altH = H, vv = window.visualViewport;
     const w = Math.round(vv ? vv.width : window.innerWidth), h = Math.round(vv ? vv.height : window.innerHeight);
@@ -1191,7 +1191,7 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
         if (weg) { flocken[n] = flocken[flocken.length - 1]; flocken.pop(); }
       }
       // Grundwachstum (statistisch) und Verwehen in der Böe
-      const wachs = 0.012 * wetter.dichte * dt, weht = Math.abs(wetter.wind) > 55 ? 0.25 * dt : 0;
+      const wachs = 0.06 * wetter.dichte * dt, weht = Math.abs(wetter.wind) > 55 ? 0.25 * dt : 0;
       if (wachs + weht > 0) {
         for (const k of kanten) {
           let d = false;
@@ -1206,7 +1206,7 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
             if (k.h[i] > k.max * 0.5) staub.push({ x: k.rect.left + i * SP, y: k.rect.top - k.h[i], vx: wetter.wind * 1.2, vy: -rnd(4, 18), l: rnd(0.5, 0.9), r: rnd(0.8, 1.8) });
           }
         }
-        for (let i = 0; i < boden.length; i++) boden[i] += wachs * 0.8 * (1 - boden[i] / MAXB);
+        for (let i = 0; i < boden.length; i++) boden[i] += wachs * 1.6 * (1 - boden[i] / MAXB);
       }
       if (PHASE === 'silvester' && (feuerNaechst -= dt) < 0) { const karte = kanten.find(k => k.karte); if (karte && karte.rect) feuerStart(karte.rect); feuerNaechst = rnd(18, 40); }
     }
