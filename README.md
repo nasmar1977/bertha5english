@@ -457,6 +457,30 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.59.0 (23.12.2026)
+- **Winter-Thema „Stilles Schneetreiben“** (gimmicks.js, Abschnitt WINTER; 1.12. bis Ende Februar, Gerätedatum):
+  Schnee nur in den Menü-Ebenen – in index.html, solange eine der Menü-Karten zu sehen ist (`MENUES`), auf
+  Unterseiten nur mit `data-winter="menue"` am Skript (bisher nawi-menu.html, Kacheln über `data-winter-kacheln`).
+  In den Übungen ist das Zeichenfeld aus; nur Paukis Mütze bleibt. Die Übersichten der übrigen Unterseiten
+  (deutsch, gewi, nawi …) schneien nicht – sie zeichnen sich bei jedem Schritt neu und gehören zum Lernteil.
+  - Wetter als Zustandsmaschine: Auftakt (9–12 s, dicht) → Rieseln / Schauer / Böe / Pause im Zufallswechsel, Böen
+    frühestens alle 40 s, Hauptwindrichtung wechselt alle 3–6 min. Drei Tiefenebenen (16–64 px/s), höchstens 280
+    Flocken (Handy 180, dort dichter gesät, weil fast überall die weiße Karte liegt); kostet ein Bild im Mittel über
+    4 ms Rechenzeit oder liegen die Bilder über 45 ms auseinander, halbiert sich die Zahl. Über der weißen Karte und auf
+    hellem Seitengrund sind die Flocken bläulich, sonst weiß.
+  - Liegender Schnee: Höhenprofile in 4-px-Spalten – je Oberkante (Karte bis 14 px, Kachel bis 9 px; eigenes kleines
+    Zeichenfeld `.w-haube` als Kind der Kachel, scrollt mit) und am unteren Bildschirmrand (bis 34 px). Wächst durch
+    echte Landungen und eine Grundrate, verweht in Böen. Roter Neu-Punkt und das Band „NEU HIER?“ bleiben frei.
+  - Wegwischen: nur zuschauende, passive Listener (`mousemove`, `touchmove`) – kein `preventDefault`, Tippen und
+    Scrollen bleiben unberührt. Der Schnee stäubt weg.
+  - ❄️ bleibt Belohnung: Liegt im Menü genug Schnee (`PaukiWinter.raeumbar()`), fährt nur der Schneeschieber durch den
+    liegenden Schnee; sonst und in den Übungen wie bisher `regen('schnee')`.
+  - Deko nach Datum: bis 28.12. Weihnachten (rote Mütze, Tännchen mit Lichtern, goldene Sternflocken), 29.12.–3.1.
+    Silvester (Partyhut, Wunderkerze, stilles Feuerwerk nur im freien Rand neben der Karte), danach blaue Mütze.
+  - `prefers-reduced-motion`: keine Flocken, kein Wind, kein Feuerwerk – Schnee liegt fest, Wischen geht.
+  - Zum Ansehen: `?winter=weihnachten|silvester|winter|aus`. Stand des Schnees und „Auftakt schon gesehen“ (10 min)
+    liegen in `sessionStorage` (`paukiWinter`). Entwurf und Prototyp des Design-Agenten: Konzept A von dreien.
+
 ### Version 2.58.0 (21.12.2026)
 - **Englisch: Theme 2: Celebrations neu festgelegt** (Stand Klassenarbeit): alle fett gesetzten Einträge von S. 227–230,
   „celebration“ bis „to think of“ – 71 Vokabeln, Päckchen A–H à 9 (H: 8), Vokabelheft `en-k6t2` mit den Beispielsätzen.

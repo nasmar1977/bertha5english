@@ -42,7 +42,8 @@ const abdruck = crypto.createHash('sha256').update(GIM).digest('hex').slice(0, 8
 try { new Function(GIM); } catch (e) { err('datei', `gimmicks.js lässt sich nicht lesen: ${e.message}`); }
 
 // ---- einbindung, betriebsart ---------------------------------------
-const TAG = /<script src="gimmicks\.js(?:\?v=([^"]*))?"(?: data-gim="([^"]*)")?><\/script>/g;
+// Nach data-gim dürfen die Schalter des Winter-Themas stehen (data-winter="menue", data-winter-kacheln="…")
+const TAG = /<script src="gimmicks\.js(?:\?v=([^"]*))?"(?: data-gim="([^"]*)")?((?: data-winter(?:-kacheln)?="[^"]*")*)><\/script>/g;
 const seiten = fs.readdirSync(ROOT).filter(n => n.endsWith('.html')).sort();
 let eingebunden = 0, gesetzt = 0;
 for (const name of seiten) {
@@ -74,7 +75,7 @@ for (const name of seiten) {
   if (html.indexOf(ganz) < html.lastIndexOf('</main>') && html.includes('</main>')) warn('einbindung', `${name}: gimmicks.js steht vor dem Ende des Inhalts – gedacht ist die Zeile direkt vor </body>`);
   if (v !== abdruck) {
     if (setzen) {
-      html = html.replace(TAG, (g, _v, a) => `<script src="gimmicks.js?v=${abdruck}"${a === undefined ? '' : ` data-gim="${a}"`}></script>`);
+      html = html.replace(TAG, (g, _v, a, w) => `<script src="gimmicks.js?v=${abdruck}"${a === undefined ? '' : ` data-gim="${a}"`}${w || ''}></script>`);
       fs.writeFileSync(datei, html); gesetzt++;
     } else err('einbindung', `${name}: bindet gimmicks.js?v=${v ?? ''} ein, die Datei hat jetzt den Fingerabdruck ${abdruck} → node tools/gimmicks-check.mjs --setzen`);
   }
