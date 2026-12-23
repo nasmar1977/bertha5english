@@ -457,6 +457,12 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.59.2 (23.12.2026)
+- **Weißer Text auf weißer Karte:** `.game-container` setzt jetzt selbst `color: #000`. Bisher erbte Text ohne eigene
+  Farbe (z. B. die Punkte in „Was ist neu?“) die Standard-Textfarbe des Browsers; in einem dunkel gestellten Rahmen
+  (gemeldet aus der Artefakt-Vorschau in der Claude-App) ist die weiß. Hier nicht nachstellbar – Ursache aus dem
+  Stylesheet geschlossen. Der Nachtmodus überschreibt die Farbe wie bisher (`body.april-dark .game-container`).
+
 ### Version 2.59.1 (23.12.2026)
 - **Winter-Thema: Der Schnee entsteht erst.** Boden und Hauben beginnen bei 0 statt bei 45 % (`bodenStand`, `kantenStand`);
   die Grundrate ist dafür fünfmal so hoch (0,06 px/s je Dichte, Boden doppelt). Gemessen am Desktop: nach dem Auftakt

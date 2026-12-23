@@ -28,6 +28,7 @@
 
         .game-container {
             background: white;
+            color: #000;               /* fest, nicht geerbt: In einem dunkel gestellten Rahmen wäre geerbter Text sonst weiß auf Weiß */
             border-radius: 30px;
             padding: 20px;
             max-width: 800px;
@@ -8577,9 +8578,16 @@
         // CHANGELOG SPLASH – shown once per version
         // ===================================================================
 
-        const APP_VERSION = '2.59.1';
+        const APP_VERSION = '2.59.2';
 
         const changelogEntries = [
+            {
+                version: '2.59.2',
+                date: '23.12.2026',
+                items: [
+                    '„Was ist neu?“ bleibt lesbar, auch wenn dein Gerät auf dunkel gestellt ist.'
+                ]
+            },
             {
                 version: '2.59.1',
                 date: '23.12.2026',
