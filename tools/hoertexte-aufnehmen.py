@@ -4,8 +4,13 @@
 
     python3 hoertexte-aufnehmen.py                 # sucht die besten britischen Stimmen selbst
     python3 hoertexte-aufnehmen.py --stimmen       # zeigt nur, welche Stimmen gefunden wurden
-    python3 hoertexte-aufnehmen.py --frau "Serena (Premium)" --mann "Daniel (Enhanced)"
     python3 hoertexte-aufnehmen.py --probe         # nur der erste Text, zum Reinhoeren
+    python3 hoertexte-aufnehmen.py --tempo 140     # langsamer sprechen (Vorgabe 150 Woerter pro Minute)
+    python3 hoertexte-aufnehmen.py --einheitlich --frau "Serena (Premium)" --mann "Daniel (Enhanced)"
+                                                   # eine Frauen- und eine Maennerstimme fuer alle Texte
+
+Ohne --einheitlich bekommt jede Rolle ihre eigene Stimme (ROLLEN unten); fehlt eine davon auf dem Mac,
+springt die beste Frauen- bzw. Maennerstimme ein.
 
 Laeuft nur auf macOS (benutzt say und afconvert, beides gehoert zum System). Ergebnis: je Text eine Datei
 ka2-<name>.m4a. Liegt das Skript im Projekt unter tools/, landen sie gleich in bertha5english/audio/;
@@ -22,8 +27,16 @@ TEXTE = json.loads(r'''[{"k":"einkauf","titel":"The shopping list","st":["w","m"
 # Reihenfolge = Vorliebe. Britische Stimmen zuerst, dann andere englische.
 FRAUEN = ['Serena', 'Kate', 'Stephanie', 'Martha', 'Fiona', 'Moira', 'Karen', 'Catherine', 'Samantha', 'Ava', 'Allison', 'Susan', 'Zoe', 'Tessa', 'Nicky', 'Joelle', 'Noelle']
 MAENNER = ['Daniel', 'Oliver', 'Arthur', 'Jamie', 'Malcolm', 'Gordon', 'Lee', 'Tom', 'Evan', 'Nathan', 'Alex', 'Aaron', 'Rishi']
-RATE = 165          # Woerter pro Minute; in der App laesst sich das Tempo zusaetzlich umschalten
-PAUSE = 0.45        # Sekunden Stille zwischen zwei Zeilen
+# Wunschstimme je Rolle (Grundname, die beste geladene Fassung wird genommen): Reihenfolge wie die Sprecher im Text
+ROLLEN = {
+    'einkauf': ['Stephanie', 'Jamie'],      # Mia, Dad
+    'gaeste': ['Daniel', 'Stephanie'],      # Tom, Lily
+    'diwali': ['Serena', 'Jamie'],          # Priya, Sam
+    'schule': ['Serena'],                   # Mrs Hill
+}
+TEMPO = 150
+RATE = 150          # Woerter pro Minute (--tempo); in der App laesst sich das Tempo zusaetzlich umschalten
+PAUSE = 0.6         # Sekunden Stille zwischen zwei Zeilen
 HZ = 44100          # bei dieser Abtastrate nimmt Apples AAC-Encoder 64 kbit/s sicher an
 
 
@@ -50,17 +63,26 @@ def beste(liste, namen):
 
 
 def sprich(text, stimme, ziel):
-    subprocess.run(['say', '-v', stimme, '-r', str(RATE), '-o', ziel, '--data-format=LEI16@%d' % HZ, text], check=True)
+    subprocess.run(['say', '-v', stimme, '-r', str(TEMPO), '-o', ziel, '--data-format=LEI16@%d' % HZ, text], check=True)
 
 
-def aufnehmen(t, frau, mann, ordner):
-    wer = {'w': frau, 'm': mann}
+def besetzung(t, liste, frau, mann, einheitlich):
+    """Stimme je Sprecher: die Wunschstimme der Rolle in ihrer besten Fassung, sonst die beste Frauen-/Maennerstimme"""
+    aus = []
+    for i, geschlecht in enumerate(t['st']):
+        ersatz = frau if geschlecht == 'w' else mann
+        wunsch = None if einheitlich else beste(liste, [ROLLEN.get(t['k'], [])[i]] if i < len(ROLLEN.get(t['k'], [])) else [])
+        aus.append(wunsch[0] if wunsch else ersatz)
+    return aus
+
+
+def aufnehmen(t, stimmen, ordner):
     stille = b'\x00\x00' * int(HZ * PAUSE)
     daten = bytearray(b'\x00\x00' * int(HZ * 0.3))
     with tempfile.TemporaryDirectory() as tmp:
         for i, (sprecher, satz) in enumerate(t['z']):
             datei = os.path.join(tmp, 'z%02d.wav' % i)
-            sprich(satz, wer[t['st'][sprecher]], datei)
+            sprich(satz, stimmen[sprecher], datei)
             with wave.open(datei, 'rb') as w:
                 if w.getframerate() != HZ or w.getnchannels() != 1 or w.getsampwidth() != 2:
                     sys.exit('Unerwartetes Tonformat von say: %s' % datei)
@@ -79,7 +101,10 @@ def main():
     p = argparse.ArgumentParser(description='Hoertexte der Klassenarbeit 2 aufnehmen (macOS)')
     p.add_argument('--frau'); p.add_argument('--mann')
     p.add_argument('--stimmen', action='store_true'); p.add_argument('--probe', action='store_true')
+    p.add_argument('--einheitlich', action='store_true'); p.add_argument('--tempo', type=int, default=RATE)
     a = p.parse_args()
+    global TEMPO
+    TEMPO = max(90, min(220, a.tempo))
     if sys.platform != 'darwin':
         sys.exit('Dieses Skript laeuft nur auf dem Mac (es braucht say und afconvert).')
     liste = stimmen_des_macs()
@@ -88,12 +113,15 @@ def main():
     print('Gefundene englische Stimmen:')
     for voll, grund, sprache, guete in sorted(liste, key=lambda s: (-s[3], s[2], s[0])):
         print('  %-28s %s  %s' % (voll, sprache, ['', 'Erweitert', 'Premium'][guete]))
-    print('\nFrauenstimme: %s\nMaennerstimme: %s' % (frau, mann))
+    print('\nBeste Frauenstimme: %s\nBeste Maennerstimme: %s\nTempo: %d Woerter pro Minute' % (frau, mann, TEMPO))
     if not frau or not mann:
         sys.exit('Keine passende Stimme gefunden. Bitte mit --frau und --mann angeben (Namen aus der Liste oben).')
     for wahl in (frau, mann):
         if wahl not in [s[0] for s in liste]:
             sys.exit('Die Stimme "%s" kennt dieser Mac nicht. Namen genau wie in der Liste oben schreiben.' % wahl)
+    print('\nBesetzung:')
+    for t in TEXTE:
+        print('  %-18s %s' % (t['titel'], ' / '.join(besetzung(t, liste, frau, mann, a.einheitlich))))
     if a.stimmen:
         return
     hier = os.path.dirname(os.path.abspath(__file__))
@@ -102,7 +130,7 @@ def main():
     ordner = os.path.normpath(os.path.join(hier, '..', 'audio')) if im_projekt else os.path.join(hier, 'pauki-audio')
     os.makedirs(ordner, exist_ok=True)
     for t in (TEXTE[:1] if a.probe else TEXTE):
-        ziel, sek = aufnehmen(t, frau, mann, ordner)
+        ziel, sek = aufnehmen(t, besetzung(t, liste, frau, mann, a.einheitlich), ordner)
         print('  %-18s %5.1f s  %s' % (t['titel'], sek, ziel))
     print('\nFertig. Reinhoeren: open "%s"' % ordner)
 
