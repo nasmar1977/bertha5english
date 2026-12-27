@@ -457,6 +457,13 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.60.2 (27.12.2026)
+- **Aufnahmen der vier Hörtexte** in `audio/ka2-*.m4a` (AAC, je rund eine Minute, zusammen 1,8 MB), vom User am Mac mit
+  `tools/hoertexte-aufnehmen.py` erzeugt (Stimmen laut Absprache: Stephanie, Jamie, Daniel, Serena). Der Abspieler nimmt
+  sie, sobald sie ladbar sind; die Geräte-Stimme bleibt Notlösung. Der Test-Browser hier (Chromium ohne AAC) kann sie
+  nicht abspielen – geprüft sind Dateiformat und Dauer, nicht der Klang. Ändert sich ein Hörtext, müssen die Aufnahmen
+  neu gemacht werden (der Check meldet Abweichungen zwischen Seite und Skript).
+
 ### Version 2.60.1 (27.12.2026)
 - **Geräte-Stimme nach Rolle** (`englisch-arbeit.html`, `rollenStimme`): Bisher bekam Sprecher 0 die beste, Sprecher 1
   die zweitbeste Stimme – ohne Blick auf Frau oder Mann; auf dem Gerät des Users sprach ein Mann die Mia („Dad, the
