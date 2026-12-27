@@ -967,7 +967,17 @@ function stimmen() {
   const namen = new Set(); let wahl = '';
   try { wahl = localStorage.getItem('hoerDetektivStimme') || ''; } catch (e) { }
   return alle.sort((a, b) => (b.voiceURI === wahl) - (a.voiceURI === wahl) || vWert(b) - vWert(a) || a.name.localeCompare(b.name))
-    .filter(v => { const n = vName(v); if (namen.has(n)) return false; namen.add(n); return true; }).slice(0, 2);
+    .filter(v => { const n = vName(v); if (namen.has(n)) return false; namen.add(n); return true; });
+}
+// Frau oder Mann? Browser sagen es nicht – die bekannten Namen schon. Für jede Rolle die beste passende Stimme;
+// fehlt eine, spricht die beste vorhandene etwas höher (Frau) oder tiefer (Mann).
+const V_FRAU = /^(Serena|Martha|Kate|Stephanie|Moira|Karen|Catherine|Samantha|Ava|Allison|Susan|Zoe|Nicky|Tessa|Fiona|Joelle|Noelle|Tara|Flo|Shelley|Sandy)$/i;
+const V_MANN = /^(Daniel|Arthur|Oliver|Jamie|Gordon|Alex|Tom|Evan|Nathan|Aaron|Lee|Rishi|Aman|Malcolm|Eddy|Reed|Rocko|Fred|Ralph)$/i;
+function rollenStimme(v, geschlecht) {
+  const passt = v.find(x => (geschlecht === 'w' ? V_FRAU : V_MANN).test(vName(x)));
+  if (passt) return [passt, 1];
+  const fremd = (geschlecht === 'w' ? V_MANN : V_FRAU).test(vName(v[0]));      // nur das andere Geschlecht da: Tonlage verschieben
+  return [v[0], fremd ? (geschlecht === 'w' ? 1.35 : 0.75) : geschlecht === 'w' ? 1.1 : 0.9];
 }
 const TEMPO = { langsam: 0.72, normal: 0.9, schnell: 1.05 };
 let sprechLauf = 0, sprechListe = [];      // sprechListe hält die Äußerungen fest, sonst räumt Safari sie mitten im Satz weg
@@ -993,13 +1003,14 @@ function ton(k) {
 function stimmeStopp() { for (const k in TON) { try { if (TON[k].el) TON[k].el.pause(); } catch (e) { } }
   sprechLauf++; sprechListe = []; if (TTS) try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) { } }
 // Liest die Zeilen vor. Alle Äußerungen gehen sofort in die Warteschlange (noch im Tipp des Kindes – iOS verlangt das).
-function vorlesen(zeilen, fertig) {
+function vorlesen(zeilen, fertig, st) {
   stimmeStopp();
   const v = stimmen(), lauf = sprechLauf;
   if (!v.length) return false;
   sprechListe = zeilen.map(([wer, text], i) => {
     const u = new SpeechSynthesisUtterance(text.replace(/[’‘]/g, "'"));
-    u.voice = v[wer % v.length]; u.lang = u.voice.lang; u.rate = TEMPO[S.tempo] || 0.9; u.pitch = v.length > 1 ? 1 : wer % 2 ? 1.25 : 0.95;
+    const [stimme, hoehe] = rollenStimme(v, (st && st[wer]) || (wer % 2 ? 'm' : 'w'));
+    u.voice = stimme; u.lang = stimme.lang; u.rate = TEMPO[S.tempo] || 0.9; u.pitch = hoehe;
     const ende = ok => { if (lauf === sprechLauf && i === zeilen.length - 1) { sprechLauf++; fertig(ok); } };
     u.onend = () => ende(true);
     u.onerror = e => { if (lauf === sprechLauf && e.error !== 'interrupted' && e.error !== 'canceled') { stimmeStopp(); fertig(false); } };
@@ -1029,7 +1040,7 @@ function spieler(host, text, z, merk) {
     const aufnahme = t.ok === true, wartet = t.ok === null, da = aufnahme || wartet || stimmen().length > 0;
     host.innerHTML = da ? `<div class="row"><button class="btn gross" id="spiel" type="button" ${wartet ? 'disabled' : ''}>${wartet ? '… einen Moment' : z.laeuft ? '■ Stopp' : z.n ? '▶ Noch einmal hören' : '▶ Anhören'}</button><span class="small muted">${z.laeuft ? 'läuft …' : z.n ? `${z.n}× gehört` : 'noch nicht gehört'}</span></div>
         <div class="tempo"><span>Tempo:</span><span class="seg">${Object.keys(TEMPO).map(k => `<button type="button" data-tempo="${k}" class="${S.tempo === k ? 'on' : ''}" ${z.laeuft ? 'disabled' : ''}>${k}</button>`).join('')}</span></div>
-        <p class="small muted">In der Arbeit hörst du den Text meistens zweimal. Lies zuerst die Fragen.${aufnahme || wartet ? '' : ' Für diesen Text gibt es noch keine Aufnahme – es liest die Stimme deines Geräts.' + (text.wer.length > 1 && stimmen().length < 2 ? ' Die zweite Person spricht etwas höher.' : '')}</p>`
+        <p class="small muted">In der Arbeit hörst du den Text meistens zweimal. Lies zuerst die Fragen.${aufnahme || wartet ? '' : ' Für diesen Text gibt es noch keine Aufnahme – es liest die Stimme deines Geräts.'}</p>`
       : `<div class="achtung">Dieses Gerät hat gerade keine englische Vorlese-Stimme. Du kannst den Text stattdessen lesen.</div><div class="row"><button class="btn" id="lesen" type="button">Text lesen</button></div><div id="ersatz"></div>`;
     if ($('#spiel', host)) $('#spiel', host).onclick = ev => {
       if (doppeltipp(host)) return;      // der Knopf wird bei jedem Tipp neu gezeichnet – gemerkt wird deshalb der Rahmen
@@ -1044,7 +1055,7 @@ function spieler(host, text, z, merk) {
         z.laeuft = true;
         const p = el.play();      // lässt sich die Aufnahme doch nicht spielen: Geräte-Stimme. Ein Abbruch durch Stopp zählt nicht dazu.
         if (p && p.catch) p.catch(e => { if (e && e.name === 'AbortError') return; t.ok = false; t.weg = null; z.laeuft = false; spielerZeichnen(); });
-      } else z.laeuft = vorlesen(text.z, fertig);
+      } else z.laeuft = vorlesen(text.z, fertig, text.st);
       spielerZeichnen();
     };
     $$('[data-tempo]', host).forEach(b => b.onclick = () => { S.tempo = b.dataset.tempo; save(); spielerZeichnen(); });

@@ -457,6 +457,14 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.60.1 (27.12.2026)
+- **Geräte-Stimme nach Rolle** (`englisch-arbeit.html`, `rollenStimme`): Bisher bekam Sprecher 0 die beste, Sprecher 1
+  die zweitbeste Stimme – ohne Blick auf Frau oder Mann; auf dem Gerät des Users sprach ein Mann die Mia („Dad, the
+  party is on Saturday“). Jetzt entscheidet `st` (w/m) je Sprecher über Namenslisten bekannter Stimmen; fehlt das
+  passende Geschlecht, spricht die beste Stimme höher (1,35) bzw. tiefer (0,75).
+- **Aufnahme-Skript** (`tools/hoertexte-aufnehmen.py`): eigene Stimme je Rolle (`ROLLEN`), `--tempo` (Vorgabe 150 Wörter
+  pro Minute statt 165), Pause 0,6 s, `--einheitlich` für eine Frauen- und eine Männerstimme.
+
 ### Version 2.60.0 (27.12.2026)
 - **Englisch: Klassenarbeit 2** (`englisch-arbeit.html`, `data-gim="voll"`; Kachel in der Englisch-Auswahl ersetzt
   „kommt bald“, Neu-Punkt `en-ka2`; Rücksprung `index.html#englisch`). Themen laut Ansage: much / many / a little /
