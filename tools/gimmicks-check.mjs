@@ -29,7 +29,7 @@ const setzen = process.argv.includes('--setzen');
 const OHNE = new Set(['datenschutz.html', 'rocket-prototype.html']);
 const ARTEN = new Set(['haupt', 'voll', 'knoepfe']);
 // So viele Stellen melden auf diesen Seiten eine Antwort (Gimmicks.antwort). Kommt eine dazu oder fällt eine weg: hier nachziehen.
-const HAKEN = { 'latein-arbeit.html': 4, 'latein-perfekt.html': 4 };
+const HAKEN = { 'latein-arbeit.html': 4, 'latein-perfekt.html': 4, 'englisch-arbeit.html': 4 };
 // HTML-Kommentare, Blockkommentare und Zeilenkommentare entfernen (ein // hinter einem Doppelpunkt ist eine Adresse)
 const ohneKommentare = t => t.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 

@@ -686,11 +686,15 @@
             left: 50%;
             transform: translate(-50%, -50%);
             background: white;
-            padding: 30px;
+            padding: 22px 18px;
             border-radius: 30px;
             text-align: center;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             z-index: 1000;
+            overflow-x: hidden;      /* der wackelnde 50-Taler-Block ragte sonst seitlich heraus */
+            /* feste Breite: Bei left 50 % schrumpft ein Kasten sonst auf die halbe Bildschirmbreite (am Handy ~200 px) */
+            width: min(92vw, 600px);
+            box-sizing: border-box;
             max-width: 90%;
             max-height: 90vh;
             overflow-y: auto;
@@ -698,7 +702,7 @@
 
         @media (min-width: 768px) {
             .celebration {
-                padding: 50px;
+                padding: 40px 50px;
                 max-width: 600px;
             }
         }
@@ -3406,12 +3410,13 @@
                 <div class="module-title">6. Klasse · Theme 2</div>
                 <div class="module-info">Celebrations · 71 Vokabeln + Vokabelheft</div>
             </div>
-            <!-- Angekündigt (Stand 20.12.2026). Beim Freischalten: Kachel ersetzen, neue data-neu-ID (z. B. en-ka2) und in NEU_DINGE eintragen. -->
-            <div class="module-card klassenarbeit-card bald" data-neu="en-ka2-bald" aria-disabled="true" title="Kommt bald">
+            <!-- Gabel: eigene Seite, eigener Speicher (englisch-arbeit.html). Freigeschaltet mit v2.60.0. -->
+            <div class="module-card klassenarbeit-card" data-neu="en-ka2" role="link" tabindex="0"
+                 onclick="location.href='englisch-arbeit.html'"
+                 onkeydown="if (event.key === 'Enter') location.href='englisch-arbeit.html'">
                 <div class="module-icon">📝</div>
                 <div class="module-title">Klassenarbeit 2</div>
-                <div class="module-info">Training für die nächste Arbeit</div>
-                <span class="bald-schild">kommt bald</span>
+                <div class="module-info">Celebrations · much/many, going to, E-Mail schreiben, Hören</div>
             </div>
 
             <div class="module-card theme1-card" onclick="selectEnglishTheme('theme1')">
@@ -8335,7 +8340,7 @@
             // Theme 2 neu geschnitten (v2.58.0): neue IDs, damit der Punkt auch bei Kindern wiederkommt, die schon drin waren
             { id: 'en-k6t2/vokabeln@2', fach: 'english', gruppe: 'en-k6t2', modul: 'vokabeln' },
             { id: 'en-k6t2/heft@2',     fach: 'english', gruppe: 'en-k6t2', modul: 'heft' },
-            { id: 'en-ka2-bald',      fach: 'english' },                                         // Klassenarbeit 2 angekündigt (v2.54.3)
+            { id: 'en-ka2',           fach: 'english' },                                         // Klassenarbeit 2 freigeschaltet (v2.60.0)
         ];
         const NEU_KEY = 'paukiNeuGesehen';
         let neuGesehen = new Set();
@@ -8447,7 +8452,8 @@
         function loadProgress() {
             try {
                 const data = localStorage.getItem('vocabProgress');
-                return data ? JSON.parse(data) : {};
+                const p = data ? JSON.parse(data) : {};
+                return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
             } catch (e) {
                 return {};
             }
@@ -8503,12 +8509,20 @@
             if (!progress[key]) {
                 progress[key] = { correct: 0, wrong: 0, lastSeen: Date.now() };
             }
+            // Fehlerlast f: jeder Fehler +1 (höchstens 5); die erste richtige Antwort eines Tages halbiert sie.
+            // So bleibt ein Wort nach Fehlern schwer, wird aber wieder leicht, wenn es an mehreren Tagen sitzt.
+            // Alte Stände ohne f werden aus den Zählern geschätzt (fehlerLast). correct/wrong/lastSeen bleiben, wie sie waren.
+            const p = progress[key], heute = dvToday();
+            if (typeof p.f !== 'number') p.f = fehlerLast(p);
             if (isCorrect) {
-                progress[key].correct++;
+                p.correct++;
+                if (p.ld !== heute) { p.f = p.f * 0.5 < 0.3 ? 0 : Math.round(p.f * 50) / 100; p.ld = heute; }
             } else {
-                progress[key].wrong++;
+                p.wrong++;
+                p.f = Math.min(5, p.f + 1);
             }
-            progress[key].lastSeen = Date.now();
+            p.lastSeen = Date.now();
+            beutelErledigt(key);
             try { saveProgress(progress); } catch (e) {}   // voller oder gesperrter Speicher: Punkte trotzdem
             if (isCorrect) dvOnCorrect(key);
             // Streak für Latein-Kap-5-Nachtmodus mitzählen (April-Englisch wird in eigenen Handlern gezählt)
@@ -8517,6 +8531,101 @@
             }
             // Punkte, Konfetti-Serie und „Letzte Vokabel“
             antwortVerbucht(isCorrect, aufgabeJetzt());
+        }
+
+        // Fehlerlast eines Fortschritts-Eintrags. Neu: Feld f. Alt (vor v2.60): aus den Zählern geschätzt –
+        // jeder Fehler zählt 1, drei richtige Antworten gleichen einen aus.
+        function fehlerLast(p) {
+            if (!p) return 0;
+            if (typeof p.f === 'number' && isFinite(p.f)) return Math.max(0, Math.min(5, p.f));
+            return Math.max(0, Math.min(5, Math.round(((p.wrong || 0) - (p.correct || 0) / 3) * 10) / 10));
+        }
+        // ===================================================================
+        // WORT-ROTATION (seit v2.60): erst alle einmal, Schweres als Zugabe
+        // ===================================================================
+        // Je Wortliste (Thema bzw. Lektion + Modul) gibt es einen Beutel: die Wörter, die im laufenden Durchgang noch
+        // nicht beantwortet wurden, in zufälliger Reihenfolge – gelost auf diesem Gerät, also auf jedem Gerät anders.
+        // Eine Runde nimmt zwei Drittel ihrer Plätze aus dem Beutel. Erst wenn er leer ist, beginnt ein neuer Durchgang.
+        // Das restliche Drittel ist Zugabe: Wörter mit Fehlerlast und im Vokabelheft markierte (die zählen mehr),
+        // bevorzugt solche, die länger nicht dran waren. Ein Wort verlässt den Beutel erst, wenn es beantwortet wurde –
+        // wer eine Runde abbricht, bekommt die offenen Wörter wieder.
+        const BEUTEL_KEY = 'vokabelBeutel';
+        let beutelLauf = null;      // { id, darf: Set der Rotations-Schlüssel, die mit einer Antwort aus dem Beutel fallen }
+        function beutelLaden() {
+            try { const b = JSON.parse(localStorage.getItem(BEUTEL_KEY) || '{}'); return b && typeof b === 'object' && !Array.isArray(b) ? b : {}; } catch (e) { return {}; }
+        }
+        function beutelSpeichern(b) { try { localStorage.setItem(BEUTEL_KEY, JSON.stringify(b)); } catch (e) { /* voll oder gesperrt: dann gilt der Durchgang nur für diese Sitzung */ } }
+        function beutelErledigt(key) {
+            const rk = basisSchluessel(key);
+            if (!beutelLauf || !beutelLauf.darf.has(rk)) return;
+            const b = beutelLaden(), liste = Array.isArray(b[beutelLauf.id]) ? b[beutelLauf.id] : [], i = liste.indexOf(rk);
+            if (i < 0) return;
+            liste.splice(i, 1); b[beutelLauf.id] = liste; beutelSpeichern(b);
+        }
+        // Rotations-Schlüssel einer Aufgabe: ohne Richtung, Person und Fall (basisSchluessel). In Latein würfelt jede Runde
+        // Richtung und Form neu – der Beutel muss das Wort trotzdem wiedererkennen.
+        function rotSchluessel(item) { const k = getAllWordKeys(item)[0]; return k ? basisSchluessel(k) : ''; }
+        function rundeZiehen(pool, n, progressData, poolId) {
+            if (pool.length <= n) return shuffleArray(pool);
+            const keys = pool.map(rotSchluessel);
+            if (!poolId || keys.some(k => !k) || new Set(keys).size !== keys.length) return weightedSample(pool, n, progressData);
+            const zuItem = new Map(pool.map((it, i) => [keys[i], it]));
+            // Fortschritt je Rotations-Schlüssel zusammenfassen: alle Richtungen und Formen eines Wortes zählen gemeinsam
+            const stand = new Map();
+            Object.entries(progressData).forEach(([key, p]) => {
+                if (!p || typeof p !== 'object') return;
+                const rk = basisSchluessel(key); if (!zuItem.has(rk)) return;
+                const s = stand.get(rk) || { last: 0, gesehen: 0, zuletzt: 0 };
+                s.last = Math.max(s.last, fehlerLast(p)); s.gesehen += (+p.correct || 0) + (+p.wrong || 0); s.zuletzt = Math.max(s.zuletzt, +p.lastSeen || 0);
+                stand.set(rk, s);
+            });
+            const gesehen = k => stand.has(k) ? stand.get(k).gesehen : 0;
+            const alle = beutelLaden();
+            let rest = (Array.isArray(alle[poolId]) ? alle[poolId] : null);
+            // erster Durchgang auf diesem Gerät: zufällig, aber was noch nie dran war, kommt zuerst (genommen wird vom Ende)
+            if (!rest) rest = shuffleArray(keys).sort((a, b) => Math.min(1, gesehen(b)) - Math.min(1, gesehen(a)));
+            rest = rest.filter((k, i, a) => zuItem.has(k) && a.indexOf(k) === i);      // nur was es in dieser Liste noch gibt
+            // neu in die Liste gekommene Wörter (noch nie dran, nicht im Beutel) warten nicht auf den nächsten Durchgang
+            const drin = new Set(rest); rest = rest.concat(shuffleArray(keys.filter(k => !drin.has(k) && !gesehen(k))));
+            const active = dvActiveWords();
+            const markiert = it => !!(it.dvWord && active.has(it.dvWord));
+            // Zugabe-Gewicht: Fehlerlast (0–5) doppelt, eine Markierung im Vokabelheft zählt 11 – mehr als die höchste
+            // Fehlerlast allein. Wer länger nicht dran war (bis 3 Tage), rückt vor.
+            const gewicht = (it, k) => {
+                const s = stand.get(k) || { last: 0, zuletzt: 0 }, m = markiert(it) ? 11 : 0;
+                if (!s.last && !m) return 0;
+                // ein einzelner Ausrutscher, der eben erst dran war, wird nicht Runde für Runde nachgereicht
+                if (!m && s.last < 2 && s.zuletzt && Date.now() - s.zuletzt < 10 * 60000) return 0;
+                const tage = s.zuletzt ? Math.min(3, Math.max(0, (Date.now() - s.zuletzt) / 864e5)) : 3;
+                return (2 * s.last + m) * (1 + tage);
+            };
+            const kandidaten = keys.filter(k => gewicht(zuItem.get(k), k) > 0);
+            const zugabe = Math.min(Math.floor(n / 3), kandidaten.length), gewaehlt = new Set(), ausAltem = new Set(), runde = [];
+            let stapel = rest.slice(), neuGefuellt = false;
+            const ausBeutel = bis => {
+                while (runde.length < bis) {
+                    if (!stapel.length) {      // Durchgang zu Ende: neuer Beutel. Was in dieser Runde noch aus dem alten kam, bleibt im neuen.
+                        gewaehlt.forEach(k => ausAltem.add(k)); neuGefuellt = true;
+                        rest = shuffleArray(keys); stapel = rest.filter(k => !gewaehlt.has(k));
+                        if (!stapel.length) return;
+                    }
+                    const k = stapel.pop();
+                    if (gewaehlt.has(k)) continue;
+                    gewaehlt.add(k); runde.push(zuItem.get(k));
+                }
+            };
+            ausBeutel(n - zugabe);                                   // 1) aus dem Beutel
+            const topf = kandidaten.filter(k => !gewaehlt.has(k)).map(k => [k, gewicht(zuItem.get(k), k)]);
+            while (runde.length < n && topf.length) {                // 2) Zugabe: nach Gewicht gelost, ohne Wiederholung
+                let z = Math.random() * topf.reduce((s, t) => s + t[1], 0), i = 0;
+                while (i < topf.length - 1 && (z -= topf[i][1]) > 0) i++;
+                const k = topf.splice(i, 1)[0][0];
+                gewaehlt.add(k); runde.push(zuItem.get(k));
+            }
+            ausBeutel(n);                                            // 3) reicht die Zugabe nicht, füllt der Beutel auf
+            alle[poolId] = rest; beutelSpeichern(alle);
+            beutelLauf = { id: poolId, darf: new Set([...gewaehlt].filter(k => !ausAltem.has(k))) };
+            return shuffleArray(runde);
         }
 
         function weightedSample(pool, n, progressData) {
@@ -8566,6 +8675,7 @@
         function resetProgress() {
             if (confirm('Lernfortschritt zurücksetzen? Alle Vokabel-Statistiken werden gelöscht.')) {
                 localStorage.removeItem('vocabProgress');
+                localStorage.removeItem(BEUTEL_KEY);
                 alert('Lernfortschritt zurückgesetzt!');
             }
         }
@@ -8578,9 +8688,23 @@
         // CHANGELOG SPLASH – shown once per version
         // ===================================================================
 
-        const APP_VERSION = '2.59.2';
+        const APP_VERSION = '2.60.0';
 
         const changelogEntries = [
+            {
+                version: '2.60.0',
+                date: '27.12.2026',
+                items: [
+                    '<b>Neu in Englisch: 📝 Klassenarbeit 2</b> – alles für die nächste Arbeit an einem Ort: <b>much, many, a little, a few</b> und das <b>going to-future</b> erst verstehen, dann üben. Mit der Frage „Passt eine Zahl vor das Wort?“ und Paaren wie money und coins.',
+                    '<b>Hören:</b> Pauki liest dir vier Texte vor, und du kreuzt die richtige Antwort an – wie in der Arbeit.',
+                    '<b>E-Mail schreiben:</b> Du antwortest auf eine E-Mail. Die Checkliste vom Arbeitsblatt hakt mit, was schon drin ist, und zeigt dir Beispielsätze für das, was noch fehlt.',
+                    '<b>Generalprobe:</b> alle vier Teile am Stück, mit Punkten und ungefährer Note. Dazu ein Merkblatt zum Drucken. Jeder geschaffte Teil zündet eine Silvester-Rakete. 🎆',
+                    '<b>Vokabeln kommen gerechter dran:</b> Erst ist jedes Wort einmal an der Reihe, bevor eines zum zweiten Mal kommt. Wörter, die dir schwerfallen, und im Vokabelheft markierte bringt Pauki als Zugabe öfter. Dein bisheriger Lernstand bleibt.',
+                    '<b>Mehr Lob am Ende der Runde:</b> Du siehst jetzt, wie viele Vokabeln schon sitzen, wie viele du ein- oder zweimal richtig hattest und wie viele in dieser Runde aufgestiegen sind.',
+                    '<b>Zurückblättern:</b> In den Übungen der Klassenarbeit 2 kannst du eine weggeklickte Aufgabe noch einmal ansehen – und am Ende alle deine Fehler.',
+                    'Der Schnee sollte am Handy nicht mehr hängen bleiben, wenn du die Seite oben herunterziehst.'
+                ]
+            },
             {
                 version: '2.59.2',
                 date: '23.12.2026',
@@ -9678,9 +9802,10 @@
         // wenn gerade das Hauptmenü zu sehen ist. Der Hash wird danach entfernt, damit ein Neuladen wieder im Hauptmenü beginnt.
         function oeffneLateinAusRuecksprung() {
             const ziel = location.hash;
-            if (ziel !== '#latein' && ziel !== '#latein-arbeit') return;
+            if (ziel !== '#latein' && ziel !== '#latein-arbeit' && ziel !== '#englisch') return;
             if (getComputedStyle(document.getElementById('languageSelection')).display === 'none') return;
             try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* file:// in manchen Browsern */ }
+            if (ziel === '#englisch') { selectLanguage('english'); return; }      // zurück aus englisch-arbeit.html
             selectLanguage('latin');
             if (ziel === '#latein-arbeit') selectLatinChapter('ka1226');   // zurück in die Modulauswahl der Klassenarbeit
         }
@@ -10500,8 +10625,9 @@
 
         // Runde zusammenstellen: ab DV_MIN_WORDS markierten Vokabeln ausschließlich
         // diese; darunter kommen sie vollständig hinein und der Rest füllt auf.
-        function dvSampleRound(pool, n, progress) {
-            const plain = () => weightedSample(pool, Math.min(n, pool.length), progress);
+        function dvSampleRound(pool, n, progress, poolId) {
+            beutelLauf = null;      // nur die normale Auswahl führt einen Beutel; im Knackpunkte-Modus gilt die alte Gewichtung
+            const plain = () => rundeZiehen(pool, Math.min(n, pool.length), progress, poolId);
             if (!dvOn || !pool.length) return plain();
             const active = dvActiveWords();
             if (!active.size) return plain();
@@ -11716,6 +11842,7 @@
         }
 
         function hideAllScreens() {
+            beutelLauf = null;      // eine andere Übung (Rakete …) darf keine Wörter aus dem Beutel der letzten Runde streichen
             ['changelogSplash','languageSelection','musikSelection','setSelection','latinChapterSelection','latinModuleSelection','rocketBlockSelection','rocketGameContainer','introPreStart','introStage1Screen','introStage2Screen','gameContainer','vokabelheftScreen','mitteScreen','englishModuleSelection','hoerDetektivScreen','funkzentraleScreen','saetzeScreen'].forEach(id => {
                 document.getElementById(id).style.display = 'none';
             });
@@ -12941,9 +13068,10 @@
             // Build round items for Latin
             latinRoundItems = buildLatinRoundItems(ch, module);
             const dvPool = latinRoundItems;
+            lernstandMerken();      // auch für Tabellen und Schlange – sonst zählte die Feier den Aufstieg einer früheren Runde
             if (module !== 'tables' && module !== 'snake') {
                 const progress = loadProgress();
-                latinRoundItems = dvSampleRound(latinRoundItems, 15, progress);
+                latinRoundItems = dvSampleRound(latinRoundItems, 15, progress, 'la:' + currentLatinChapterKey + ':' + module);
             }
             // Tabellentraining wählt ganze Tabellen, keine einzelnen Wörter —
             // dort bleibt der Schalter wirkungslos, und die Überschrift sagt es.
@@ -14191,7 +14319,8 @@
             // dvSampleRound fällt ohne Markierungen auf die normale Auswahl
             // zurück; dvIndexItems hinterlegt, zu welcher Heftzeile ein Wort gehört.
             dvIndexItems(vocabulary);
-            shuffledVocabulary = dvSampleRound(vocabulary, 15, progress);
+            shuffledVocabulary = dvSampleRound(vocabulary, 15, progress, 'en:' + (currentEnglishTheme || currentVocabularySet));
+            lernstandMerken();
 
             // Assign random mode per word for this round
             // Einträge mit Klammern, Punkten oder Apostroph taugen nicht als
@@ -16224,6 +16353,53 @@
             }
         }
 
+        // Welche Vokabeln gehören zur Wortliste, die gerade geübt wird? Schlüssel ohne Richtung (en:word, la:v_…).
+        function kapitelSchluessel() {
+            const keys = new Set(); let label = '';
+            if (currentLanguage === 'english') {
+                vocabulary.forEach(w => keys.add('en:' + w.english.toLowerCase()));
+                label = currentVocabularySet;
+            } else if (currentLatinChapter) {
+                const ch = currentLatinChapter;
+                ch.vocabulary.forEach(v => keys.add('la:v_' + (v.vid || v.latin)));
+                if (ch.multiWord) ch.multiWord.forEach(mw => keys.add('la:mw_lg_' + mw.latin));
+                if (ch.verbForms) ch.verbForms.forEach(vf => {
+                    keys.add('la:vf_i2f_' + vf.infinitive);
+                    if (vf.present) keys.add('la:vf_pres_' + vf.infinitive);
+                    if (vf.imperative) keys.add('la:vf_imp_' + vf.infinitive);
+                });
+                if (ch.nouns) ch.nouns.forEach(n => keys.add('la:noun_' + nounLabel(n)));
+                if (ch.verbForms) ch.verbForms.forEach(vf => keys.add('la:tbl_v_' + vf.infinitive));
+                if (ch.nouns) ch.nouns.forEach(n => keys.add('la:tbl_n_' + nounLabel(n)));
+                if (ch.sentences) ch.sentences.forEach(s => keys.add('la:sent_' + s.answer));
+                label = ch.name;
+            }
+            return { keys, label };
+        }
+        // Fortschritts-Schlüssel ohne Richtung, Person und Fall – so zählt jede Vokabel einmal
+        function basisSchluessel(key) {
+            return key.replace(/:(de>en|en>de|de>la|la>de):/, ':').replace(':vf_f2i_', ':vf_i2f_').replace(':mw_gl_', ':mw_lg_')
+                .replace(/vf_pres_(sg2|sg3|pl1|pl2|pl3)_/, 'vf_pres_').replace(/vf_imp_(sg|pl)_/, 'vf_imp_')
+                .replace(/noun_(gen|dat|akk|abl|nom)_(sg|pl)_/, 'noun_')
+                .replace(/tbl_v_(sg1|sg2|sg3|pl1|pl2|pl3|imp_sg|imp_pl)_/, 'tbl_v_').replace(/tbl_n_(nom|gen|dat|akk|abl)_(sg|pl)_/, 'tbl_n_');
+        }
+        // Lernstand der aktuellen Wortliste. stufe: je Vokabel 0–3 (wie oft richtig, in der besten Richtung; ab 3 sitzt sie).
+        // n: wie viele Vokabeln auf Stufe 0, 1, 2, 3 stehen. schwer: Vokabeln mit Fehlerlast ab 1.
+        function lernstand() {
+            const { keys, label } = kapitelSchluessel(), stufe = new Map(), last = new Map();
+            Object.entries(loadProgress()).forEach(([key, p]) => {
+                const b = basisSchluessel(key);
+                if (!keys.has(b) || !p) return;
+                stufe.set(b, Math.max(stufe.get(b) || 0, Math.min(3, p.correct || 0)));
+                last.set(b, Math.max(last.get(b) || 0, fehlerLast(p)));
+            });
+            const n = [0, 0, 0, 0];
+            keys.forEach(k => n[stufe.get(k) || 0]++);
+            return { label, total: keys.size, n, stufe, schwer: [...last.values()].filter(x => x >= 1).length };
+        }
+        let lernstandVorher = null;      // Stufen zu Beginn der Runde – für „x Vokabeln sind aufgestiegen“
+        function lernstandMerken() { try { lernstandVorher = lernstand().stufe; } catch (e) { lernstandVorher = null; } }
+
         function showCelebration() {
             const celebration = document.getElementById('celebration');
             const finalScore = document.getElementById('finalScore');
@@ -16261,49 +16437,26 @@
                 `;
             }
 
-            // Show learning progress for current chapter/set
-            const allProgress = loadProgress();
-            let chapterKeys = new Set();
-            let chapterLabel = '';
-            if (currentLanguage === 'english') {
-                vocabulary.forEach(w => {
-                    chapterKeys.add('en:' + w.english.toLowerCase());
-                });
-                chapterLabel = currentVocabularySet;
-            } else if (currentLatinChapter) {
-                const ch = currentLatinChapter;
-                ch.vocabulary.forEach(v => chapterKeys.add('la:v_' + v.latin));
-                if (ch.multiWord) ch.multiWord.forEach(mw => chapterKeys.add('la:mw_lg_' + mw.latin));
-                if (ch.verbForms) ch.verbForms.forEach(vf => {
-                    chapterKeys.add('la:vf_i2f_' + vf.infinitive);
-                    if (vf.present) chapterKeys.add('la:vf_pres_' + vf.infinitive);
-                    if (vf.imperative) chapterKeys.add('la:vf_imp_' + vf.infinitive);
-                });
-                if (ch.nouns) ch.nouns.forEach(n => chapterKeys.add('la:noun_' + nounLabel(n)));
-                if (ch.verbForms) ch.verbForms.forEach(vf => chapterKeys.add('la:tbl_v_' + vf.infinitive));
-                if (ch.nouns) ch.nouns.forEach(n => chapterKeys.add('la:tbl_n_' + nounLabel(n)));
-                if (ch.sentences) ch.sentences.forEach(s => chapterKeys.add('la:sent_' + s.answer));
-                chapterLabel = ch.name;
+            // Lernstand der Wortliste: vier Stufen statt einer Zahl, dazu der Fortschritt dieser Runde
+            const ls = isPhraseMode ? { total: 0 } : lernstand();      // Redewendungen gehören zu keiner Wortliste
+            if (ls.total) {
+                const was = currentLanguage === 'english' ? ['Vokabel', 'Vokabeln'] : ['Aufgabe', 'Aufgaben'];
+                const [n0, n1, n2, n3] = ls.n, dabei = n1 + n2 + n3, pz = n => (100 * n / ls.total).toFixed(1);
+                const auf = lernstandVorher ? [...ls.stufe].filter(([k, st]) => st > (lernstandVorher.get(k) || 0)).length : 0;
+                const zeile = (farbe, n, text) => n ? `<div style="display:flex;gap:8px;align-items:baseline;"><span style="flex:0 0 12px;height:12px;border-radius:50%;background:${farbe};display:inline-block;"></span><span><strong>${n}</strong> ${text}</span></div>` : '';
+                celebrationHTML += `<div id="lernstandBox" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px; border-radius: 12px; margin: 15px 0; text-align: left; line-height: 1.5;">
+                    <div style="font-weight: bold;">📊 ${ls.label}</div>
+                    <div style="margin: 2px 0 8px;">${dabei ? `<strong>${dabei}</strong> von ${ls.total} ${was[1]} hattest du schon richtig!` : `${ls.total} ${was[1]} warten auf dich – die ersten kommen gleich.`}</div>
+                    <div style="display:flex;height:16px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,0.22);margin-bottom:8px;" role="img" aria-label="${n3} sitzen, ${n2} zweimal richtig, ${n1} einmal richtig, ${n0} noch offen">
+                        <span style="width:${pz(n3)}%;background:#ffd54f;"></span><span style="width:${pz(n2)}%;background:#7be495;"></span><span style="width:${pz(n1)}%;background:#9ad0ff;"></span></div>
+                    ${zeile('#ffd54f', n3, (n3 === 1 ? 'sitzt' : 'sitzen') + ' <span style="font-size:0.85em;opacity:0.85;">(3× richtig)</span>')}
+                    ${zeile('#7be495', n2, n2 === 1 ? 'schon 2× richtig – einmal noch, dann sitzt sie' : 'schon 2× richtig – einmal noch, dann sitzen sie')}
+                    ${zeile('#9ad0ff', n1, 'schon 1× richtig')}
+                    ${zeile('rgba(255,255,255,0.35)', n0, n0 === 1 ? 'kommt noch dran' : 'kommen noch dran')}
+                    ${auf ? `<div style="margin-top:8px;">🚀 In dieser Runde ${auf === 1 ? `ist <strong>1</strong> ${was[0]}` : `sind <strong>${auf}</strong> ${was[1]}`} aufgestiegen.</div>` : ''}
+                    ${ls.schwer ? `<div style="margin-top:4px;">💪 <strong>${ls.schwer}</strong> ${ls.schwer === 1 ? `${was[0]} ist gerade noch schwer – die bringt Pauki öfter.` : `${was[1]} sind gerade noch schwer – die bringt Pauki öfter.`}</div>` : ''}
+                </div>`;
             }
-            const chapterTotal = chapterKeys.size;
-            // Count words with correct >= 3 in any direction
-            const learnedBaseWords = new Set();
-            Object.entries(allProgress).forEach(([key, p]) => {
-                if (p.correct >= 3) {
-                    let baseKey = key.replace(/:(de>en|en>de|de>la|la>de):/, ':');
-                    // Strip person/case specifics from verb and noun keys
-                    baseKey = baseKey.replace(/vf_pres_(sg2|sg3|pl1|pl2|pl3)_/, 'vf_pres_');
-                    baseKey = baseKey.replace(/vf_imp_(sg|pl)_/, 'vf_imp_');
-                    baseKey = baseKey.replace(/noun_(gen|dat|akk|abl|nom)_(sg|pl)_/, 'noun_');
-                    baseKey = baseKey.replace(/tbl_v_(sg1|sg2|sg3|pl1|pl2|pl3|imp_sg|imp_pl)_/, 'tbl_v_');
-                    baseKey = baseKey.replace(/tbl_n_(nom|gen|dat|akk|abl)_(sg|pl)_/, 'tbl_n_');
-                    learnedBaseWords.add(baseKey);
-                }
-            });
-            const learnedCount = [...learnedBaseWords].filter(bk => chapterKeys.has(bk)).length;
-            celebrationHTML += `<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px; border-radius: 12px; margin: 15px 0;">
-                📊 ${chapterLabel}: <strong>${learnedCount}</strong> / ${chapterTotal} Vokabeln gelernt <span style="font-size: 0.8em; opacity: 0.85;">(3× richtig)</span>
-            </div>`;
 
             celebrationHTML += `<strong>Gesamtpunkte: ${score}</strong>`;
 
@@ -18391,6 +18544,6 @@
         document.getElementById('clearBtn').addEventListener('click', clearAnswer);
         document.getElementById('continueBtn').addEventListener('click', continueToNextWord);
     </script>
-<script src="gimmicks.js?v=5784e81d" data-gim="haupt"></script>
+<script src="gimmicks.js?v=61e444a2" data-gim="haupt"></script>
 </body>
 </html>

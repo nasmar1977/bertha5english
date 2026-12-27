@@ -38,6 +38,13 @@
    ===================================================================== */
 (function () {
   'use strict';
+  // Wohin ein fest stehendes Zeichenfeld rücken muss, damit es den sichtbaren Ausschnitt deckt. Der gemeldete Versatz
+  // wird geklemmt: nie negativ und nie weiter, als der Ausschnitt kleiner ist als das Fenster (Zoom, offene Tastatur).
+  // Anlass: iOS meldet beim Herunterziehen über den Seitenanfang hinaus (Gummiband) kurz einen verschobenen Ausschnitt
+  // und danach nicht immer wieder null – der Schnee blieb dann verschoben stehen. Dort ist der Ausschnitt so groß wie
+  // das Fenster, die Klemme ergibt also 0.
+  const versatz = vv => { if (!vv) return [0, 0]; const d = document.documentElement;
+    return [Math.min(Math.max(0, vv.offsetLeft), Math.max(0, d.clientWidth - vv.width)), Math.min(Math.max(0, vv.offsetTop), Math.max(0, d.clientHeight - vv.height))]; };
   if (window.Gimmicks) return;
   const skript = document.currentScript;
   const MODUS = (skript && skript.dataset.gim) || 'knoepfe';
@@ -161,7 +168,7 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
       H = Math.round(vv ? vv.height : window.innerHeight);
       H -= sonde.offsetHeight;               // über dem Home-Balken landen (safe-area unten)
       c.style.width = W + 'px'; c.style.height = H + 'px';
-      c.style.top = (vv ? vv.offsetTop : 0) + 'px'; c.style.left = (vv ? vv.offsetLeft : 0) + 'px';
+      const vs = versatz(vv); c.style.top = vs[1] + 'px'; c.style.left = vs[0] + 'px';
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Beim Drehen: was schon liegt, rutscht auf den neuen Boden
@@ -819,6 +826,13 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
    --------------------------------------------------------------------- */
 (function () {
   'use strict';
+  // Wohin ein fest stehendes Zeichenfeld rücken muss, damit es den sichtbaren Ausschnitt deckt. Der gemeldete Versatz
+  // wird geklemmt: nie negativ und nie weiter, als der Ausschnitt kleiner ist als das Fenster (Zoom, offene Tastatur).
+  // Anlass: iOS meldet beim Herunterziehen über den Seitenanfang hinaus (Gummiband) kurz einen verschobenen Ausschnitt
+  // und danach nicht immer wieder null – der Schnee blieb dann verschoben stehen. Dort ist der Ausschnitt so groß wie
+  // das Fenster, die Klemme ergibt also 0.
+  const versatz = vv => { if (!vv) return [0, 0]; const d = document.documentElement;
+    return [Math.min(Math.max(0, vv.offsetLeft), Math.max(0, d.clientWidth - vv.width)), Math.min(Math.max(0, vv.offsetTop), Math.max(0, d.clientHeight - vv.height))]; };
   if (window.PaukiWinter) return;
   const skript = document.currentScript;
   const HAUPT = !!skript && skript.dataset.gim === 'haupt', IMMER = !!skript && skript.dataset.winter === 'menue';
@@ -882,9 +896,10 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
   function groesse() {
     const alt = boden, altW = W, altH = H, vv = window.visualViewport;
     const w = Math.round(vv ? vv.width : window.innerWidth), h = Math.round(vv ? vv.height : window.innerHeight);
-    c.style.top = (vv ? vv.offsetTop : 0) + 'px'; c.style.left = (vv ? vv.offsetLeft : 0) + 'px';
-    messen = true; schmutz = true;
+    const vs = versatz(vv), oben = vs[1] + 'px', links = vs[0] + 'px';
+    if (c.style.top !== oben || c.style.left !== links) { c.style.top = oben; c.style.left = links; messen = true; schmutz = true; }
     if (w < 8 || h < 8 || (w === altW && h === altH)) return;      // nichts zu sehen oder nur verschoben: Zeichenfeld und Boden bleiben
+    messen = true; schmutz = true;
     W = w; H = h;
     HANDY = W < 768;
     MAXB = HANDY ? 22 : 34; MAXK = HANDY ? 7 : 9; MAXKARTE = HANDY ? 10 : 14; DECKEL = Math.round((HANDY ? 180 : 280) * bremse);
@@ -1154,12 +1169,12 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
       }
     }
   }
-  const ort = t => { const vv = window.visualViewport; return [t.clientX - (vv ? vv.offsetLeft : 0), t.clientY - (vv ? vv.offsetTop : 0)]; };
+  const ort = t => { const vs = versatz(window.visualViewport); return [t.clientX - vs[0], t.clientY - vs[1]]; };
   window.addEventListener('mousemove', e => { const p = ort(e); if (zLetzt) wischen(p[0], p[1], p[0] - zLetzt[0], p[1] - zLetzt[1]); zLetzt = p; }, { passive: true });
   window.addEventListener('touchstart', e => { zLetzt = e.touches[0] ? ort(e.touches[0]) : null; }, { passive: true });
   window.addEventListener('touchmove', e => { if (!e.touches[0]) return; const p = ort(e.touches[0]); if (zLetzt) wischen(p[0], p[1], p[0] - zLetzt[0], p[1] - zLetzt[1]); zLetzt = p; }, { passive: true });
   window.addEventListener('touchend', () => { zLetzt = null; }, { passive: true });
-  window.addEventListener('scroll', () => { messen = true; }, { passive: true, capture: true });
+  window.addEventListener('scroll', () => { messen = true; if (c && laeuft) groesse(); }, { passive: true, capture: true });      // groesse: Lage nachziehen, falls ein Ereignis des Ausschnitts ausblieb
 
   // ---------- Schritt und Bild ----------
   function schritt(dt) {
@@ -1323,6 +1338,7 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
   function abgleichen() {
     paukiSchmuck();
     if (document.hidden || kaputt) return;
+    if (c && laeuft) groesse();      // heilt sich selbst: Lage und Größe alle 350 ms nachprüfen
     // weggewischt oder nachgewachsen: Der ❄️-Knopf sagt wieder das Richtige
     const rb = !!(laeuft && window.PaukiWinter && window.PaukiWinter.raeumbar());
     if (rb !== warRaeumbar && !(window.Gimmicks && window.Gimmicks.laeuft())) { warRaeumbar = rb; knoepfeMelden(); }

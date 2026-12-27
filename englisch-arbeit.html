@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Englisch: Klassenarbeit 2 – Grammatik, E-Mail, Hören · Pauki</title>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="pauki-eule.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Pauki">
+<script>
+// Nachtmodus der Leiste (gimmicks.js, sessionStorage „gimStand“): schon hier setzen. gimmicks.js lädt erst am Seitenende –
+// bis dahin stünde die Seite beim Wechsel zwischen den Latein-Seiten kurz im falschen Farbschema da.
+try { var gimT = JSON.parse(sessionStorage.getItem('gimStand') || 'null'); if (gimT && (gimT.thema === 'dark' || gimT.thema === 'light')) document.documentElement.setAttribute('data-theme', gimT.thema); } catch (e) {}
+</script>
+<!-- Englisch Kl. 6, Klassenarbeit 2 (Theme 2: Celebrations), Stand Dezember 2026.
+     Themen laut Ansage: Grammatik (much / many / a little / a few; going to-future), eine E-Mail schreiben, Hörverstehen
+     mit Ankreuz-Fragen auf Englisch. Grundlage: Hefteintrag und Tabelle der Klasse, Buch S. 32–38 (A2–A6, B1/B2), die
+     Checkliste des Arbeitsblatts zur E-Mail und die Klassenarbeit 1 als Maß für Niveau und Aufgabenstil.
+     Alle Sätze, Hörtexte und E-Mails hier sind eigene – nur Regeln, Begriffe und die elf Punkte der Checkliste sind übernommen.
+     Fünf Teile: Verstehen (drei Stationen, danach täglicher Kurz-Check), Üben (sieben Übungen), Hören (vier Texte, der
+     Browser liest vor), E-Mail schreiben (drei Aufgaben, Checkliste prüft mit), Generalprobe (alles am Stück, Punkte, Note).
+     tools/englisch-arbeit-check.mjs prüft die Daten (Block DATEN-ANFANG … DATEN-ENDE). Speicher: localStorage
+     „englisch-arbeit2-v1“. Punkte, Serie, Konfetti, Schnee, „Gerade da“ und Nachtmodus kommen aus gimmicks.js. -->
+<style>
+:root{
+  --bg:#f3f4f1; --paper:#ffffff; --ink:#1c2321; --muted:#5d6763; --line:#d6dad4;
+  --acc:#2c6b5a; --acc-soft:#dcefe8; --ton:#a8491f; --ton-soft:#f8e3d6; --blau:#2f5d9c; --blau-soft:#dfe8f6;
+  --ok:#2e7d4f; --ok-soft:#dff1e6; --bad:#b3372e; --bad-soft:#f8e1de; --mark:#fff0a8;
+  --display:"Trebuchet MS", system-ui, sans-serif;
+  --body:Verdana, system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121816; --paper:#1b2321; --ink:#e6ecea; --muted:#9aa7a2; --line:#33403c;
+  --acc:#79c7b0; --acc-soft:#1c3a32; --ton:#ec9a6e; --ton-soft:#3f2519; --blau:#8db4ec; --blau-soft:#1d2c42;
+  --ok:#6fd39a; --ok-soft:#173a27; --bad:#f08a80; --bad-soft:#42201d; --mark:#453a0a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121816; --paper:#1b2321; --ink:#e6ecea; --muted:#9aa7a2; --line:#33403c;
+  --acc:#79c7b0; --acc-soft:#1c3a32; --ton:#ec9a6e; --ton-soft:#3f2519; --blau:#8db4ec; --blau-soft:#1d2c42;
+  --ok:#6fd39a; --ok-soft:#173a27; --bad:#f08a80; --bad-soft:#42201d; --mark:#453a0a; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 64px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.6rem,5.2vw,2.3rem)}
+h2{font-size:1.4rem}
+h3{font-size:1.1rem}
+p{margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .in{max-width:860px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar a,.linkbtn{color:var(--acc);text-decoration:none;font-size:.9rem;background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;font-family:inherit;min-height:40px;display:inline-flex;align-items:center}
+.bar .crumb{color:var(--muted);font-size:.85rem;margin-left:auto}
+@media (max-width:560px){.bar .crumb{display:none}}
+header.top{padding:28px 0 8px;display:grid;gap:8px}
+.eyebrow{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+section{margin-top:28px;display:grid;gap:14px;scroll-margin-top:64px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;min-width:0}
+.card>*{min-width:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button,.opt,.chip{touch-action:manipulation}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+:root[data-theme="dark"] .btn:not(.ghost){color:#0f1518}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn:not(.ghost){color:#0f1518}}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.btn.gross{font-size:1.05rem;padding:14px 22px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mitte{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;text-align:center}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:left;color:var(--ink);display:grid;gap:4px;align-content:start}
+.tile b{font-size:1rem}
+.tile span{font-size:.85rem;color:var(--muted)}
+a.tile{text-decoration:none}
+.tile.done{border-color:var(--ok)}
+.tile.next{border:2px solid var(--acc)}
+.tile.gross{padding:18px;gap:6px}
+.tile.gross b{font-family:var(--display);font-size:1.25rem}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--blau-soft);color:var(--blau);vertical-align:middle;justify-self:start}
+.sterne{color:#e2a400;letter-spacing:2px;font-size:1.05rem}
+.sterne i{font-style:normal;color:var(--line)}
+.anzeige{display:flex;gap:8px;flex-wrap:wrap}
+.anzeige span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:.92rem;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:7px 12px;min-height:40px;font-size:.9rem;white-space:nowrap}
+.seg button.on{background:var(--acc);color:#fff;font-weight:700}
+:root[data-theme="dark"] .seg button.on{color:#0f1518}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button.on{color:#0f1518}}
+
+/* Aufgaben */
+.q{font-size:1.05rem}
+.q b{color:var(--acc)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts.liste{display:grid}
+.opts.liste .opt{border-radius:10px}
+.opts.mitte .opt{text-align:center}
+.opt{border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--bg);color:var(--ink);font-size:.95rem;min-height:44px;min-width:48px;text-align:left}
+.opt.sel{border-color:var(--acc);background:var(--acc-soft);font-weight:700}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.opt.fehlt{border:2px dashed var(--ok)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{display:grid;gap:10px}
+.fb:empty{display:none}
+.msg{padding:10px 12px;border-radius:8px;font-size:.95rem}
+.msg.ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.msg.no{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.msg.tipp{background:var(--mark);border-left:4px solid var(--ton)}
+.progress{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ok)}
+.dots i.jetzt{background:var(--acc)}
+.dots i.falsch{background:var(--bad)}
+.gross{font-family:var(--display);font-size:1.7rem;font-weight:700;text-align:center;padding:6px 0;overflow-wrap:anywhere}
+.merk{background:var(--acc-soft);border-radius:10px;padding:12px 14px;font-size:.95rem}
+.achtung{background:var(--mark);border-radius:10px;padding:10px 14px;font-size:.95rem}
+.msatz{font-size:1.05rem;line-height:2.1}
+.gap{display:inline-block;min-width:3.2em;text-align:center;border-bottom:2px solid var(--line);padding:0 6px;border-radius:4px}
+.gap.dran{background:var(--mark);border-color:var(--acc)}
+.gap.voll{background:var(--ok-soft);border-color:var(--ok);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+.chip.on{border-color:var(--acc);background:var(--acc-soft)}
+.chip:disabled{opacity:.35;cursor:default}
+.wackel{animation:wackel .35s;border-color:var(--bad)!important}
+@keyframes wackel{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){.wackel{animation:none}}
+.lat{font-family:var(--display);font-weight:700}
+.lat .st{color:var(--blau)}
+.lat .en{color:var(--ton)}
+
+/* Lateinischer Satz mit den Zeichen vom Arbeitsblatt: Infinitiv unterstrichen, GZ/VZ darüber, A über dem Akkusativ,
+   Klammer um den AcI, Kopfverb gelb */
+.satz{font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:2.9;text-align:center;overflow-wrap:anywhere;padding-top:4px}
+.satz.klein{font-size:1.08rem;line-height:2.6}
+.satz .w{display:inline-block;position:relative;font:inherit;line-height:1.3;padding:5px 6px;margin:0 1px;border-radius:8px;border:1.5px solid transparent;background:none;color:inherit}
+.satz.tap .w{border-color:var(--line);background:var(--bg);min-height:44px;min-width:40px}
+.satz.tap .w.sel{border-color:var(--acc);background:var(--acc-soft)}
+.satz .w.inf{text-decoration:underline;text-decoration-color:var(--ton);text-decoration-thickness:3px;text-underline-offset:6px}
+.satz .w.kv{background:var(--mark)}
+.satz .w[data-l]::before{content:attr(data-l);position:absolute;top:-1.25em;left:50%;transform:translateX(-50%);font-family:var(--body);font-size:.72rem;font-weight:700;color:var(--blau);white-space:nowrap}
+.satz .w.inf[data-l]::before{color:var(--ton)}
+.satz .kl{color:var(--blau);font-size:1.7rem;font-weight:400;line-height:1}
+.satz .punkt{margin-left:-2px}
+.satz .fn{font-family:var(--body);font-weight:400;font-size:.7rem;vertical-align:super;color:var(--muted)}
+.dt{text-align:center;font-size:1.02rem}
+.dt .dass{color:var(--blau);font-weight:700}
+.dt .sub{text-decoration:underline;text-decoration-color:var(--blau);text-underline-offset:4px}
+.dt .praed{text-decoration:underline;text-decoration-color:var(--ton);text-decoration-thickness:3px;text-underline-offset:4px}
+
+/* Faustregel-Tafel: 2 × 2 Felder. Am Handy rückt die Zeilenüberschrift über ihre beiden Felder. */
+.faust2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-bottom:0;border-right:0;border-radius:8px;overflow:hidden;font-size:.93rem}
+.faust2>div{padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.faust2 .fk,.faust2 .fz{background:var(--bg);font-family:var(--display);font-weight:700}
+.faust2 small{display:block;font-family:var(--body);font-weight:400;font-size:.75rem;color:var(--muted)}
+.faust2 .fc b{display:block;font-family:var(--display);font-size:1.02rem}
+.faust2 .fc.an{background:var(--mark)}
+@media (max-width:520px){.faust2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.faust2 .leer{display:none}.faust2 .fz{grid-column:1/-1}}
+.bsp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.6fr);gap:2px 12px;padding:5px 0;border-top:1px solid var(--line);font-size:.92rem;align-items:baseline}
+@media (max-width:520px){.bsp{grid-template-columns:minmax(0,1fr)}}
+ol.schritte{margin:0;padding-left:1.4em;display:grid;gap:6px}
+ol.schritte li.an{font-weight:700;color:var(--acc)}
+ol.schritte li.fertig{color:var(--muted)}
+
+/* Übersetzen */
+.textblock{font-family:var(--display);font-size:1.08rem;line-height:1.9}
+.textblock .s{border-radius:6px;padding:1px 3px}
+.textblock .s.an{background:var(--mark)}
+.textblock .s.gut{color:var(--ok)}
+.textblock .nr{font-family:var(--body);font-size:.7rem;color:var(--muted);vertical-align:super;margin-right:2px}
+.fussn{font-size:.85rem;color:var(--muted);display:grid;gap:2px}
+textarea.ueb{font:inherit;width:100%;min-height:5.2em;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.lex{background:var(--blau-soft);border-radius:10px;padding:10px 14px;font-size:.95rem}
+.lex:empty{display:none}
+ul.bausteine{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.93rem}
+ul.bausteine li::before{content:"✓ ";color:var(--ok);font-weight:700}
+ul.bausteine li.fehlt::before{content:"? ";color:var(--ton)}
+ul.bausteine li.fehlt{color:var(--ton)}
+.muster{border-left:4px solid var(--acc);padding:6px 12px;background:var(--acc-soft);border-radius:0 8px 8px 0}
+
+/* Sterne und Marken in Kacheln: .tile span würde sie grau färben */
+.tile .sterne{color:#e2a400;font-size:1.05rem}
+.tile .sterne i{color:var(--line)}
+.tile .tag{color:var(--blau);font-size:.7rem}
+/* nichts ragt aus der Karte: Rasterkinder dürfen schmaler werden, die Tafel bricht um oder lässt sich schieben */
+#schritt>*,.kasten>*,.blatt>*{min-width:0}
+.satz .nb{white-space:nowrap}
+.eigen{overflow-wrap:anywhere}
+
+/* Blätter zum Drucken */
+.blatt{display:grid;gap:12px}
+.blatt .kopf{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;border-bottom:3px solid var(--acc);padding-bottom:6px}
+.blatt .kopf .wo{font-size:.8rem;color:var(--muted)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.zwei{grid-template-columns:1fr}}
+.kasten{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;align-content:start}
+ol.saetze{margin:0;padding-left:1.6em;display:grid;gap:10px;font-family:var(--display);font-size:1.08rem}
+ol.saetze.loesung{font-family:var(--body);font-size:.95rem;gap:6px}
+#druck{display:none}
+@media print{
+  @page{size:A4;margin:13mm 14mm}
+  :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{
+    --bg:#fff; --paper:#fff; --ink:#000; --muted:#444; --line:#aaa; --acc:#1f5a4a; --acc-soft:#eef5f2; --ton:#a8431c; --ton-soft:#fbeee6;
+    --blau:#24508c; --blau-soft:#eef2f9; --ok:#2e7d4f; --ok-soft:#eef7f1; --bad:#b3372e; --bad-soft:#fbefed; --mark:#fff6c9; color-scheme:light}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;color:#000;padding:0;font-size:10.5pt;line-height:1.4}
+  body,#druck,#druck *{font-family:Arial,"Helvetica Neue",Helvetica,"Liberation Sans",sans-serif}
+  .bar{display:none!important}
+  body.druckt #app{display:none!important}
+  body:not(.druckt) #druck{display:none!important}
+  #druck{display:block;max-width:none}
+  #druck .blatt{break-after:page;gap:8pt}
+  #druck .blatt:last-child{break-after:auto}
+  #druck h2{font-size:15pt}
+  #druck h3{font-size:11pt}
+  #druck .satz{font-size:12pt;line-height:2.6}
+  #druck ol.saetze{font-size:12.5pt;gap:13pt;line-height:1.9}
+  #druck ol.saetze.loesung{font-size:10pt;gap:3pt;line-height:1.32}
+  #druck ol.saetze.loesung .small{font-size:9pt}
+  #druck .kasten,#druck .merk,#druck .achtung{break-inside:avoid}
+  #druck .faust2,#druck .bsp{font-size:9.5pt}
+  #druck .faust2>div{padding:4pt 6pt}
+}
+</style>
+<style>/* Pauki: Eule und Schriftzug, Link zur Startseite (Formen aus pauki-logo.svg) */
+a.pauki,.bar a.pauki{display:inline-flex;align-items:center;gap:7px;color:#1B2470;text-decoration:none;background:none;border:0;padding:0 6px 0 0;min-height:40px;flex:0 0 auto;justify-self:start;border-radius:8px}
+a.pauki .pk-e{display:block;width:auto;height:30px}
+a.pauki .pk-w{display:block;width:auto;height:17px}
+a.pauki:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:359px){a.pauki .pk-w{display:none}}
+@media print{a.pauki,.bar a.pauki{display:none!important}}
+/* ---- Klassenarbeit 2 Englisch ---- */
+.en{font-family:var(--display);font-weight:700;color:var(--blau)}
+.b1{color:var(--ton);font-weight:700}.b2{color:var(--blau);font-weight:700}.b3{color:var(--acc);font-weight:700}
+.bauplan{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-family:var(--display);font-size:1.1rem}
+.bauplan span[class]{border:2px solid currentColor;border-radius:10px;padding:6px 12px;background:var(--paper)}
+.msatz.mitte{display:block;text-align:center;font-family:var(--display);font-size:1.15rem}
+.tafel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-bottom:0;border-right:0;border-radius:8px;overflow:hidden;font-size:.93rem}
+.tafel>div{padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.tafel .tk{background:var(--bg);font-family:var(--display);font-weight:700}
+.tafel small{display:block;font-size:.75rem;color:var(--muted)}
+.tafel .tw{background:var(--mark)}
+.tafel.zwei{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:520px){.tafel{font-size:.82rem}.tafel>div{padding:6px}}
+.mail{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px;font-size:1rem;line-height:1.6;overflow-wrap:anywhere}
+.mailfeld{min-height:14em;line-height:1.6}
+ul.check{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.95rem}
+ul.check li{padding-left:1.7em;position:relative}
+ul.check li::before{position:absolute;left:0;top:0;font-weight:700;width:1.3em;text-align:center}
+ul.check li.da::before{content:"✓";color:var(--ok)}
+ul.check li.offen::before{content:"?";color:var(--ton)}
+ul.check li.offen{color:var(--muted)}
+ul.check.still li::before{content:"☐";color:var(--muted)}
+ul.check .bspz{color:var(--ink);margin-top:2px}
+ul.check input{width:1.1em;height:1.1em;vertical-align:-2px}
+.cue{font-family:var(--display);font-size:1.15rem;text-align:center;overflow-wrap:anywhere}
+ol.fragen .cue{text-align:left}
+.eingabe{font:inherit;flex:1 1 240px;min-width:0;width:100%;padding:10px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.eingabe.ok{border-color:var(--ok);background:var(--ok-soft)}.eingabe.no{border-color:var(--bad);background:var(--bad-soft)}
+ol.fragen{margin:0;padding-left:1.5em;display:grid;gap:16px}
+ol.fragen li{display:grid;gap:8px;min-width:0}
+ol.fragen li::marker{font-weight:700;color:var(--acc)}
+ul.plain{margin:0;padding-left:1.2em;display:grid;gap:3px}
+.gross.klein,.klein{font-size:1.2rem}
+.bauzeile{min-height:2.6em;border-bottom:2px dashed var(--line)}
+h2{scroll-margin-top:70px}
+.blickbild .opt:disabled,.blickbild .chip:disabled{opacity:1}
+.blickbild .dots{display:none}
+#fehlerListe{scroll-margin-top:70px}
+/* ---- Motto der Übersicht: Silvester (Celebrations). Nur die Übersicht ist geschmückt, die Aufgaben bleiben ruhig. ---- */
+.himmel{position:relative;overflow:hidden;border-radius:18px;margin-top:18px;padding:22px 18px 16px;color:#fff;display:grid;gap:10px;
+  background:radial-gradient(1.5px 1.5px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 60%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 47% 14%,#ffe9a8 50%,transparent 51%),
+    radial-gradient(1px 1px at 63% 44%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 81% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 92% 58%,#ffe9a8 50%,transparent 51%),
+    radial-gradient(1px 1px at 22% 84%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 72% 80%,#fff 50%,transparent 51%),linear-gradient(180deg,#0b1030 0%,#1f2a6b 55%,#4a3a8c 100%)}
+.himmel .eyebrow{color:#ffd54f}
+.himmel h1{color:#fff}
+.himmel p{color:#d9defa}
+.himmel .kopfzeile{display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+.himmel .eule{flex:0 0 auto;width:74px;height:auto;overflow:visible;margin-top:14px}
+.himmel .kopftext{display:grid;gap:6px;min-width:0}
+.fw{position:absolute;width:var(--g,90px);height:var(--g,90px);left:var(--x);top:var(--y);pointer-events:none;z-index:0;animation:fwAuf 5.5s ease-out infinite;animation-delay:var(--d,0s)}
+.fw line{stroke:var(--f,#ffd54f);stroke-width:2.2;stroke-linecap:round}
+.fw circle{fill:var(--f,#ffd54f)}
+@keyframes fwAuf{0%{transform:scale(.15);opacity:0}12%{opacity:.75}45%{transform:scale(1);opacity:.6}75%,100%{transform:scale(1.12);opacity:0}}
+.himmel.finale .fw{animation-duration:3.2s}
+@media (prefers-reduced-motion:reduce){.fw{animation:none;opacity:.45}}
+.raketen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:relative;z-index:1;margin-top:4px}
+.rakete{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 4px 6px;text-align:center;color:#fff;display:grid;gap:2px;justify-items:center;min-width:0;min-height:44px}
+.rakete .ico{font-size:1.5rem;line-height:1.1;filter:grayscale(1) brightness(1.5);opacity:.65}
+.rakete b{font-size:.72rem;font-family:var(--display);white-space:nowrap}
+@media (max-width:460px){.rakete b{font-size:.62rem;letter-spacing:-.02em}.rakete small{font-size:.6rem}}
+@media (max-width:359px){.raketen{gap:3px}.rakete{padding-inline:1px}.rakete b{font-size:.55rem}.rakete small{font-size:.55rem}}
+.rakete small{font-size:.68rem;color:#c5cdf5}
+.rakete.an{background:linear-gradient(180deg,rgba(255,213,79,.28),rgba(255,138,61,.2));border-color:#ffd54f}
+.rakete.an .ico{filter:none;opacity:1}
+.rakete.an small{color:#ffe9a8}
+.motto{position:relative;z-index:1;font-size:.9rem}
+section.sek{--sa:var(--acc);--sb:var(--acc-soft)}
+/* --sa: Schmuckfarbe (Rand) · --sb: Fläche · --st: dunklere Fassung für Schrift und Nummernkreis (Kontrast ≥ 4,5) */
+section.sek{--st:var(--sa)}
+section.sek1{--sa:#e0752b;--sb:#fdebdc;--st:#9a4209}section.sek2{--sa:#2f7fd0;--sb:#e0edfb;--st:#1b579b}section.sek3{--sa:#8a52c9;--sb:#efe5fb;--st:#63349f}section.sek4{--sa:#1f9d76;--sb:#dcf3ea;--st:#0d654c}section.sek5{--sa:#d0428a;--sb:#fbe2ee;--st:#9c2563}
+:root[data-theme="dark"] section.sek1{--sa:#f0a36c;--sb:#40281a;--st:#f0a36c}:root[data-theme="dark"] section.sek2{--sa:#86b8f2;--sb:#1b2c44;--st:#86b8f2}:root[data-theme="dark"] section.sek3{--sa:#c3a0f0;--sb:#2d2142;--st:#c3a0f0}:root[data-theme="dark"] section.sek4{--sa:#6fd3ae;--sb:#173a2e;--st:#6fd3ae}:root[data-theme="dark"] section.sek5{--sa:#f08fbd;--sb:#42202f;--st:#f08fbd}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) section.sek1{--sa:#f0a36c;--sb:#40281a;--st:#f0a36c}:root:not([data-theme="light"]) section.sek2{--sa:#86b8f2;--sb:#1b2c44;--st:#86b8f2}:root:not([data-theme="light"]) section.sek3{--sa:#c3a0f0;--sb:#2d2142;--st:#c3a0f0}:root:not([data-theme="light"]) section.sek4{--sa:#6fd3ae;--sb:#173a2e;--st:#6fd3ae}:root:not([data-theme="light"]) section.sek5{--sa:#f08fbd;--sb:#42202f;--st:#f08fbd}}
+section.sek>h2{display:flex;align-items:center;gap:10px}
+section.sek>h2 .nr{flex:0 0 auto;width:2.1em;height:2.1em;border-radius:50%;background:var(--st);color:#fff;display:grid;place-items:center;font-size:1rem}
+:root[data-theme="dark"] section.sek>h2 .nr{color:#10151a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) section.sek>h2 .nr{color:#10151a}}
+section.sek .tile{border-left:6px solid var(--sa);position:relative}
+section.sek .tile.next{border-color:var(--sa);background:var(--sb)}
+section.sek .tile.done{border-color:var(--sa);background:var(--sb)}
+section.sek .tile.done::after{content:"⭐";position:absolute;top:-9px;right:-6px;font-size:1.25rem;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+section.sek .tile .tag{background:var(--sb);color:var(--st)}
+section.sek .tile.done .tag,section.sek .tile.next .tag{background:var(--paper)}
+.tempo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+@media print{.himmel{display:none}}
+/* hier stehen zwei Knöpfe neben der Eule: schmal nur die Eule, sonst bräche die Leiste um */
+@media (max-width:420px){a.pauki .pk-w{display:none}}
+@media (max-width:340px){.bar .in{gap:8px}.bar a.pauki{padding-right:0}}
+/* mit der Eule passt die Brotkrumen-Zeile erst ab 601 px daneben (die Seite blendet sie sonst schon bis 560 px aus) */
+@media (max-width:600px){.bar .crumb{display:none}}
+:root[data-theme="dark"] a.pauki{color:#FFF4E6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) a.pauki{color:#FFF4E6}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a class="pauki" href="index.html" aria-label="Pauki – zur Startseite"><svg class="pk-e" viewBox="26 22 148 166" aria-hidden="true" focusable="false"><polygon points="44,96 38,72 50,24 84,52 70,90" fill="#FF8A3D"/><polygon points="156,96 162,72 150,24 116,52 130,90" fill="#FF8A3D"/><ellipse cx="100" cy="112" rx="72" ry="74" fill="#FF8A3D"/><circle cx="70" cy="98" r="28" fill="#FFFFFF"/><circle cx="130" cy="98" r="28" fill="#FFFFFF"/><circle cx="70" cy="98" r="11" fill="#1B2470"/><circle cx="130" cy="98" r="11" fill="#1B2470"/><polygon points="91,122 109,122 100,137" fill="#FFC93C"/></svg><svg class="pk-w" viewBox="5 -148 487 153" aria-hidden="true" focusable="false"><path fill="currentColor" d="M25.2 1.6Q16.2 1.6 12.4 -1.1Q8.6 -3.8 7.8 -8.1Q7 -12.4 7 -16.8V-120Q7 -124.4 7.8 -128.6Q8.6 -132.8 12.4 -135.5Q16.2 -138.2 25.4 -138.2H65.2Q72.8 -138.2 81.6 -135.1Q90.4 -132 98.3 -125.6Q106.2 -119.2 111.2 -109.6Q116.2 -100 116.2 -86.8Q116.2 -73.8 111.2 -64.2Q106.2 -54.6 98.3 -48.3Q90.4 -42 81.6 -38.9Q72.8 -35.8 65 -35.8H43.6V-16.6Q43.6 -12.2 42.8 -8Q42 -3.8 38.2 -1.1Q34.4 1.6 25.2 1.6ZM43.6 -72.4H65.2Q67.8 -72.4 71.2 -73.7Q74.6 -75 77.2 -78.2Q79.8 -81.4 79.8 -87Q79.8 -91.2 77.8 -94.5Q75.8 -97.8 72.5 -99.7Q69.2 -101.6 65 -101.6H43.6ZM206.2 1.4Q197.2 1.4 193 -1.6Q190 -3.6 189.2 -6Q188.6 -5.4 187.8 -4.8Q184.8 -2.4 180 -0.5Q175.2 1.4 168.2 1.4Q159.2 1.4 150.9 -2.7Q142.6 -6.8 136.1 -14Q129.6 -21.2 125.8 -30.3Q122 -39.4 122 -49.4Q122 -59.2 125.8 -68.2Q129.6 -77.2 136.2 -84.3Q142.8 -91.4 151 -95.5Q159.2 -99.6 168.2 -99.6Q175 -99.6 179.7 -97.6Q184.4 -95.6 187.4 -93.2Q188.4 -92.4 189.2 -91.6Q189.8 -94.8 193.2 -97Q197.4 -99.8 206.4 -99.8Q215.4 -99.8 219.1 -97.1Q222.8 -94.4 223.6 -90.2Q224.4 -86 224.4 -81.6V-16.6Q224.4 -12.2 223.6 -8Q222.8 -3.8 219.1 -1.2Q215.4 1.4 206.2 1.4ZM173.2 -34.8Q177 -34.8 180.1 -36.8Q183.2 -38.8 185.1 -42.1Q187 -45.4 187 -49.2Q187 -53.2 185.1 -56.4Q183.2 -59.6 180 -61.6Q176.8 -63.6 172.8 -63.6Q168.8 -63.6 165.5 -61.6Q162.2 -59.6 160.2 -56.3Q158.2 -53 158.2 -49Q158.2 -45.2 160.3 -42Q162.4 -38.8 165.8 -36.8Q169.2 -34.8 173.2 -34.8ZM281.8 1.4Q272.2 1.4 263.9 -2.4Q255.6 -6.2 249.4 -13.1Q243.2 -20 239.8 -29.2Q236.4 -38.4 236.4 -49.2V-81.8Q236.4 -86.4 237.2 -90.5Q238 -94.6 241.8 -97.3Q245.6 -100 254.6 -100Q263.8 -100 267.5 -97.3Q271.2 -94.6 272 -90.4Q272.8 -86.2 272.8 -81.6V-49.2Q272.8 -44.6 274.5 -41.4Q276.2 -38.2 279.5 -36.5Q282.8 -34.8 287.2 -34.8Q291.6 -34.8 294.8 -36.6Q298 -38.4 299.8 -41.6Q301.6 -44.8 301.6 -49.2V-82Q301.6 -86.6 302.4 -90.7Q303.2 -94.8 307 -97.4Q310.8 -100 319.8 -100Q329 -100 332.7 -97.3Q336.4 -94.6 337.2 -90.4Q338 -86.2 338 -81.8V-16Q338 -11.6 337.2 -7.6Q336.4 -3.6 332.6 -1Q328.8 1.6 319.8 1.6Q313.2 1.6 309.5 0.1Q305.8 -1.4 304.2 -3.8Q302.8 -5.8 302.4 -7.8Q301 -6.4 299.2 -5Q296 -2.4 291.7 -0.5Q287.4 1.4 281.8 1.4ZM436.6 -31.2Q444 -24.6 444.5 -18.7Q445 -12.8 437.8 -5.2Q432.4 0.4 428.5 2.1Q424.6 3.8 420.8 2.1Q417 0.4 411.8 -4.2L387.2 -27.2V-16.2Q387.2 -11.8 386.4 -7.6Q385.6 -3.4 381.9 -0.8Q378.2 1.8 369 1.8Q360 1.8 356.2 -0.9Q352.4 -3.6 351.7 -7.8Q351 -12 351 -16.4V-127.8Q351 -132.4 351.8 -136.5Q352.6 -140.6 356.4 -143.3Q360.2 -146 369.2 -146Q378.2 -146 381.9 -143.3Q385.6 -140.6 386.4 -136.4Q387.2 -132.2 387.2 -127.6V-72.4L404.2 -89Q409 -93.6 413.2 -95.3Q417.4 -97 421.5 -95.5Q425.6 -94 430.2 -89Q438 -80.6 437.7 -75.4Q437.4 -70.2 430.2 -63L414 -48.8ZM471.4 1.8Q462.4 1.8 458.6 -0.9Q454.8 -3.6 454.1 -7.8Q453.4 -12 453.4 -16.4V-81.6Q453.4 -86 454.2 -90.1Q455 -94.2 458.8 -96.9Q462.6 -99.6 471.6 -99.6Q480.6 -99.6 484.3 -96.9Q488 -94.2 488.8 -90Q489.6 -85.8 489.6 -81.2V-16.2Q489.6 -11.8 488.8 -7.6Q488 -3.4 484.3 -0.8Q480.6 1.8 471.4 1.8ZM471.4 -109.4Q462.4 -109.4 458.6 -112.1Q454.8 -114.8 454.1 -119Q453.4 -123.2 453.4 -127.6Q453.4 -132.2 454.2 -136.3Q455 -140.4 458.8 -143Q462.6 -145.6 471.6 -145.6Q480.6 -145.6 484.3 -142.9Q488 -140.2 488.8 -136Q489.6 -131.8 489.6 -127.4Q489.6 -123 488.8 -118.8Q488 -114.6 484.3 -112Q480.6 -109.4 471.4 -109.4Z"/></svg></a>
+  <a href="index.html#englisch" id="zurueck">← Englisch</a>
+  <button class="linkbtn" id="homeBtn" type="button">🎯 Übersicht</button>
+  <span class="crumb">Englisch · Klassenarbeit 2</span>
+</div></div>
+<main class="wrap" id="app"></main>
+<div id="druck"></div>
+<script>
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+// DATEN-ANFANG  (tools/englisch-arbeit-check.mjs liest alles bis DATEN-ENDE und prüft es)
+// ---------- much / many / a little / a few ----------
+// Zählbar (Mehrzahl) → many / a few · nicht zählbar → much / a little. Grundlage: Hefteintrag und Tabelle zu A6.
+const NOMEN = [
+  // [Wort, zählbar?, Deutsch]
+  ['time', 0, 'Zeit'], ['work', 0, 'Arbeit'], ['ketchup', 0, 'Ketchup'], ['fun', 0, 'Spaß'], ['milk', 0, 'Milch'], ['cheese', 0, 'Käse'],
+  ['food', 0, 'Essen'], ['money', 0, 'Geld'], ['water', 0, 'Wasser'], ['homework', 0, 'Hausaufgaben'], ['music', 0, 'Musik'],
+  ['sugar', 0, 'Zucker'], ['lemonade', 0, 'Limonade'], ['bread', 0, 'Brot'], ['tea', 0, 'Tee'], ['rain', 0, 'Regen'],
+  ['days', 1, 'Tage'], ['hot dogs', 1, 'Hotdogs'], ['jobs', 1, 'Aufgaben'], ['books', 1, 'Bücher'], ['families', 1, 'Familien'],
+  ['friends', 1, 'Freunde'], ['mistakes', 1, 'Fehler'], ['parties', 1, 'Partys'], ['songs', 1, 'Lieder'], ['children', 1, 'Kinder'],
+  ['people', 1, 'Leute'], ['guests', 1, 'Gäste'], ['fireworks', 1, 'Feuerwerkskörper'], ['presents', 1, 'Geschenke'],
+  ['games', 1, 'Spiele'], ['balloons', 1, 'Luftballons'], ['minutes', 1, 'Minuten'], ['bottles', 1, 'Flaschen'], ['lamps', 1, 'Lampen'],
+  ['coins', 1, 'Münzen'], ['pounds', 1, 'Pfund (£)'], ['exercises', 1, 'Übungen'], ['glasses', 1, 'Gläser'],
+];
+// Wortpaare: der „Stoff“ (keine Zahl davor) und die Stücke, in denen man ihn zählt. „Geld kann man doch zählen!“ –
+// ja, aber gezählt werden coins und pounds; vor money selbst steht nie eine Zahl.
+// [Stoff, Stücke, Satz für den Stoff (much / a little), Satz für die Stücke (many / a few)]
+const PAARE = [
+  ['money', 'coins', 'How much ___ have you got?', 'How many ___ have you got?'],
+  ['money', 'pounds', 'I haven’t got much ___.', 'I’ve only got a few ___.'],
+  ['lemonade', 'bottles', 'There is only a little ___ left.', 'There are only a few ___ left.'],
+  ['time', 'minutes', 'We haven’t got much ___.', 'We’ve only got a few ___.'],
+  ['music', 'songs', 'I don’t listen to much ___.', 'I know many ___.'],
+  ['work', 'jobs', 'There is so much ___ to do!', 'There are so many ___ to do!'],
+  ['food', 'hot dogs', 'How much ___ do we need?', 'How many ___ do we need?'],
+  ['homework', 'exercises', 'I’ve got a little ___ today.', 'I’ve got a few ___ today.'],
+  ['water', 'glasses', 'Can I have a little ___, please?', 'We need a few ___ for the guests.'],
+];
+const MENGE = ['much', 'many', 'a little', 'a few'];
+// [Satz mit ___, Hinweis auf Deutsch, Lösung (Index in MENGE), Nomen aus NOMEN]
+const LUECKEN = [
+  ['How ___ guests are going to come?', 'wie viele', 1, 'guests'],
+  ['We haven’t got ___ lemonade.', 'nicht viel', 0, 'lemonade'],
+  ['Can I have ___ milk in my tea, please?', 'ein bisschen', 2, 'milk'],
+  ['I’m going to invite ___ friends from my class.', 'ein paar', 3, 'friends'],
+  ['Hurry up! We don’t have ___ time.', 'nicht viel', 0, 'time'],
+  ['There are only ___ hot dogs left.', 'ein paar', 3, 'hot dogs'],
+  ['How ___ money do we need for the party?', 'wie viel', 0, 'money'],
+  ['Dad made too ___ hot dogs.', 'zu viele', 1, 'hot dogs'],
+  ['There is only ___ cheese in the kitchen.', 'ein bisschen', 2, 'cheese'],
+  ['Put ___ ketchup on my hot dog, please.', 'ein bisschen', 2, 'ketchup'],
+  ['Did you make ___ mistakes in the test?', 'viele', 1, 'mistakes'],
+  ['The party was so ___ fun!', 'so viel', 0, 'fun'],
+  ['I know ___ songs for the playlist.', 'ein paar', 3, 'songs'],
+  ['There isn’t ___ food left.', 'nicht viel', 0, 'food'],
+  ['So ___ children came to the bonfire!', 'so viele', 1, 'children'],
+  ['The dog only needs ___ water.', 'ein bisschen', 2, 'water'],
+  ['We’ve got ___ books about Diwali.', 'ein paar', 3, 'books'],
+  ['How ___ time have you got today?', 'wie viel', 0, 'time'],
+  ['There aren’t ___ people in the garden.', 'nicht viele', 1, 'people'],
+  ['Mum is going to buy ___ balloons.', 'ein paar', 3, 'balloons'],
+  ['We need ___ bread for the hot dogs.', 'ein bisschen', 2, 'bread'],
+  ['There are only ___ minutes left. Let’s go!', 'ein paar', 3, 'minutes'],
+  ['I haven’t got ___ work today.', 'nicht viel', 0, 'work'],
+  ['How ___ presents did you get?', 'wie viele', 1, 'presents'],
+];
+
+// ---------- going to-future ----------
+const BE = ['am', 'is', 'are'];
+// [Satz mit ___, Lösung (Index in BE), Begründung]
+const BEFORM = [
+  ['I ___ going to invite Emma.', 0, 'I → am'],
+  ['Mum ___ going to buy fireworks.', 1, 'Mum = she → is'],
+  ['George and Charlie ___ going to put up the lights.', 2, 'zwei Personen = they → are'],
+  ['We ___ going to have a bonfire.', 2, 'we → are'],
+  ['My sister ___ going to choose the songs.', 1, 'my sister = she → is'],
+  ['You ___ going to love the party.', 2, 'you → are'],
+  ['The children ___ going to dance.', 2, 'the children = they → are'],
+  ['It ___ going to rain tonight.', 1, 'it → is'],
+  ['Tom and I ___ going to make the food.', 2, 'Tom and I = we → are'],
+  ['Everybody ___ going to come.', 1, 'everybody ist Einzahl (wie he/she) → is'],
+  ['My friends ___ going to bring some food.', 2, 'my friends = they → are'],
+  ['Dad ___ going to make hot dogs.', 1, 'Dad = he → is'],
+];
+// Grundform nach going to: [Satz mit ___, vier Formen, Lösung]
+const GRUND = [
+  ['She is going to ___ a cake.', ['make', 'makes', 'making', 'made'], 0],
+  ['We are going to ___ our friends.', ['invites', 'invite', 'invited', 'inviting'], 1],
+  ['He isn’t going to ___ to the party.', ['came', 'coming', 'come', 'comes'], 2],
+  ['Are you going to ___ your guitar?', ['bringing', 'brought', 'brings', 'bring'], 3],
+  ['Dad is going to ___ some balloons.', ['buy', 'bought', 'buys', 'buying'], 0],
+  ['They are going to ___ the fireworks.', ['watched', 'watch', 'watches', 'watching'], 1],
+];
+// Satzbau mit Wortkarten: [Satz ohne Schlusszeichen, Schlusszeichen, Art, Deutsch]
+const BAU = [
+  ['Mum is going to buy some balloons', '.', 'Aussage', 'Mama wird ein paar Luftballons kaufen.'],
+  ['We are going to dance all night', '.', 'Aussage', 'Wir werden die ganze Nacht tanzen.'],
+  ['My friends are going to bring some food', '.', 'Aussage', 'Meine Freunde werden etwas zu essen mitbringen.'],
+  ['I am not going to invite Max', '.', 'Verneinung', 'Ich werde Max nicht einladen.'],
+  ['He is not going to come to the party', '.', 'Verneinung', 'Er wird nicht zur Party kommen.'],
+  ['They are not going to watch the fireworks', '.', 'Verneinung', 'Sie werden sich das Feuerwerk nicht ansehen.'],
+  ['Are you going to bring your playlist', '?', 'Frage', 'Wirst du deine Playlist mitbringen?'],
+  ['Is Dad going to make hot dogs', '?', 'Frage', 'Wird Papa Hotdogs machen?'],
+  ['What are you going to wear', '?', 'Frage mit Fragewort', 'Was wirst du anziehen?'],
+  ['Who are you going to invite', '?', 'Frage mit Fragewort', 'Wen wirst du einladen?'],
+  ['When is the party going to start', '?', 'Frage mit Fragewort', 'Wann wird die Party anfangen?'],
+  ['Why is she not going to help us', '?', 'Frage mit Fragewort', 'Warum wird sie uns nicht helfen?'],
+];
+// Selbst schreiben, Stichwörter wie in der Arbeit: [Art (+ – ?), Stichwörter, Lösung]
+const SCHREIB = [
+  ['+', 'Mum • buy • fireworks', 'Mum is going to buy fireworks.'],
+  ['+', 'I • make • a playlist', 'I am going to make a playlist.'],
+  ['+', 'Dad and I • prepare • the food', 'Dad and I are going to prepare the food.'],
+  ['+', 'they • watch • the fireworks', 'They are going to watch the fireworks.'],
+  ['+', 'my friends • bring • some lemonade', 'My friends are going to bring some lemonade.'],
+  ['+', 'Lily • decorate • the garden', 'Lily is going to decorate the garden.'],
+  ['–', 'we • invite • Helen', 'We are not going to invite Helen.'],
+  ['–', 'George • dance', 'George is not going to dance.'],
+  ['–', 'I • tell • anyone', 'I am not going to tell anyone.'],
+  ['–', 'it • rain • tomorrow', 'It is not going to rain tomorrow.'],
+  ['–', 'my parents • come • to the party', 'My parents are not going to come to the party.'],
+  ['?', 'you • come • to the party', 'Are you going to come to the party?'],
+  ['?', 'she • bring • her brother', 'Is she going to bring her brother?'],
+  ['?', 'What • you • wear', 'What are you going to wear?'],
+  ['?', 'Where • they • have • the bonfire', 'Where are they going to have the bonfire?'],
+  ['?', 'When • the party • start', 'When is the party going to start?'],
+  ['?', 'Who • you • invite', 'Who are you going to invite?'],
+];
+// Vergleichsform: klein, Kurzformen ausgeschrieben, ohne Satzzeichen
+function norm(s) {
+  return String(s).toLowerCase().replace(/[’‘`´ʼ′]/g, "'").replace(/["“”„«»…]/g, ' ').replace(/\bi'm\b/g, 'i am').replace(/\b(\w+)'re\b/g, '$1 are')
+    .replace(/\b(is|are)n't\b/g, '$1 not').replace(/\b(\w+)'s\b/g, '$1 is').replace(/[.?!,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function schreibTipp(eingabe, loesung, art) {
+  const n = norm(eingabe), l = norm(loesung), be = x => (x.match(/\b(am|is|are)\b/) || [])[1];
+  if (!/\bgoing to\b/.test(n)) return 'Es fehlt <b>going to</b>.';
+  if (!be(n)) return 'Vor <b>going to</b> fehlt <b>am</b>, <b>is</b> oder <b>are</b>.';
+  if (be(n) !== be(l)) return 'Passt die Form von <b>be</b> zur Person? I <b>am</b> · he/she/it <b>is</b> · we/you/they <b>are</b>';
+  if (art === '–' && !/\bnot\b/.test(n)) return 'Verneinung: <b>not</b> kommt gleich hinter am/is/are.';
+  if (art === '?' && n.split(' ')[0] !== l.split(' ')[0]) return 'Bei Fragen rückt am/is/are <b>vor</b> die Person. Ein Fragewort steht ganz vorn.';
+  if (art !== '?' && /^(am|is|are)\b/.test(n)) return 'Das ist keine Frage: Die Person steht vorn, dann am/is/are.';
+  return 'Fast! Prüfe die Reihenfolge und ob das Verb in der <b>Grundform</b> steht (buy, nicht buys oder buying). Stimmt die Schreibweise aller Wörter?';
+}
+
+// ---------- E-Mail ----------
+// Die elf Punkte der Checkliste vom Arbeitsblatt (Wortlaut wie dort), dazu deutsche Kurzfassung und Beispielsätze.
+const TEILE = ['Anfang', 'Mitte', 'Schluss'];
+const PUNKTE = [
+  { k: 'hello', en: 'Say hello.', de: 'Begrüßung', teil: 0, bsp: ['Hi Olivia,', 'Hello Max,', 'Dear Nisha,'] },
+  { k: 'start', en: 'Start with a friendly question or sentence.', de: 'freundlicher erster Satz', teil: 0, bsp: ['How are you?', 'Thank you for your email.', 'It was great to hear from you.'] },
+  { k: 'why', en: 'Explain why you are writing.', de: 'Warum schreibst du?', teil: 0, bsp: ['I’m writing because of the party.', 'That’s why I’m writing to you.'] },
+  { k: 'felt', en: 'Say how you felt when you read the email.', de: 'Wie hast du dich gefühlt?', teil: 1, bsp: ['I was really happy when I read your email.', 'I was a bit sad about it.', 'I was so surprised!'] },
+  { k: 'plan', en: 'Say what you think of the plan.', de: 'deine Meinung zum Plan', teil: 1, bsp: ['I think your plan is great.', 'That’s a fantastic idea.', 'I’m not sure about your idea.'] },
+  { k: 'do', en: 'Say what you are going to do.', de: 'Was hast du vor?', teil: 1, bsp: ['I’m going to ask my parents tonight.', 'We’re going to bring the food.'] },
+  { k: 'vorschlag', en: 'Make a suggestion.', de: 'ein Vorschlag', teil: 1, bsp: ['Why don’t we start at three o’clock?', 'Let’s meet on Saturday.', 'We can make a playlist together.'] },
+  { k: 'ende', en: 'Finish with a friendly statement.', de: 'freundlicher letzter Satz', teil: 2, bsp: ['I can’t wait to see you!', 'Please write back soon.', 'See you on Saturday!'] },
+  { k: 'bye', en: 'Say goodbye.', de: 'Verabschiedung und dein Name', teil: 2, bsp: ['Bye for now, Jamie', 'Best wishes, Leo', 'Love, Tom'] },
+  { k: 'phrasen', en: 'Use the phrases from A8 b and A8 c.', de: 'die Wendungen aus dem Buch (A8 b und c)', teil: -1, selbst: true, bsp: [] },
+  { k: 'going', en: 'Use the going to-future three times or more.', de: 'mindestens dreimal going to', teil: -1, bsp: ['I’m going to …', 'My mum is going to …', 'We aren’t going to …'] },
+];
+// Sätze zum Zuordnen: [Satz, Schlüssel aus PUNKTE]
+const SAETZE = [
+  ['Hi Caroline,', 'hello'], ['Dear Emma,', 'hello'],
+  ['How are you?', 'start'], ['Thanks for your email.', 'start'], ['It was great to hear from you.', 'start'],
+  ['I’m writing because of your party.', 'why'], ['That’s why I’m writing to you.', 'why'],
+  ['I was a bit upset when I read your email.', 'felt'], ['I was so happy about your message.', 'felt'], ['I was really surprised.', 'felt'],
+  ['I think your plan is great.', 'plan'], ['That’s a really good idea.', 'plan'], ['I’m not sure about your idea.', 'plan'],
+  ['I’m going to ask my parents tonight.', 'do'], ['We’re going to bring the fireworks.', 'do'],
+  ['Why don’t we celebrate together?', 'vorschlag'], ['Let’s meet on Saturday.', 'vorschlag'], ['We can have one big party.', 'vorschlag'],
+  ['I can’t wait to see you!', 'ende'], ['Please write back soon.', 'ende'], ['See you on Saturday!', 'ende'],
+  ['Bye for now, Rajiv', 'bye'], ['Best wishes, Emma', 'bye'], ['Love, Caroline', 'bye'],
+];
+// Zwei kurze E-Mails zum Ordnen (jede Zeile ein Schritt)
+const ORDNEN = [
+  { titel: 'Toms Antwort an Nisha', z: ['Hi Nisha,', 'How are you?', 'I’m writing because of your Diwali party.', 'I was so happy when I read your email.', 'I think the party is a great idea.', 'I’m going to bring a few lamps for the garden.', 'Why don’t we put them up together at five o’clock?', 'I can’t wait to see you!', 'Bye for now, Tom'] },
+  { titel: 'Emmas Antwort an Jack', z: ['Hello Jack,', 'Thank you for your email.', 'I’m writing because of the party on Saturday.', 'I was a bit sad when I read about the rain.', 'But I like your new plan.', 'My sister and I are going to make the food.', 'Why don’t you come at four and help us?', 'See you on Saturday!', 'Best wishes, Emma'] },
+];
+// Schreibaufgaben: eine E-Mail kommt an, du antwortest als die genannte Person. Die Musterantwort erfüllt alle Punkte.
+const MAILS = [
+  { k: 'garten', titel: 'A party in the garden', von: 'Olivia', an: 'Jamie', betreff: 'Your birthday party',
+    text: ['Hi Jamie,', 'How are you? I hope your leg is better. Dad told me about your accident. He also told me that you are going to have your birthday party at the swimming pool on Saturday. That’s why I’m writing to you. It sounds great, but there’s a problem: you can’t swim with a bad leg! I was a bit sad when I heard about it.', 'But I’ve got an idea. Why don’t we have the party in our garden? We’ve got a lot of room, and Mum says we can make hot dogs. I’m going to make a playlist, and my brother is going to put up the party lights.', 'What do you think? I hope you like my plan. Please write back soon.', 'Bye for now,', 'Olivia'],
+    muster: 'Hi Olivia,\n\nHow are you? My leg is a little better. Thank you for your email. I’m writing because of my birthday party. I was really happy when I read your email, but I was a bit sad about the swimming pool, too.\n\nI think your plan is great! A party in your garden is a fantastic idea. I’m going to tell all my friends about it tomorrow. My mum is going to make a big cake, and I’m going to bring a few games. Why don’t we start at three o’clock? Then there is a lot of time for games.\n\nI can’t wait to see you on Saturday!\n\nBye for now,\nJamie' },
+  { k: 'silvester', titel: 'New Year’s Eve', von: 'Max', an: 'Leo', betreff: 'New Year’s Eve',
+    text: ['Hi Leo,', 'Thanks for your message. How are you? I’ve got a problem. We are going to have a party on New Year’s Eve, and I wanted to invite you. But your sister told me that your family is going to go to London that evening. I was really upset when I heard that!', 'That’s why I’m writing to you. Why don’t you come to our house in the afternoon? We are going to make pizza at four o’clock, and your train is in the evening. So you can eat with us first. We haven’t got many fireworks this year, but we’ve got a lot of games.', 'What do you think? Please let me know.', 'See you soon,', 'Max'],
+    muster: 'Hi Max,\n\nHow are you? Thank you for your email. I’m writing because of your party on New Year’s Eve. I was a bit sad when I read your email, because I can’t stay in the evening.\n\nBut I think your plan is really good! I’m going to ask my parents tonight. I’m sure they are going to say yes. I’m going to bring a few bottles of lemonade and a little cheese for the pizza. Why don’t we have a video call at midnight? Then I can show you the fireworks in London.\n\nI hope you like my idea. I can’t wait to see you!\n\nBest wishes,\nLeo' },
+  { k: 'diwali', titel: 'Diwali and football', von: 'Nisha', an: 'Tom', betreff: 'Diwali',
+    text: ['Hello Tom,', 'How are you? I’m so excited! My family is going to celebrate Diwali next Friday, and I’m going to invite a few friends from our class. Of course you are on my guest list! We are going to put lots of little lamps in the garden, and my grandma is going to cook a lot of food.', 'But there’s a problem. Anna told me that you have a football match on Friday. I was a bit upset when she said that. Is it true? The party is going to start at six o’clock.', 'Perhaps you have an idea. Please email me soon.', 'Love,', 'Nisha'],
+    muster: 'Hello Nisha,\n\nHow are you? Thank you for your email. I’m writing because of your Diwali party. I was so happy when I read your email, but I was a bit sad about the football match, too.\n\nI think your party is a great idea. You are right about the football match, but it is in the afternoon. It is going to start at four o’clock, so I’m going to come after it. I’m going to be at your house at half past six. Why don’t we put up the lamps together on Thursday? Then Friday is going to be easier for you.\n\nI can’t wait to see the lights in your garden!\n\nBye for now,\nTom' },
+];
+// Prüft einen E-Mail-Text gegen die Checkliste. Liefert je Punkt true/false (bei „selbst“ null) und Hinweise zur Sprache.
+// vorlage: die E-Mail der Aufgabe – Sätze, die wörtlich von dort abgeschrieben sind, zählen nicht.
+function mailPruefen(text, vorlage) {
+  let t = String(text).replace(/[’‘`´ʼ′]/g, "'");
+  const zaehl = x => (x.match(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]*/g) || []).length, alleWoerter = zaehl(t);
+  if (vorlage) {
+    // nur längere Sätze abziehen (über 30 Zeichen): Formeln wie „How are you?“ oder „Please write back soon.“ darf jeder schreiben.
+    // Kein Lookbehind – Safari kennt ihn erst ab 16.4, auf einem älteren iPad bliebe sonst die ganze Seite leer.
+    const fremd = new Set(String(vorlage).replace(/[’‘`´ʼ′]/g, "'").toLowerCase().split(/[.!?\n]+/).map(x => x.trim()).filter(x => x.length > 30));
+    t = (t.match(/[^.!?\n]*[.!?\n]+|[^.!?\n]+$/g) || []).filter(st => !fremd.has(st.toLowerCase().replace(/[.!?\n]+$/, '').trim())).join('');
+  }
+  // Kinder lassen den Apostroph gern weg: Im, dont, cant, lets … gelten wie mit
+  const low = t.toLowerCase().replace(/\bim\b/g, "i'm").replace(/\b(do|ca|is|are)nt\b/g, "$1n't").replace(/\blets (?!me\b|us\b|him\b|her\b|you\b|them\b)/g, "let's ").replace(/\bthats\b/g, "that's").replace(/\b(you|they)re\b/g, "$1're");
+  const ende = low.slice(Math.floor(low.length * 0.55));
+  const going = (low.match(/\bgoing to\s+(?!the\b|a\b|an\b|my\b|your\b|his\b|her\b|our\b|their\b|school\b|bed\b|london\b|town\b)[a-z]+/g) || []).length;
+  const GUT = 'great|good|cool|fantastic|nice|brilliant|super|wonderful|lovely|perfect|fun|bad|terrible';
+  const f = {
+    hello: /^[^a-z]*(hi|hello|hey|dear)\b/.test(low),
+    start: /how are (you|u)\b|how are things|thank(s| you) (so much |very much )?for (your|the) ([a-z]+ ){0,2}(e-?mail|mail|message|letter|invitation)|i hope (you are|you're|your) |(nice|great|good|lovely) to hear from you/.test(low),
+    why: /\b(i am|i'm) writt?ing\b|\bi write\b|that('s| is) why i|\bi want(ed)? to (tell|ask)/.test(low),
+    felt: /\b(i (was|am|felt|feel)|i'm|we were|it made me)\b[^.!?\n]{0,25}\b(happy|unhappy|sad|upset|surprised|excited|exited|sorry|glad|angry|worried|shocked|disappointed|nervous|pleased)\b|\bi felt (great|good|bad|terrible)\b/.test(low),
+    plan: new RegExp(`\\b(${GUT}) (idea|plan)\\b|\\bi (really |don't |do not )?(like|love) (it\\b|(your|the|that|this) (plan|idea|party))|\\b(your|the|that|this) (plan|idea|party) (is|sounds)|\\bi think\\b[^.!?\\n]{0,30}\\b(plan|idea|party|${GUT})\\b|sounds (${GUT})|that('s| is) (a )?(really |very |so )?(${GUT})\\b|not sure about`).test(low),
+    do: /\b(i am|i'm|we are|we're|and i are)( not)? going to (?!the\b|a\b|an\b|my\b|your\b|his\b|her\b|our\b|their\b|school\b|bed\b|london\b|town\b)[a-z]+/.test(low),
+    vorschlag: /why don't (we|you|i)\b|why not\b|\blet's\b|\blet us\b|\b(we|you) (can|could)\b(?!')|\b(can|could|shall|should) we\b|\bwe should\b|what about|how about|would you like to|do you want to|\bi (can|could) (bring|make|come|help)|maybe we/.test(low),
+    ende: /can't wait|cannot wait|looking forward|\bi hope\b|\bhope to (see|hear)|(write|answer|email) (me )?(back|soon)|see you (soon|later|on|at|then|there|next)|have (fun|a nice|a great)|let me know/.test(ende),
+    bye: /(^|\n|[.!?]\s+)[ \t]*(good ?bye|bye[a-z ]{0,12}|love|lots of love|best wishes|best|yours|your friend|see you soon|cheers|take care|greetings|kind regards)[ \t]*[,!.]*[ \t]*\n{0,2}[ \t]*[a-zà-ÿ][a-zà-ÿ'-]+( [a-zà-ÿ][a-zà-ÿ'-]+)?[ \t]*[.!]*[^a-z\n]*$/.test(low.trimEnd().slice(-120)),
+    phrasen: null,
+    going: going >= 3,
+  };
+  const hinweise = [], BEW = /^(am|is|are|was|were|isn't|aren't|not)$/;
+  // „I going to“ ohne am/is/are – aber nicht die Frage „Are you going to …?“, dort steht die Form davor
+  if ([...low.matchAll(/(?:\b([a-z']+)\s+)?\b(i|we|you|they|he|she|it)\s+(not\s+)?going to\b/g)].some(m => !BEW.test(m[1] || ''))) hinweise.push('Vor <b>going to</b> fehlt irgendwo <b>am</b>, <b>is</b> oder <b>are</b> (zum Beispiel: I <b>am</b> going to …).');
+  if (/\bgoing to\s+(?!bring\b|sing\b|ring\b|spring\b|something\b|anything\b|nothing\b|everything\b)[a-z]+ing\b/.test(low)) hinweise.push('Nach <b>going to</b> steht die Grundform: going to <b>bring</b>, nicht going to bringing.');
+  if (/(^|[\s(])i(m\b|[\s',.!?]|$)/.test(t)) hinweise.push('<b>I</b> (ich) schreibt man immer groß.');
+  // woerter: alles, was im Feld steht · eigene: ohne die Sätze, die aus der Aufgaben-E-Mail abgeschrieben sind.
+  // Ist mehr als die Hälfte abgeschrieben, zählt gar nichts – auch nicht die kurzen Formeln, die stehen geblieben sind.
+  const eigene = zaehl(t), abgeschrieben = alleWoerter >= 20 && eigene < alleWoerter / 2;
+  if (abgeschrieben) { for (const k in f) if (f[k]) f[k] = false; hinweise.length = 0; hinweise.push('Das meiste hier steht wörtlich in der E-Mail, auf die du antwortest. Schreib <b>eigene Sätze</b> – erst die zählen.'); }
+  return { f, going: abgeschrieben ? 0 : going, woerter: alleWoerter, eigene, abgeschrieben, hinweise };
+}
+
+// ---------- Hören ----------
+// Eigene Texte auf dem Niveau der Hörtexte im Buch (Theme 2). z: [Sprecher-Nummer, Satz]; st: Frauen- oder Männerstimme je
+// Sprecher (für die Aufnahmen, tools/hoertexte-aufnehmen.py); f: Fragen mit Antworten,
+// ok = richtige Antwort, b = Stelle im Text, die es belegt.
+const GAST = ['✓  is going to come', '✗  is not going to come', '?  We don’t know yet.'];
+const HOEREN = [
+  { k: 'einkauf', titel: 'The shopping list', vor: 'Mia and her dad are getting ready for a party.', wer: ['Mia', 'Dad'], st: ['w', 'm'],
+    z: [[0, 'Dad, the party is on Saturday. Are we going to go shopping today?'], [1, 'Yes, we are. Let’s write a list. How many friends are going to come?'],
+      [0, 'Twelve. Ten from my class and two from the football club.'], [1, 'Twelve! Then we need a lot of food. How many hot dogs can we make?'],
+      [0, 'Only a few. I think there are six sausages in the kitchen.'], [1, 'That’s not enough. I’m going to buy thirty. And how much lemonade is there?'],
+      [0, 'Just a little. There’s only one bottle, and it’s half empty.'], [1, 'OK, six bottles of lemonade. Do we need ketchup?'],
+      [0, 'No, we’ve got two big bottles. But we haven’t got much bread.'], [1, 'Bread for the hot dogs, right. Anything else?'],
+      [0, 'Can we buy a few balloons, please? Red and yellow ones.'], [1, 'All right. But we aren’t going to buy fireworks. Uncle Ben is going to bring them.'],
+      [0, 'Great! When are we going to leave?'], [1, 'At four o’clock, after your homework.']],
+    f: [{ q: 'When is the party?', o: ['on Friday', 'on Saturday', 'on Sunday'], ok: 1, b: 'the party is on Saturday' },
+      { q: 'How many friends are going to come?', o: ['ten', 'twelve', 'twenty'], ok: 1, b: 'Twelve. Ten from my class and two from the football club.' },
+      { q: 'How many sausages is Dad going to buy?', o: ['six', 'twelve', 'thirty'], ok: 2, b: 'I’m going to buy thirty.' },
+      { q: 'Why don’t they need ketchup?', o: ['They’ve got two big bottles.', 'Mia doesn’t like ketchup.', 'Uncle Ben is going to bring it.'], ok: 0, b: 'No, we’ve got two big bottles.' },
+      { q: 'Who is going to bring the fireworks?', o: ['Dad', 'Mia’s friends', 'Uncle Ben'], ok: 2, b: 'Uncle Ben is going to bring them.' },
+      { q: 'When are Mia and Dad going to leave?', o: ['at four o’clock', 'after dinner', 'on Saturday morning'], ok: 0, b: 'At four o’clock, after your homework.' }] },
+  { k: 'gaeste', titel: 'Lily’s guest list', vor: 'Tom and Lily talk about Lily’s birthday party. Who is going to come?', wer: ['Tom', 'Lily'], st: ['m', 'w'],
+    z: [[0, 'So, Lily, who is going to come to your birthday party?'], [1, 'Well, Anna is going to come. She told me yesterday.'],
+      [0, 'And her brother Ben?'], [1, 'No, Ben isn’t going to come. He has a football match on Saturday.'],
+      [0, 'What about Sophie?'], [1, 'I don’t know. She’s ill at the moment. Maybe she is going to be better on Saturday, maybe not.'],
+      [0, 'I hope so. Is Jack going to be there?'], [1, 'Yes, of course! Jack is going to bring his guitar. He’s going to play a few songs.'],
+      [0, 'Cool. And Emily?'], [1, 'Emily’s family is going to visit her grandma in Scotland at the weekend. So she can’t come.'],
+      [0, 'That’s sad. And what about me?'], [1, 'You? Are you going to help me with the decorations?'],
+      [0, 'OK, OK. I’m going to put up the party lights.'], [1, 'Then you can come!']],
+    f: [{ q: 'Anna', o: GAST, ok: 0, fest: 1, b: 'Anna is going to come.' },
+      { q: 'Ben', o: GAST, ok: 1, fest: 1, b: 'Ben isn’t going to come. He has a football match on Saturday.' },
+      { q: 'Sophie', o: GAST, ok: 2, fest: 1, b: 'I don’t know. She’s ill at the moment.' },
+      { q: 'Jack', o: GAST, ok: 0, fest: 1, b: 'Yes, of course! Jack is going to bring his guitar.' },
+      { q: 'Emily', o: GAST, ok: 1, fest: 1, b: 'So she can’t come.' },
+      { q: 'What is Jack going to bring?', o: ['his guitar', 'a playlist', 'a cake'], ok: 0, b: 'Jack is going to bring his guitar.' },
+      { q: 'What is Tom going to do?', o: ['buy the decorations', 'put up the party lights', 'make the food'], ok: 1, b: 'I’m going to put up the party lights.' }] },
+  { k: 'diwali', titel: 'A phone call', vor: 'Priya phones her friend Sam.', wer: ['Priya', 'Sam'], st: ['w', 'm'],
+    z: [[0, 'Hi Sam, it’s Priya. Have you got a minute?'], [1, 'Sure. What’s up?'],
+      [0, 'My family is going to have a Diwali party next Friday. Would you like to come?'], [1, 'Diwali? That’s the festival of lights, isn’t it?'],
+      [0, 'That’s right. We’re going to put lots of little lamps in the windows and in the garden.'], [1, 'That sounds beautiful. What time is the party going to start?'],
+      [0, 'At six o’clock. First we’re going to eat. My grandma is going to cook a lot of Indian food, and lots of sweets!'], [1, 'Yummy. Are you going to have fireworks, too?'],
+      [0, 'Yes, but only a few. My little brother is scared of loud fireworks.'], [1, 'Poor boy. Do I need to bring anything?'],
+      [0, 'No, just bring your sister. Mum says there’s enough food for everybody.'], [1, 'Great. I’m going to ask my parents tonight, and then I’m going to send you a message.'],
+      [0, 'Perfect. Bye, Sam!']],
+    f: [{ q: 'When is the Diwali party?', o: ['tonight', 'next Friday', 'next Saturday'], ok: 1, b: 'a Diwali party next Friday' },
+      { q: 'What are they going to put in the windows?', o: ['little lamps', 'balloons', 'flowers'], ok: 0, b: 'lots of little lamps in the windows and in the garden' },
+      { q: 'What time is the party going to start?', o: ['at five o’clock', 'at six o’clock', 'at seven o’clock'], ok: 1, b: 'At six o’clock.' },
+      { q: 'Who is going to cook?', o: ['Priya’s mum', 'Sam’s sister', 'Priya’s grandma'], ok: 2, b: 'My grandma is going to cook a lot of Indian food' },
+      { q: 'Why are there only a few fireworks?', o: ['Fireworks are too expensive.', 'Priya’s little brother is scared.', 'It is going to rain.'], ok: 1, b: 'My little brother is scared of loud fireworks.' },
+      { q: 'What is Sam going to do tonight?', o: ['ask his parents', 'buy a present', 'cook Indian food'], ok: 0, b: 'I’m going to ask my parents tonight' }] },
+  { k: 'schule', titel: 'School news', vor: 'Mrs Hill has some news for the pupils.', wer: ['Mrs Hill'], st: ['w'],
+    z: [[0, 'Good morning, everybody! This is Mrs Hill with some news about our school party.'], [0, 'This year we are going to celebrate Bonfire Night on Thursday, the fifth of November.'],
+      [0, 'The party is going to start at half past five in the school garden.'], [0, 'Class Seven B is going to prepare the bonfire, and the teachers are going to make hot soup and hot dogs.'],
+      [0, 'A hot dog is one pound, and the soup is free.'], [0, 'Please remember: you must not bring your own fireworks.'],
+      [0, 'Mr Clark is going to bring the fireworks, and they are going to start at seven o’clock.'], [0, 'It is going to be cold, so wear a warm jacket.'],
+      [0, 'We still need a few helpers for the food. Are you going to help? Then come to room twelve at lunchtime today.'],
+      [0, 'And one more thing: there isn’t much room for bikes, so please walk to the party.'], [0, 'Thank you, and see you on Thursday!']],
+    f: [{ q: 'When is the school party?', o: ['on Tuesday', 'on Thursday', 'on Saturday'], ok: 1, b: 'on Thursday, the fifth of November' },
+      { q: 'What time is the party going to start?', o: ['at half past five', 'at five o’clock', 'at seven o’clock'], ok: 0, b: 'at half past five in the school garden' },
+      { q: 'Who is going to prepare the bonfire?', o: ['the teachers', 'Mr Clark', 'Class Seven B'], ok: 2, b: 'Class Seven B is going to prepare the bonfire' },
+      { q: 'How much is the soup?', o: ['one pound', 'It is free.', 'two pounds'], ok: 1, b: 'the soup is free' },
+      { q: 'What must the pupils not bring?', o: ['their own fireworks', 'warm jackets', 'food'], ok: 0, b: 'you must not bring your own fireworks.' },
+      { q: 'Where can helpers go at lunchtime?', o: ['to the school garden', 'to Mrs Hill’s office', 'to room twelve'], ok: 2, b: 'come to room twelve at lunchtime today' }] },
+];
+// DATEN-ENDE
+
+// ===================================================================
+// SPEICHER
+// ===================================================================
+// localStorage „englisch-arbeit2-v1“: st (Sterne je Station) · best (je Übung { n, b in % }) · hoer (je Hörtext { n, b }) ·
+// mail (je Aufgabe { t: Text, b: beste Punktzahl, p: Phrasen selbst abgehakt }) · probe { n, b in % } · pd (laufende Generalprobe) ·
+// chk { d: Tag des letzten Kurz-Checks, n } · tempo: Vorlese-Tempo (langsam, normal, schnell)
+const KEY = 'englisch-arbeit2-v1';
+function laden() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { s = {}; }
+  const o = k => isObj(s[k]) ? s[k] : {}, ganz = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi, TAG = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+  const neu = { st: {}, best: {}, hoer: {}, mail: {}, probe: null, pd: null, chk: null, tempo: ['langsam', 'normal', 'schnell'].includes(s.tempo) ? s.tempo : 'normal' };
+  for (const [k, v] of Object.entries(o('st'))) if (ganz(v, 1, 3)) neu.st[k] = v;
+  for (const [k, v] of Object.entries(o('best'))) if (isObj(v) && ganz(v.n, 0, 1e6) && ganz(v.b, 0, 100)) neu.best[k] = { n: v.n, b: v.b };
+  for (const h of HOEREN) { const v = o('hoer')[h.k]; if (isObj(v) && ganz(v.n, 0, 1e6) && ganz(v.b, 0, h.f.length)) neu.hoer[h.k] = { n: v.n, b: v.b }; }
+  for (const m of MAILS) { const v = o('mail')[m.k]; if (isObj(v)) neu.mail[m.k] = { t: typeof v.t === 'string' ? v.t.slice(0, 4000) : '', b: ganz(v.b, 0, PUNKTE.length) ? v.b : 0, p: v.p === true }; }
+  if (isObj(s.probe) && ganz(s.probe.n, 0, 1e6) && ganz(s.probe.b, 0, 100)) neu.probe = { n: s.probe.n, b: s.probe.b };
+  if (TAG.test(o('chk').d || '')) neu.chk = { d: o('chk').d, n: ganz(o('chk').n, 0, 1e6) ? o('chk').n : 1 };
+  const p = s.pd;
+  if (isObj(p) && HOEREN.some(h => h.k === p.h) && MAILS.some(m => m.k === p.m) && Array.isArray(p.g1) && Array.isArray(p.g2) && p.g1.length === 8 && p.g2.length === 6
+    && p.g1.every(i => ganz(i, 0, LUECKEN.length - 1)) && p.g2.every(i => ganz(i, 0, SCHREIB.length - 1)))
+    neu.pd = { h: p.h, m: p.m, g1: p.g1, g2: p.g2, hn: ganz(p.hn, 0, 99) ? p.hn : 0, ha: Array.isArray(p.ha) ? p.ha.map(x => ganz(x, 0, 2) ? x : null) : [],
+      g1a: Array.isArray(p.g1a) ? p.g1a.map(x => ganz(x, 0, 3) ? x : null) : [], g2a: Array.isArray(p.g2a) ? p.g2a.map(x => typeof x === 'string' ? x.slice(0, 200) : '') : [],
+      mt: typeof p.mt === 'string' ? p.mt.slice(0, 4000) : '', mp: p.mp === true };
+  return neu;
+}
+let S = laden();
+const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* voller oder gesperrter Speicher: Fortschritt gilt nur für diese Sitzung */ } }
+const app = $('#app');
+let VIEW = 'home', R = null, H = null, M = null, P = null;
+function go(v) { stimmeStopp(); VIEW = v; render(); window.scrollTo(0, 0); }
+// erst nach dem Tastendruck fokussieren, sonst löst dasselbe Enter gleich den nächsten Knopf aus
+const spaeterFokus = el => setTimeout(() => { if (el && el.isConnected) el.focus({ preventScroll: true }); }, 250);
+const spaeter = (host, fn, ms) => setTimeout(() => { if (host.isConnected) fn(); }, ms);
+// Nach jedem Neuzeichnen kurz keine Klicks annehmen: Ein Doppeltipp träfe sonst, was jetzt an derselben Stelle liegt.
+// ?ohnesperre schaltet das für Testläufe ab.
+const SPERRZEIT = /[?&]ohnesperre\b/.test(location.search) ? 0 : 400;
+let klickAb = 0;
+const sperre = () => { klickAb = performance.now() + SPERRZEIT; };
+document.addEventListener('click', e => { if (performance.now() < klickAb && !(e.target.closest && e.target.closest('.bar .gim-leiste, .gim-da'))) { e.stopPropagation(); e.preventDefault(); } }, true);
+const dots = (n, i, rot) => `<div class="progress"><span class="dots">${Array.from({ length: n }, (_, k) => `<i class="${rot && rot.has(k) ? 'falsch' : k < i ? 'on' : k === i ? 'jetzt' : ''}"></i>`).join('')}</span></div>`;
+const sterne = n => `<span class="sterne">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`;
+const LOB = ['Richtig!', 'Genau!', 'Stimmt!', 'Sauber!', 'Sehr gut!', 'Well done!'];
+const E = s => `<span class="en">${s}</span>`;
+const luecke = s => esc(s).replace('___', '<span class="gap dran">&nbsp;?&nbsp;</span>');
+const gefuellt = (s, w) => esc(s).replace('___', `<span class="gap voll">${esc(w)}</span>`);
+// Selbst tippen: keine Vorschläge, keine Autokorrektur
+const TIPP = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
+
+// ===================================================================
+// SCHRITTE EINER RUNDE
+// ===================================================================
+function fbZeigen(el, ok, text, weiter, label) {
+  el.innerHTML = `<div class="msg ${ok ? 'ok' : 'no'}">${ok ? `<b>${pick(LOB)}</b> ` : ''}${text || ''}</div><div class="mitte"><button class="btn" id="w" type="button">${label || 'Weiter'}</button></div>`;
+  const b = $('#w', el); b.onclick = () => { merkeKarte(el); weiter(); }; spaeterFokus(b); sperre();
+}
+// Zurückblättern: Jede Karte mit Rückmeldung wird beim Wegklicken als Bild ihres Inhalts gemerkt (nur zum Nachlesen –
+// Knöpfe und Felder sind darin abgeschaltet, gezählt wird nichts noch einmal).
+function merkeKarte(el) {
+  const host = el.closest('#schritt'); if (!R || !host) return;
+  $$('input', host).forEach(i => i.setAttribute('value', i.value));
+  const bild = host.cloneNode(true);
+  $$('#w', bild).forEach(x => (x.closest('.mitte') || x).remove());
+  $$('button, input', bild).forEach(x => { x.disabled = true; x.removeAttribute('id'); });
+  $$('form', bild).forEach(x => x.removeAttribute('id'));
+  R.verlauf.push({ h: bild.innerHTML, f: !!$('.msg.no', bild) });
+  if (R.verlauf.length > 60) R.verlauf.shift();
+  const z = $('#zurueckBl'); if (z) z.disabled = false;
+}
+function blaettern(i) {
+  const schritt = $('#schritt'), alt = $('#blick'); if (alt) alt.remove();
+  if (i === null || i < 0 || i >= R.verlauf.length) { schritt.style.display = 'grid'; $('#zurueckBl').style.display = ''; return; }
+  schritt.style.display = 'none'; $('#zurueckBl').style.display = 'none';      // die laufende Aufgabe bleibt, wie sie ist
+  schritt.insertAdjacentHTML('afterend', `<div id="blick" style="display:grid;gap:12px"><div class="msg tipp small">Zum Nachlesen: Aufgabe ${i + 1} von bisher ${R.verlauf.length}. Hier zählt nichts mehr.</div><div class="blickbild" style="display:grid;gap:12px">${R.verlauf[i].h}</div>
+    <div class="mitte"><button class="btn ghost" id="blZ" type="button" ${i ? '' : 'disabled'}>← Noch eine zurück</button>${i < R.verlauf.length - 1 ? '<button class="btn ghost" id="blV" type="button">Eine vor →</button>' : ''}<button class="btn" id="blE" type="button">Weiter üben</button></div></div>`);
+  $('#blZ').onclick = () => blaettern(i - 1); if ($('#blV')) $('#blV').onclick = () => blaettern(i + 1); $('#blE').onclick = () => blaettern(null);
+  sperre();
+}
+const wackeln = b => { b.classList.remove('wackel'); void b.offsetWidth; b.classList.add('wackel'); };
+let tippMerker = [null, 0];
+const doppeltipp = el => { const t = performance.now(), d = SPERRZEIT > 0 && tippMerker[0] === el && t - tippMerker[1] < 450; tippMerker = [el, t]; return d; };
+// Punkte und Serie (gimmicks.js) zählen jede einzelne Aufgabe, sofort beim Antworten.
+function fehlgriff() { if (R) R.fehler++; if (window.Gimmicks) window.Gimmicks.antwort(false); }
+function treffer() { if (R) R.gut++; if (window.Gimmicks) window.Gimmicks.antwort(true); }
+function sInfo(host, st, weiter) {
+  host.innerHTML = `${st.h}<div class="mitte"><button class="btn" id="w" type="button">${st.knopf || 'Weiter'}</button></div>`;
+  $('#w', host).onclick = weiter;
+}
+function sWahl(host, st, weiter) {
+  const opts = st.opts.map((o, i) => [o, i]), reihe = st.fest ? opts : shuffle(opts);
+  host.innerHTML = `${st.vor || ''}<p class="q">${st.q}</p><div class="opts ${st.liste ? 'liste' : 'mitte'}">${reihe.map(([o, i]) => `<button class="opt" type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="fb"></div>`;
+  $$('.opt', host).forEach(b => b.onclick = () => {
+    const ok = +b.dataset.i === st.ok;
+    $$('.opt', host).forEach(x => { x.disabled = true; if (+x.dataset.i === st.ok) x.classList.add(ok ? 'ok' : 'fehlt'); });
+    if (!ok) { b.classList.add('no'); fehlgriff(); } else treffer();
+    if (st.nach) $('.fb', host).insertAdjacentHTML('beforebegin', st.nach);
+    fbZeigen($('.fb', host), ok, st.why || '', weiter);
+  });
+}
+function sSort(host, st, weiter) {
+  const items = shuffle(st.items); let i = 0;
+  const zeig = () => {
+    if (i >= items.length) return weiter();
+    const [txt, kat, why] = items[i];
+    host.innerHTML = `<p class="q">${st.q}</p>${dots(items.length, i)}<div class="gross">${txt}</div><div class="opts mitte">${st.kat.map((k, j) => `<button class="opt" type="button" data-j="${j}">${k}</button>`).join('')}</div><div class="fb"></div>`;
+    $$('.opt', host).forEach(b => b.onclick = () => {
+      const ok = +b.dataset.j === kat;
+      $$('.opt', host).forEach(x => { x.disabled = true; if (+x.dataset.j === kat) x.classList.add(ok ? 'ok' : 'fehlt'); });
+      if (!ok) { b.classList.add('no'); fehlgriff(); } else treffer();
+      i++;
+      if (ok) spaeter(host, zeig, 300); else fbZeigen($('.fb', host), false, why || '', zeig);
+    });
+    klickAb = performance.now() + Math.min(SPERRZEIT, 250);      // kurz genug, dass zügiges Tippen nicht verschluckt wird
+  };
+  zeig();
+}
+// Zeilen in die richtige Reihenfolge tippen (E-Mail ordnen)
+function sReihe(host, st, weiter) {
+  const karten = shuffle(st.items.map((x, i) => [x, i])); let i = 0, daneben = false;
+  const zeichne = () => {
+    host.innerHTML = `<p class="q">${st.q}</p><div class="mail">${st.items.slice(0, i).map(x => `<p>${esc(x)}</p>`).join('') || '<p class="muted small">Hier entsteht die E-Mail.</p>'}</div><div class="opts liste">${karten.filter(([, k]) => k >= i).map(([x, k]) => `<button class="opt" type="button" data-k="${k}">${esc(x)}</button>`).join('')}</div><div class="fb"></div>`;
+    if (i >= st.items.length) return fbZeigen($('.fb', host), true, st.why || '', weiter);
+    $$('.opt', host).forEach(b => b.onclick = () => { if (doppeltipp(b)) return; if (+b.dataset.k === i) { if (!daneben) treffer(); daneben = false; i++; zeichne(); sperre(); } else { daneben = true; fehlgriff(); wackeln(b); } });
+  };
+  zeichne();
+}
+// Satz aus Wortkarten bauen: immer das nächste Wort antippen
+const GROSS = /^(I|Mum|Dad|Max|Helen|George|Lily)$/;
+function sBau(host, st, weiter) {
+  const w = st.w.split(' '), karten = shuffle(w.map((x, k) => [GROSS.test(x) ? x : x.toLowerCase(), k])); let i = 0, fehl = 0; const weg = new Set();
+  const zeichne = () => {
+    const satz = w.slice(0, i).join(' ');
+    host.innerHTML = `<p class="q">${st.art}: Baue den Satz auf Englisch.</p><p class="dt">„${esc(st.de)}“</p>
+      <div class="gross bauzeile">${satz ? esc(satz) : ''}<span class="muted">${i < w.length ? ' …' : ''}</span>${esc(st.end)}</div>
+      <div class="chips mitte">${karten.map(([x, k]) => `<button class="chip" type="button" data-k="${k}" ${weg.has(k) ? 'disabled' : ''}>${esc(x)}</button>`).join('')}</div><div class="fb"></div>`;
+    if (i >= w.length) { if (!fehl) treffer(); return fbZeigen($('.fb', host), true, st.why || '', weiter); }
+    $$('.chip', host).forEach(b => b.onclick = () => {
+      if (doppeltipp(b)) return;
+      if (w[+b.dataset.k].toLowerCase() === w[i].toLowerCase()) { weg.add(+b.dataset.k); i++; zeichne(); }
+      else { fehl++; fehlgriff(); wackeln(b); if (fehl === 2) $('.fb', host).innerHTML = `<div class="msg tipp">${st.tipp || 'Bauplan: am/is/are + going to + Grundform. In Fragen steht am/is/are vor der Person.'}</div>`; }
+    });
+  };
+  zeichne();
+}
+// Satz selbst tippen, Stichwörter wie in der Arbeit
+const ARTNAME = { '+': 'Aussage', '–': 'Verneinung', '?': 'Frage' };
+function sSchreib(host, st, weiter) {
+  let versuch = 0, zuletzt = null;
+  host.innerHTML = `<p class="q">Schreibe den Satz im <b>going to-future</b>. <span class="tag">${ARTNAME[st.art]}</span></p><div class="cue">(${esc(st.cue)})</div>
+    <form class="row" id="f"><input class="eingabe" id="e" type="text" ${TIPP} aria-label="Dein Satz"><button class="btn" type="submit">Prüfen</button></form><div class="fb"></div>`;
+  const e = $('#e', host); spaeterFokus(e);
+  $('#f', host).onsubmit = ev => {
+    ev.preventDefault();
+    if (!e.value.trim() || e.disabled) return;
+    if (zuletzt !== null && norm(e.value) === zuletzt) return wackeln(e);      // derselbe falsche Satz noch einmal (Doppel-Enter) ist kein neuer Versuch
+    const ok = norm(e.value) === norm(st.ok), insBild = () => { const fb = $('.fb', host); if (fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest' }); };
+    if (ok) { e.disabled = true; e.classList.add('ok'); if (!versuch) treffer();
+      const klein = /^\s*[a-z]/.test(e.value) || /(^|\s)i(\s|['’]|$)/.test(e.value), zeichen = e.value.trim().slice(-1) !== st.ok.slice(-1);      // richtig, aber klein geschrieben oder ohne Satzzeichen: gilt, wird aber angesprochen
+      fbZeigen($('.fb', host), true, `${E(esc(st.ok))}${klein ? '<br><span class="small">Denk in der Arbeit an die Großschreibung: am Satzanfang und bei <b>I</b>.</span>' : ''}${zeichen ? `<br><span class="small">Und an das Satzzeichen am Ende: <b>${st.ok.slice(-1)}</b></span>` : ''}`, weiter); return insBild(); }
+    versuch++; zuletzt = norm(e.value); fehlgriff(); wackeln(e);
+    if (versuch === 1) { $('.fb', host).innerHTML = `<div class="msg tipp">${schreibTipp(e.value, st.ok, st.art)} Versuch es noch einmal.</div>`; sperre(); }
+    else { e.disabled = true; e.classList.add('no'); fbZeigen($('.fb', host), false, `Richtig ist: ${E(esc(st.ok))}`, weiter); }
+    insBild();
+  };
+}
+const STEP = { info: sInfo, wahl: sWahl, sort: sSort, reihe: sReihe, bau: sBau, schreib: sSchreib };
+
+// ---------- Schritte aus den Daten bauen ----------
+const nomen = w => NOMEN.find(n => n[0] === w);
+// Rückmeldung beim Sortieren: bei den Stoff-Wörtern steht dabei, in welchen Stücken man sie zählt
+const STUECKE = w => PAARE.filter(p => p[0] === w).map(p => p[1]);
+const sortNomen = n => [`${n[0]} <span class="small muted">(${n[2]})</span>`, n[1] ? 0 : 1, n[1] ? `two, three, four ${n[0]} – eine Zahl passt davor.` : n[0] === 'time' ? `„two times“ heißt „zweimal“. Für Zeit passt keine Zahl vor time – zählen kannst du minutes.` : STUECKE(n[0]).length ? `<s>two ${n[0]}s</s> sagt man so nicht. ${n[0]} ist der Stoff – zählen kannst du ${STUECKE(n[0]).join(' oder ')}.` : `<s>two ${n[0]}s</s> sagt man so nicht – vor ${n[0]} passt keine Zahl.`];
+// Stoff oder Stücke? Zu jedem Paar zwei Fragen: einmal passt der Stoff, einmal die Stücke
+const fPaar = p => shuffle([2, 3]).map(i => { const stoff = i === 2, wort = (p[i].match(/\b(much|many|a little|a few)\b/) || [])[0];
+  return { t: 'wahl', q: 'Welches Wort passt?', vor: `<div class="msatz mitte">${luecke(p[i])}</div>`, opts: [p[0], p[1]].map(E), ok: stoff ? 0 : 1, nach: `<div class="msatz mitte">${gefuellt(p[i], stoff ? p[0] : p[1])}</div>`,
+    why: stoff ? `Nach ${E(wort)} kommt der Stoff: ${E(p[0])}. Vor ${p[0]} passt keine Zahl.` : `Nach ${E(wort)} kommen die Stücke: ${E(p[1])} – die kann man zählen (two ${p[1]}).` }; });
+const fLuecke = l => { const n = nomen(l[3]); return { t: 'wahl', fest: 1, q: `Was passt? <span class="small muted">(${l[1]})</span>`, vor: `<div class="msatz mitte">${luecke(l[0])}</div>`, opts: MENGE.map(E), ok: l[2],
+  nach: `<div class="msatz mitte">${gefuellt(l[0], MENGE[l[2]])}</div>`, why: `Vor ${E(n[0])} (${n[2]}) passt ${n[1] ? 'eine Zahl' : '<b>keine</b> Zahl'} → ${n[1] ? 'zählbar: many / a few' : 'nicht zählbar: much / a little'}. „${l[1]}“ → ${E(MENGE[l[2]])}.` }; };
+const fBe = b => ({ t: 'wahl', fest: 1, q: 'am, is oder are?', vor: `<div class="msatz mitte">${luecke(b[0])}</div>`, opts: BE.map(E), ok: b[1], nach: `<div class="msatz mitte">${gefuellt(b[0], BE[b[1]])}</div>`, why: b[2] });
+const fGrund = g => ({ t: 'wahl', q: 'Welche Form steht nach going to?', vor: `<div class="msatz mitte">${luecke(g[0])}</div>`, opts: g[1].map(E), ok: g[2], nach: `<div class="msatz mitte">${gefuellt(g[0], g[1][g[2]])}</div>`, why: 'Nach <b>going to</b> steht immer die Grundform – ohne -s, ohne -ing, ohne Vergangenheit.' });
+const fBau = b => ({ t: 'bau', w: b[0], end: b[1], art: b[2], de: b[3], why: E(esc(b[0] + b[1])) });
+const fSchreib = s => ({ t: 'schreib', art: s[0], cue: s[1], ok: s[2] });
+const punkt = k => PUNKTE.find(p => p.k === k);
+function fSatz(s) {      // Was tut dieser Satz? Vier Antworten, die richtige und drei andere Punkte der Checkliste
+  const nah = { ende: 'bye', bye: 'ende' };      // freundlicher Schluss und Verabschiedung liegen zu dicht beieinander für Antwort und Ablenker
+  const andere = shuffle(PUNKTE.filter(p => p.teil >= 0 && p.k !== s[1] && p.k !== nah[s[1]])).slice(0, 3), opts = shuffle([punkt(s[1]), ...andere]);
+  return { t: 'wahl', fest: 1, liste: 1, q: 'Was tut dieser Satz in einer E-Mail?', vor: `<div class="gross klein">${esc(s[0])}</div>`, opts: opts.map(p => `${esc(p.en)} <span class="small muted">– ${p.de}</span>`), ok: opts.indexOf(punkt(s[1])),
+    why: `${esc(punkt(s[1]).en)} Das gehört in den Teil: <b>${TEILE[punkt(s[1]).teil]}</b>.` };
+}
+const ziehe = (a, n) => shuffle(a).slice(0, n);
+
+// ===================================================================
+// STATIONEN (Verstehen) UND ÜBUNGEN
+// ===================================================================
+const nomenDe = w => (NOMEN.find(n => n[0] === w) || [])[2] || '';
+const TAFEL = `<div class="tafel"><div class="tk">Passt eine Zahl davor?</div><div class="tk">viel / viele</div><div class="tk">ein bisschen / ein paar</div>
+  <div><b>Ja</b> – two friends<small>zählbar, steht in der Mehrzahl</small></div><div class="tw">${E('many')} friends<small>viele</small></div><div class="tw">${E('a few')} friends<small>ein paar</small></div>
+  <div><b>Nein</b> – <s>two milks</s><small>nicht zählbar: der Stoff</small></div><div class="tw">${E('much')} milk<small>viel</small></div><div class="tw">${E('a little')} milk<small>ein bisschen</small></div></div>`;
+// Stoff ↔ Stücke als kleine Tafel
+const PAARTAFEL = `<div class="tafel zwei"><div class="tk">der Stoff – keine Zahl davor</div><div class="tk">die Stücke – die zählst du</div>${[['money', 'coins, pounds'], ['lemonade', 'bottles'], ['time', 'minutes, days'], ['music', 'songs'], ['work', 'jobs'], ['food', 'hot dogs']].map(p => `<div>${E(p[0])}<small>${nomenDe(p[0])}</small></div><div class="tw">${E(p[1])}</div>`).join('')}</div>`;
+const BAUPLAN = `<div class="bauplan"><span class="b1">am / is / are</span><span>+</span><span class="b2">going to</span><span>+</span><span class="b3">Grundform</span></div>`;
+const farbig = (a, b, c, rest) => `<div class="msatz mitte">${a ? esc(a) + ' ' : ''}<span class="b1">${esc(b)}</span> <span class="b2">going to</span> <span class="b3">${esc(c)}</span> ${esc(rest)}</div>`;
+const STATION = {
+  menge: { titel: 'much, many, a little, a few', kurz: 'Eine Frage entscheidet alles: Passt eine Zahl vor das Wort?', steps: () => [
+    { t: 'info', h: `<p class="q"><b>Die eine Frage</b></p><div class="merk">Bevor du much, many, a little oder a few schreibst, stellst du dir immer dieselbe Frage:<br><b>Passt eine Zahl direkt vor das Wort?</b></div>
+      <p>${E('hot dogs')}: two hot dogs, three hot dogs … → <b>ja</b>. Das Wort ist <b>zählbar</b>.</p><p>${E('ketchup')}: <s>two ketchups</s> → <b>nein</b>, das sagt niemand. Das Wort ist <b>nicht zählbar</b>.</p>
+      <p class="small muted">Zählbare Wörter stehen hier in der Mehrzahl: friend<b>s</b>, song<b>s</b>, part<b>ies</b>.</p>`, knopf: 'Aber Geld kann man doch zählen?' },
+    { t: 'info', h: `<p class="q"><b>„Aber Geld kann man doch zählen!“</b></p><p>Stimmt – aber schau genau hin, <b>was</b> du da zählst: Münzen, Scheine, Pfund oder Euro. Vor dem Wort ${E('money')} selbst steht nie eine Zahl. Niemand sagt <s>two moneys</s>.</p>
+      <div class="merk">${E('money')} ist der <b>Stoff</b> – ${E('coins')} und ${E('pounds')} sind die <b>Stücke</b>, die du zählst.<br>Genauso: ${E('lemonade')} ist der Stoff – ${E('bottles')} sind die Stücke.</div>
+      ${PAARTAFEL}<p class="small muted">Links passt keine Zahl davor → much / a little. Rechts passt eine Zahl davor → many / a few.</p>`, knopf: 'Probier es aus' },
+    { t: 'sort', q: 'Passt eine Zahl direkt vor das Wort?', kat: ['ja – zählbar', 'nein – nicht zählbar'], items: ziehe(NOMEN.filter(n => n[1]), 4).concat(ziehe(NOMEN.filter(n => !n[1]), 4)).map(sortNomen) },
+    ...ziehe(PAARE, 3).flatMap(fPaar),
+    { t: 'info', h: `<p class="q"><b>Jetzt kommt das Wort davor</b></p>${TAFEL}<div class="merk"><b>Probe mit Deutsch:</b> viel<b>e</b> → ${E('many')} · viel → ${E('much')} · ein <b>paar</b> → ${E('a few')} · ein <b>bisschen</b> → ${E('a little')}</div>
+      <p class="small muted">Beispiel: „viel<b>e</b> Freunde“ → many friends. „nicht viel Zeit“ → not much time.</p>
+      <div class="achtung"><b>Eine Ausnahme:</b> „viele Hausaufgaben“ heißt ${E('much homework')} – homework kann man im Englischen nicht zählen. Im Zweifel entscheidet immer die Frage „Passt eine Zahl davor?“ – <s>two homeworks</s> sagt niemand.</div>
+      <p class="small muted">${E('much')} und ${E('many')} stehen in Fragen und nach not, too, so und how. In einem einfachen Aussagesatz sagt man lieber ${E('a lot of')}: We’ve got a lot of time.</p>` },
+    ...ziehe(LUECKEN.filter(l => /^(How|There|We|I)/.test(l[0])), 4).map(fLuecke),
+    { t: 'info', h: `<p class="q"><b>Fünf Wörter zum Merken</b></p><div class="achtung">Vor diesen fünf passt im Englischen <b>keine</b> Zahl – auch wenn du Geld, Zeit und Hausaufgaben im Alltag „zählst“:<br>${['money', 'time', 'homework', 'food', 'fun'].map(E).join(' · ')}</div>
+      <p>How ${E('much')} money? · not ${E('much')} time · ${E('a little')} homework</p><p class="small muted">Gezählt werden die Stücke: coins und pounds, minutes und days, exercises.</p><div class="merk">Und zwei sind zählbar, obwohl sie kein -s haben: ${E('people')} (Leute) und ${E('children')} (Kinder) → ${E('many')} people, ${E('a few')} children.</div>` },
+    ...ziehe(LUECKEN.filter(l => ['money', 'time', 'homework', 'food', 'fun', 'people', 'children'].includes(l[3])), 4).map(fLuecke),
+  ] },
+  going: { titel: 'going to-future', kurz: 'Pläne sagen: am/is/are + going to + Grundform', steps: () => [
+    { t: 'info', h: `<p class="q"><b>Wozu brauchst du es?</b></p><div class="merk">Mit dem <b>going to-future</b> sagst du, was jemand <b>vorhat</b> (Pläne und Absichten) – und was <b>voraussichtlich passieren wird</b>.</div>
+      <p class="q"><b>Der Bauplan hat immer drei Teile</b></p>${BAUPLAN}${farbig('I', 'am', 'meet', 'my best friend.')}${farbig('Mum', 'is', 'buy', 'fireworks.')}${farbig('We', 'are', 'make', 'party food.')}` },
+    ...ziehe(BEFORM, 4).map(fBe),
+    { t: 'info', h: `<p class="q"><b>Das Verb bleibt, wie es ist</b></p><div class="achtung">Nach <b>going to</b> steht immer die <b>Grundform</b> – so, wie das Verb im Vokabelheft steht.</div>
+      <p>She is going to ${E('make')} a cake. &nbsp;<span class="muted">nicht: <s>makes</s>, <s>making</s>, <s>made</s></span></p>` },
+    ...ziehe(GRUND, 3).map(fGrund),
+    { t: 'info', h: `<p class="q"><b>Verneinung: not hinter am / is / are</b></p><div class="msatz mitte">I <span class="b1">am not</span> <span class="b2">going to</span> <span class="b3">ask</span> Mum. <span class="small muted">(kurz: I’m not)</span></div>
+      <div class="msatz mitte">He <span class="b1">is not</span> <span class="b2">going to</span> <span class="b3">invite</span> them. <span class="small muted">(kurz: isn’t)</span></div><div class="msatz mitte">They <span class="b1">are not</span> <span class="b2">going to</span> <span class="b3">come</span>. <span class="small muted">(kurz: aren’t)</span></div>` },
+    { t: 'wahl', liste: 1, q: 'Welcher Satz ist richtig?', opts: ['We aren’t going to invite Helen.', 'We don’t going to invite Helen.', 'We not are going to invite Helen.'].map(E), ok: 0, why: 'Verneint wird mit <b>not</b> hinter am/is/are – nie mit don’t.' },
+    { t: 'wahl', liste: 1, q: 'Welcher Satz ist richtig?', opts: ['She isn’t going to comes.', 'She isn’t going to come.', 'She not going to come.'].map(E), ok: 1, why: 'is + not + going to + Grundform (come).' },
+    { t: 'info', h: `<p class="q"><b>Fragen: am / is / are rückt nach vorn</b></p><div class="msatz mitte"><span class="b1">Is</span> he <span class="b2">going to</span> <span class="b3">help</span>?</div><div class="msatz mitte"><span class="b1">Are</span> you <span class="b2">going to</span> <span class="b3">come</span>?</div>
+      <div class="merk">Ein Fragewort (What, Where, When, Who, Why) steht <b>ganz vorn</b>:<br>What <span class="b1">are</span> you <span class="b2">going to</span> <span class="b3">wear</span>?</div>` },
+    ...ziehe(BAU.filter(b => b[1] === '?'), 2).map(fBau),
+    fSchreib(pick(SCHREIB.filter(s => s[0] === '+'))),
+  ] },
+  mail: { titel: 'Bauplan einer E-Mail', kurz: 'Anfang, Mitte, Schluss – und was in jeden Teil gehört', steps: () => [
+    { t: 'info', h: `<p class="q"><b>Eine E-Mail hat drei Teile</b></p>${[0, 1, 2].map(t => `<div class="kasten"><h3>${TEILE[t]}</h3><ul class="plain">${PUNKTE.filter(p => p.teil === t).map(p => `<li>${p.de} <span class="small muted">– ${esc(p.bsp[0])}</span></li>`).join('')}</ul></div>`).join('')}
+      <div class="merk">Dazu kommen zwei Aufträge für die Sprache: die <b>Wendungen aus dem Buch</b> benutzen und mindestens <b>dreimal going to</b>.</div>` },
+    { t: 'sort', q: 'In welchen Teil der E-Mail gehört das?', kat: TEILE, items: ziehe(SAETZE, 8).map(s => [`<span class="klein">${esc(s[0])}</span>`, punkt(s[1]).teil, `${punkt(s[1]).de} gehört in den Teil „${TEILE[punkt(s[1]).teil]}“.`]) },
+    { t: 'info', h: `<p class="q"><b>Jeder Satz hat eine Aufgabe</b></p><p>In der Arbeit bekommst du eine Liste wie auf dem Arbeitsblatt. Geh deine E-Mail am Ende Punkt für Punkt durch und hake ab.</p>
+      <ol class="schritte">${PUNKTE.map(p => `<li>${esc(p.en)} <span class="small muted">– ${p.de}</span></li>`).join('')}</ol>` },
+    ...ziehe(SAETZE.filter(s => !['hello', 'bye'].includes(s[1])), 5).map(fSatz),
+    { t: 'reihe', q: 'Tippe die Zeilen in der Reihenfolge der Checkliste an.', items: pick(ORDNEN).z, why: 'Begrüßung → freundlicher Satz → warum → Gefühl → Meinung → Vorhaben → Vorschlag → freundlicher Schluss → Verabschiedung.' },
+  ] },
+};
+const SKEYS = Object.keys(STATION);
+const MODI = {
+  zaehl: { titel: 'Zählbar oder nicht?', icon: '🧺', info: '12 Wörter einsortieren', steps: () => [{ t: 'sort', q: 'Passt eine Zahl direkt vor das Wort?', kat: ['ja → many / a few', 'nein → much / a little'], items: ziehe(NOMEN, 12).map(sortNomen) }] },
+  paare: { titel: 'Stoff oder Stücke?', icon: '🪙', info: '10 Sätze: money oder coins, lemonade oder bottles?', steps: () => shuffle(ziehe(PAARE, 5).flatMap(fPaar)) },
+  menge: { titel: 'much · many · a little · a few', icon: '🌭', info: '10 Lückensätze', steps: () => ziehe(LUECKEN, 10).map(fLuecke) },
+  be: { titel: 'am, is, are + Grundform', icon: '🔧', info: '10 Lücken im going to-future', steps: () => shuffle([...ziehe(BEFORM, 7).map(fBe), ...ziehe(GRUND, 3).map(fGrund)]) },
+  bau: { titel: 'Sätze bauen', icon: '🧩', info: '8 Sätze aus Wortkarten: Aussage, Verneinung, Frage', steps: () => ziehe(BAU, 8).map(fBau) },
+  schreib: { titel: 'Sätze selbst schreiben', icon: '✏️', info: '8 Sätze tippen – Stichwörter wie in der Arbeit', steps: () => ['+', '–', '?'].flatMap(a => ziehe(SCHREIB.filter(s => s[0] === a), a === '?' ? 3 : a === '+' ? 3 : 2)).map(fSchreib) },
+  phrasen: { titel: 'Was tut der Satz?', icon: '💬', info: '10 Sätze aus E-Mails zuordnen', steps: () => ziehe(SAETZE, 10).map(fSatz) },
+  ordnen: { titel: 'E-Mail ordnen', icon: '📬', info: 'zwei E-Mails Zeile für Zeile in die richtige Reihenfolge bringen', steps: () => shuffle(ORDNEN).map(o => ({ t: 'reihe', q: `${esc(o.titel)}: Tippe die Zeilen in der Reihenfolge der Checkliste an.`, items: o.z, why: 'So ist die E-Mail vollständig: Anfang, Mitte, Schluss.' })) },
+};
+const MKEYS = Object.keys(MODI);
+const CHECK = { titel: 'Kurz-Check', steps: () => shuffle([...ziehe(LUECKEN, 3).map(fLuecke), ...ziehe(BEFORM, 1).map(fBe), ...ziehe(SCHREIB, 2).map(fSchreib), ...ziehe(SAETZE, 2).map(fSatz)]) };
+
+function startFolge(art, k) {
+  const def = art === 'station' ? STATION[k] : k === 'check' ? CHECK : MODI[k];
+  const steps = def.steps();
+  // aufg: wie viele einzelne Aufgaben die Runde hat (ein Sortier- oder Ordnen-Schritt stellt mehrere) · gut: ohne Fehlgriff gelöst
+  R = { art, k, titel: def.titel, steps, i: 0, fehler: 0, gut: 0, verlauf: [], aufg: steps.reduce((n, st) => n + (st.t === 'info' ? 0 : st.items ? st.items.length : 1), 0), rot: new Set() };
+  go('folge');
+}
+function renderFolge() {
+  const st = R.steps[R.i], nr = R.art === 'station' ? `Verstehen · Station ${SKEYS.indexOf(R.k) + 1} von ${SKEYS.length}` : 'Üben';
+  app.innerHTML = `<header class="top"><div class="eyebrow">${nr}</div><h1>${R.titel}</h1></header>
+    <section><div class="card"><div class="row" style="justify-content:space-between">${dots(R.steps.length, R.i, R.rot)}<span class="row"><button class="btn ghost small" id="zurueckBl" type="button" ${R.verlauf.length ? '' : 'disabled'} title="Die letzte Aufgabe mit ihrer Rückmeldung noch einmal ansehen">← Zurückblättern</button><button class="btn ghost small" id="ende" type="button">Beenden</button></span></div><div id="schritt" style="display:grid;gap:12px"></div></div></section>`;
+  $('#zurueckBl').onclick = () => blaettern(R.verlauf.length - 1);
+  $('#ende').onclick = () => { if (confirm('Wirklich beenden? Der Stand dieser Runde geht verloren.')) go('home'); };
+  const vorher = R.fehler;
+  STEP[st.t]($('#schritt'), st, () => { if (R.fehler > vorher) R.rot.add(R.i); R.i++; if (R.i >= R.steps.length) folgeFertig(); else { render(); window.scrollTo(0, 0); } });
+}
+const ergebnis = (auge, titel, kopf, text, knoepfe) => `<header class="top"><div class="eyebrow">${auge}</div><h1>${titel}</h1></header><section><div class="card" style="text-align:center"><div class="gross">${kopf}</div><p>${text}</p><div class="mitte">${knoepfe}</div></div></section>`;
+function folgeFertig() {
+  const n = R.aufg, gut = Math.min(R.gut, n); let kopf, text, knoepfe;
+  VIEW = 'ergebnis';      // die Runde ist gebucht; ein erneutes Zeichnen führt zur Übersicht, nicht zurück in die Runde
+  if (R.art === 'station') {
+    const st = R.fehler <= 1 ? 3 : R.fehler <= 3 ? 2 : R.fehler <= 6 ? 1 : 0, i = SKEYS.indexOf(R.k), next = SKEYS[i + 1];
+    if (st) { S.st[R.k] = Math.max(S.st[R.k] || 0, st); save(); }
+    kopf = st ? `Station geschafft ${sterne(st)}` : 'Das war noch zu wackelig';
+    text = st ? (R.fehler ? `Du hattest ${R.fehler} Fehler.${st < 3 ? ' Mit höchstens einem Fehler gibt es drei Sterne.' : ''}` : 'Ohne einen einzigen Fehler!') : `Das waren ${R.fehler} Fehler. Geh die Station gleich noch einmal durch – beim zweiten Mal geht es leichter.`;
+    knoepfe = (st && next ? `<button class="btn" id="b1" type="button">Weiter zu Station ${i + 2}</button>` : '') + `<button class="btn ${st && next ? 'ghost' : ''}" id="b2" type="button">Noch einmal</button><button class="btn ghost" id="b3" type="button">Zur Übersicht</button>`;
+    app.innerHTML = ergebnis('Verstehen', R.titel, kopf, text, knoepfe);
+    if ($('#b1')) $('#b1').onclick = () => startFolge('station', next);
+  } else {
+    const pz = Math.round(100 * gut / n), alt = S.best[R.k] || { n: 0, b: 0 };
+    S.best[R.k] = { n: alt.n + 1, b: Math.max(alt.b, pz) };
+    if (R.k === 'check' && pz >= 50) S.chk = { d: heute(), n: (S.chk ? S.chk.n : 0) + 1 };
+    save();
+    kopf = `${gut} von ${n} beim ersten Versuch`;
+    text = pz === 100 ? 'Alles richtig – stark!' : pz >= 75 ? 'Das sitzt schon gut.' : 'Übung macht es: gleich noch eine Runde?';
+    if (alt.n && pz > alt.b) text += ' Neuer Bestwert!';
+    app.innerHTML = ergebnis('Üben', R.titel, kopf, text, '<button class="btn" id="b2" type="button">Noch eine Runde</button><button class="btn ghost" id="b3" type="button">Zur Übersicht</button>');
+  }
+  $('#b2').onclick = () => startFolge(R.art, R.k); $('#b3').onclick = () => go('home');
+  // die Fehler der Runde noch einmal zum Nachlesen
+  const falsch = R.verlauf.filter(v => v.f);
+  if (falsch.length) {
+    app.insertAdjacentHTML('beforeend', `<section><div class="mitte"><button class="btn ghost" id="fehlerZeig" type="button">🔎 ${falsch.length === 1 ? 'Meinen Fehler' : `Meine ${falsch.length} Fehler`} noch einmal ansehen</button></div><div id="fehlerListe" style="display:none;gap:14px">${falsch.map(v => `<div class="card blickbild">${v.h}</div>`).join('')}</div></section>`);
+    $('#fehlerZeig').onclick = () => { const l = $('#fehlerListe'), auf = l.style.display === 'none'; l.style.display = auf ? 'grid' : 'none'; if (auf) l.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  }
+  window.scrollTo(0, 0); sperre();
+}
+
+// ===================================================================
+// HÖREN: der Browser liest vor (Web Speech). Nur Stimmen, die auf dem Gerät rechnen.
+// ===================================================================
+const TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+// dieselbe Liste wie im Hör-Detektiv (index.html, HD_ROBOT_VOICES): Spaß- und Blechstimmen, auch mit den deutschen Namen von macOS
+const ROBOTER = /^(Albert|Bad News|Schlechte Nachrichten|Schlechte Neuigkeiten|Bahh|Bells|Glocken|Boing|Bubbles|Blubbern|Seifenblasen|Cellos|Good News|Gute Nachrichten|Gute Neuigkeiten|Jester|Narr|Organ|Orgel|Superstar|Trinoids|Whisper|Flüstern|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Oma|Grandpa|Opa|Reed|Rocko|Sandy|Shelley|Hysterical|Hysterisch|Spaßvogel|Monster|Katrin|Deranged|Pipe Organ|Princess|Agnes|Vicki|Victoria|Bruce)\b/i;
+const GUTE = ['Serena', 'Daniel', 'Arthur', 'Martha', 'Kate', 'Oliver', 'Jamie', 'Stephanie', 'Moira', 'Karen', 'Catherine', 'Gordon', 'Samantha', 'Alex', 'Ava', 'Allison', 'Susan', 'Tom', 'Evan', 'Nathan', 'Zoe', 'Aaron', 'Nicky', 'Tessa', 'Fiona', 'Lee'];
+const vName = v => v.name.replace(/\s*\(.*\)\s*$/, '');
+const vRoboter = v => ROBOTER.test(v.name) || /\.eloquence\./i.test(v.voiceURI || '') || (/com\.apple\.speech\.synthesis\.voice\./i.test(v.voiceURI || '') && !/\.alex\b/i.test(v.voiceURI || ''));
+function vWert(v) {
+  let s = 0; const id = v.name + ' ' + (v.voiceURI || ''), g = GUTE.findIndex(n => n.toLowerCase() === vName(v).toLowerCase());
+  if (/^en[-_]GB/i.test(v.lang)) s += 20; else if (/^en[-_](IE|AU|US)/i.test(v.lang)) s += 10;
+  if (/premium/i.test(id)) s += 40; else if (/enhanced|erweitert|verbessert/i.test(id)) s += 30;
+  if (g >= 0) s += 15 + Math.max(0, 8 - g);
+  if (/super-compact/i.test(v.voiceURI || '')) s -= 5;
+  if (vRoboter(v)) s -= 100;
+  return s;
+}
+// Die zwei besten englischen Stimmen, zwei verschiedene Sprecher. Die im Hör-Detektiv gewählte Stimme steht vorn.
+function stimmen() {
+  if (!TTS) return [];
+  let alle = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); const lokal = alle.filter(v => v.localService);
+  if (lokal.length) alle = lokal;
+  if (alle.some(v => !vRoboter(v))) alle = alle.filter(v => !vRoboter(v));
+  const namen = new Set(); let wahl = '';
+  try { wahl = localStorage.getItem('hoerDetektivStimme') || ''; } catch (e) { }
+  return alle.sort((a, b) => (b.voiceURI === wahl) - (a.voiceURI === wahl) || vWert(b) - vWert(a) || a.name.localeCompare(b.name))
+    .filter(v => { const n = vName(v); if (namen.has(n)) return false; namen.add(n); return true; }).slice(0, 2);
+}
+const TEMPO = { langsam: 0.72, normal: 0.9, schnell: 1.05 };
+let sprechLauf = 0, sprechListe = [];      // sprechListe hält die Äußerungen fest, sonst räumt Safari sie mitten im Satz weg
+// Aufnahmen: audio/ka2-<Text>.m4a, am Mac mit guten Stimmen erzeugt (tools/hoertexte-aufnehmen.py). Gibt es die Datei,
+// wird sie gespielt; sonst liest die Stimme des Geräts vor. ok: null = wird noch geprüft, true = spielbar, false = fehlt.
+const TON = {}, TONTEMPO = { langsam: 0.8, normal: 1, schnell: 1.15 };
+function ton(k) {
+  if (TON[k]) return TON[k];
+  const t = TON[k] = { el: null, ok: null };
+  try {
+    const el = t.el = new Audio(), url = 'audio/ka2-' + k + '.m4a'; el.preload = 'auto';
+    el.addEventListener('loadedmetadata', () => { t.ok = true; spielerZeichnen(); });
+    // Fehler: Datei fehlt oder bricht mitten im Abspielen ab – dann endet auch ein laufender Durchgang (t.weg)
+    el.addEventListener('error', () => { if (t.ok !== false) { t.ok = false; if (t.weg) { const w = t.weg; t.weg = null; w(); } else spielerZeichnen(); } });
+    el.src = url; el.load();
+    // iOS lädt ohne Tipp oft nichts vor (preload ist dort nur ein Wunsch). Über http(s) klärt deshalb eine Kopfanfrage,
+    // ob es die Datei gibt; nur wenn auch die schweigt, entscheidet nach 4 s die Geräte-Stimme.
+    if (/^https?:$/.test(location.protocol) && window.fetch) fetch(url, { method: 'HEAD' }).then(a => { if (t.ok === null) { t.ok = a.ok; spielerZeichnen(); } }).catch(() => { });
+    setTimeout(() => { if (t.ok === null) { t.ok = false; spielerZeichnen(); } }, 4000);
+  } catch (e) { t.ok = false; }
+  return t;
+}
+function stimmeStopp() { for (const k in TON) { try { if (TON[k].el) TON[k].el.pause(); } catch (e) { } }
+  sprechLauf++; sprechListe = []; if (TTS) try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) { } }
+// Liest die Zeilen vor. Alle Äußerungen gehen sofort in die Warteschlange (noch im Tipp des Kindes – iOS verlangt das).
+function vorlesen(zeilen, fertig) {
+  stimmeStopp();
+  const v = stimmen(), lauf = sprechLauf;
+  if (!v.length) return false;
+  sprechListe = zeilen.map(([wer, text], i) => {
+    const u = new SpeechSynthesisUtterance(text.replace(/[’‘]/g, "'"));
+    u.voice = v[wer % v.length]; u.lang = u.voice.lang; u.rate = TEMPO[S.tempo] || 0.9; u.pitch = v.length > 1 ? 1 : wer % 2 ? 1.25 : 0.95;
+    const ende = ok => { if (lauf === sprechLauf && i === zeilen.length - 1) { sprechLauf++; fertig(ok); } };
+    u.onend = () => ende(true);
+    u.onerror = e => { if (lauf === sprechLauf && e.error !== 'interrupted' && e.error !== 'canceled') { stimmeStopp(); fertig(false); } };
+    return u;
+  });
+  // Wächter: Hängt die Warteschlange (Bildschirmsperre, App-Wechsel, verschluckte Äußerungen), bliebe sonst für immer
+  // „läuft …“ stehen. Geprüft wird alle 2 s: Spricht der Browser noch, ist alles gut. Schweigt er 8 s am Stück oder ist die
+  // großzügig geschätzte Gesamtdauer überschritten, wird abgebrochen. onstart/onend braucht es dafür nicht.
+  const start = Date.now(), hoechstens = 20000 + zeilen.reduce((n, z) => n + z[1].length, 0) * 220; let still = 0;
+  const wache = setInterval(() => {
+    if (lauf !== sprechLauf) return clearInterval(wache);
+    still = speechSynthesis.speaking ? 0 : still + 2000;
+    if (still >= 8000 || Date.now() - start > hoechstens) { clearInterval(wache); stimmeStopp(); fertig(false); }
+  }, 2000);
+  sprechListe.forEach(u => speechSynthesis.speak(u));
+  return true;
+}
+if (TTS) { try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => { if (VIEW === 'hoer' && H && !H.laeuft && !H.fertig || VIEW === 'probe' && P && !P.laeuft && !P.fertig) spielerZeichnen(); }); } catch (e) { } }
+window.addEventListener('pagehide', stimmeStopp);
+
+// Abspieler: Knopf, Zähler, Hinweis. z: Zustand mit { n: wie oft gehört, laeuft }, text: Hörtext
+let spielerZeichnen = () => { };
+function spieler(host, text, z, merk) {
+  const t = ton(text.k);
+  spielerZeichnen = () => {
+    if (!host.isConnected) return;
+    const aufnahme = t.ok === true, wartet = t.ok === null, da = aufnahme || wartet || stimmen().length > 0;
+    host.innerHTML = da ? `<div class="row"><button class="btn gross" id="spiel" type="button" ${wartet ? 'disabled' : ''}>${wartet ? '… einen Moment' : z.laeuft ? '■ Stopp' : z.n ? '▶ Noch einmal hören' : '▶ Anhören'}</button><span class="small muted">${z.laeuft ? 'läuft …' : z.n ? `${z.n}× gehört` : 'noch nicht gehört'}</span></div>
+        <div class="tempo"><span>Tempo:</span><span class="seg">${Object.keys(TEMPO).map(k => `<button type="button" data-tempo="${k}" class="${S.tempo === k ? 'on' : ''}" ${z.laeuft ? 'disabled' : ''}>${k}</button>`).join('')}</span></div>
+        <p class="small muted">In der Arbeit hörst du den Text meistens zweimal. Lies zuerst die Fragen.${aufnahme || wartet ? '' : ' Für diesen Text gibt es noch keine Aufnahme – es liest die Stimme deines Geräts.' + (text.wer.length > 1 && stimmen().length < 2 ? ' Die zweite Person spricht etwas höher.' : '')}</p>`
+      : `<div class="achtung">Dieses Gerät hat gerade keine englische Vorlese-Stimme. Du kannst den Text stattdessen lesen.</div><div class="row"><button class="btn" id="lesen" type="button">Text lesen</button></div><div id="ersatz"></div>`;
+    if ($('#spiel', host)) $('#spiel', host).onclick = ev => {
+      if (doppeltipp(host)) return;      // der Knopf wird bei jedem Tipp neu gezeichnet – gemerkt wird deshalb der Rahmen
+      if (z.laeuft) { stimmeStopp(); z.laeuft = false; return spielerZeichnen(); }
+      if (window.Gimmicks) window.Gimmicks.aktiv();
+      const fertig = ok => { z.laeuft = false; if (ok) { z.n++; merk(); } spielerZeichnen(); };
+      if (t.ok === true) {
+        stimmeStopp();
+        const el = t.el, tempo = TONTEMPO[S.tempo] || 1; el.onended = () => { t.weg = null; fertig(true); };
+        t.weg = () => fertig(false);
+        try { el.currentTime = 0; el.defaultPlaybackRate = tempo; el.playbackRate = tempo; } catch (e) { }
+        z.laeuft = true;
+        const p = el.play();      // lässt sich die Aufnahme doch nicht spielen: Geräte-Stimme. Ein Abbruch durch Stopp zählt nicht dazu.
+        if (p && p.catch) p.catch(e => { if (e && e.name === 'AbortError') return; t.ok = false; t.weg = null; z.laeuft = false; spielerZeichnen(); });
+      } else z.laeuft = vorlesen(text.z, fertig);
+      spielerZeichnen();
+    };
+    $$('[data-tempo]', host).forEach(b => b.onclick = () => { S.tempo = b.dataset.tempo; save(); spielerZeichnen(); });
+    if ($('#lesen', host)) $('#lesen', host).onclick = () => { $('#ersatz', host).innerHTML = abschrift(text); };
+  };
+  spielerZeichnen();
+  // manche Browser liefern die Stimmen erst kurz nach dem Laden und melden es nicht: ein paarmal nachfragen
+  if (TTS && !stimmen().length) [500, 1500, 3500].forEach(ms => setTimeout(() => { if (host.isConnected && !z.laeuft && !$('#spiel', host) && stimmen().length) spielerZeichnen(); }, ms));
+}
+const abschrift = t => `<div class="mail">${t.z.map(([w, s]) => `<p>${t.wer.length > 1 ? `<b>${esc(t.wer[w])}:</b> ` : ''}${esc(s)}</p>`).join('')}</div>`;
+// Fragen zum Ankreuzen. a: gewählte Antworten (Index oder null). Nach dem Abgeben: richtig grün, falsch rot, Beleg dazu.
+function fragenHtml(text, a, fertig, name) {
+  const gast = text.f.some(f => f.o === GAST);
+  return `${gast ? `<p class="q">Who is going to come? Tick ✓, ✗ or ?.</p>` : ''}<ol class="fragen">${text.f.map((f, i) => { const reihe = f.o.map((o, j) => j);
+    return `<li><p class="q">${esc(f.q)}</p><div class="opts ${f.o === GAST ? '' : 'liste'}">${reihe.map(j => `<button class="opt ${a[i] === j ? 'sel' : ''} ${fertig ? (j === f.ok ? (a[i] === j ? 'ok' : 'fehlt') : a[i] === j ? 'no' : '') : ''}" type="button" data-${name}="${i}:${j}" ${fertig ? 'disabled' : ''}>${f.o === GAST ? esc(f.o[j]) : `<b>${'ABC'[j]}</b>&nbsp; ${esc(f.o[j])}`}</button>`).join('')}</div>${fertig ? `<p class="small muted">Im Text: „${esc(f.b)}“</p>` : ''}</li>`; }).join('')}</ol>`;
+}
+function startHoer(k) { const t = HOEREN.find(h => h.k === k); H = { t, a: t.f.map(() => null), n: 0, laeuft: false, fertig: false, zeig: false }; go('hoer'); }
+function renderHoer() {
+  const t = H.t, offen = H.a.filter(x => x === null).length, gut = t.f.filter((f, i) => H.a[i] === f.ok).length;
+  app.innerHTML = `<header class="top"><div class="eyebrow">Listening</div><h1>${esc(t.titel)}</h1><p class="muted">${esc(t.vor)}</p></header>
+    <section><div class="card"><div id="sp"></div></div>
+    <div class="card">${H.fertig ? `<div class="gross">${gut} von ${t.f.length} richtig</div>` : '<p class="q"><b>Listen and tick the right answer.</b></p>'}${fragenHtml(t, H.a, H.fertig, 'h')}
+      <div class="mitte">${H.fertig ? `<button class="btn ghost" id="zeig" type="button">${H.zeig ? 'Text ausblenden' : 'Text zeigen'}</button><button class="btn ghost" id="neu" type="button">Noch einmal lösen</button><button class="btn" id="zur" type="button">Zur Übersicht</button>`
+        : `<button class="btn gross" id="ab" type="button" ${offen ? 'disabled' : ''}>Abgeben</button>${offen ? `<span class="small muted">noch ${offen} offen</span>` : ''}<button class="btn ghost" id="zur" type="button">Abbrechen</button>`}</div>
+      ${H.fertig && H.zeig ? abschrift(t) : ''}</div></section>`;
+  spieler($('#sp'), t, H, () => { });
+  $$('[data-h]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.h.split(':').map(Number); H.a[i] = j; if (window.Gimmicks) window.Gimmicks.aktiv(); const y = window.scrollY; renderHoer(); window.scrollTo(0, y); });      // neu zeichnen, ohne das Vorlesen anzuhalten
+  $('#zur').onclick = () => { if (!H.fertig && H.a.some(x => x !== null) && !confirm('Abbrechen? Deine Antworten gehen verloren.')) return; go('home'); };
+  if ($('#ab')) $('#ab').onclick = () => {
+    stimmeStopp(); H.laeuft = false; H.fertig = true;
+    const g = t.f.filter((f, i) => H.a[i] === f.ok).length, alt = S.hoer[t.k] || { n: 0, b: 0 };
+    // Beim ersten Mal zählt jede Frage; danach nur, was über den bisherigen Bestwert hinausgeht – die Lösungen standen ja schon da.
+    if (!alt.n) t.f.forEach((f, i) => { if (window.Gimmicks) window.Gimmicks.antwort(H.a[i] === f.ok); });
+    else { for (let i = alt.b; i < g; i++) treffer(); if (g <= alt.b && window.Gimmicks) window.Gimmicks.aktiv(); }
+    S.hoer[t.k] = { n: alt.n + 1, b: Math.max(alt.b, g) }; save();
+    renderHoer(); window.scrollTo(0, 0); sperre();
+  };
+  if ($('#zeig')) $('#zeig').onclick = () => { H.zeig = !H.zeig; renderHoer(); };
+  if ($('#neu')) $('#neu').onclick = () => startHoer(t.k);
+}
+
+// ===================================================================
+// E-MAIL SCHREIBEN
+// ===================================================================
+const mailHtml = m => `<div class="mail"><p class="small muted"><b>From:</b> ${esc(m.von)} &nbsp; <b>To:</b> ${esc(m.an)} &nbsp; <b>Subject:</b> ${esc(m.betreff)}</p>${m.text.map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
+// Checkliste: was Pauki im Text findet (✓) oder noch nicht (?). „Phrasen“ hakt das Kind selbst ab.
+function listeHtml(erg, selbst, fertig) {
+  return `<ul class="check">${PUNKTE.map(p => { const ok = p.selbst ? selbst : erg.f[p.k];
+    return `<li class="${ok ? 'da' : 'offen'}">${p.selbst ? `<label><input type="checkbox" id="selbst" ${selbst ? 'checked' : ''}> ${esc(p.en)}</label> <span class="small muted">– ${p.de}: selbst abhaken</span>`
+      : `<span>${esc(p.en)}</span> <span class="small muted">– ${p.de}${p.k === 'going' ? ` (bisher ${erg.going}×)` : ''}</span>`}${fertig && !ok && p.bsp.length ? `<div class="small bspz">z. B. ${p.bsp.map(b => E(esc(b))).join(' · ')}</div>` : ''}</li>`; }).join('')}</ul>`;
+}
+const mailPunkte = (erg, selbst) => PUNKTE.filter(p => p.selbst ? selbst : erg.f[p.k]).length;
+function startMail(k) { const m = MAILS.find(x => x.k === k), alt = S.mail[k] || { t: '', b: 0, p: false }; M = { m, t: alt.t, p: alt.p, fertig: false, muster: false }; go('mail'); }
+function renderMail() {
+  const m = M.m, vorlage = m.text.join('\n'), erg = mailPruefen(M.t, vorlage), pk = mailPunkte(erg, M.p);
+  app.innerHTML = `<header class="top"><div class="eyebrow">Writing an email</div><h1>${esc(m.titel)}</h1></header>
+    <section><div class="card"><p class="q">Read ${esc(m.von)}’s email.</p>${mailHtml(m)}</div>
+    <div class="card"><p class="q"><b>Write ${esc(m.an)}’s answer to ${esc(m.von)}’s email.</b> Use the checklist. <span class="small muted">Schreibe ungefähr 80 bis 120 Wörter.</span></p>
+      <textarea class="ueb mailfeld" id="tx" rows="12" ${TIPP} ${M.fertig ? 'readonly' : ''} placeholder="Hi ${esc(m.von)}, …">${esc(M.t)}</textarea>
+      <div class="row" style="justify-content:space-between"><span class="small muted" id="wz"></span><span class="small muted">Dein Text wird auf diesem Gerät gespeichert.</span></div>
+      <div id="liste"></div><div id="aus"></div>
+      <div class="mitte">${M.fertig ? `<button class="btn" id="weiter" type="button">Weiter schreiben</button><button class="btn ghost" id="mu" type="button">${M.muster ? 'Musterantwort ausblenden' : 'Musterantwort zeigen'}</button><button class="btn ghost" id="zur" type="button">Zur Übersicht</button>`
+        : `<button class="btn gross" id="ab" type="button">Fertig – auswerten</button><button class="btn ghost" id="zur" type="button">Zur Übersicht</button>`}</div>
+      ${M.fertig && M.muster ? `<div class="muster"><p class="small muted">So könnte eine Antwort aussehen – deine darf anders sein.</p><div class="mail">${m.muster.split('\n\n').map(a => `<p>${esc(a).replace(/\n/g, '<br>')}</p>`).join('')}</div></div>` : ''}</div></section>`;
+  const tx = $('#tx');
+  const frisch = () => {
+    const e = mailPruefen(tx.value, vorlage);
+    $('#wz').textContent = e.eigene < e.woerter ? `${e.woerter} Wörter – davon ${e.woerter - e.eigene} aus der E-Mail abgeschrieben, die zählen nicht` : `${e.woerter} Wörter`;
+    $('#liste').innerHTML = `<p class="q"><b>Checkliste</b> <span class="small muted">– ✓ heißt: Pauki hat es in deinem Text gefunden.</span></p>${listeHtml(e, M.p, M.fertig)}`;
+    $('#selbst').onchange = ev => { M.p = ev.target.checked; merken(); if (M.fertig) renderMail(); };
+  };
+  const merken = () => { const alt = S.mail[m.k] || { b: 0 }; S.mail[m.k] = { t: tx.value.slice(0, 4000), b: alt.b || 0, p: M.p }; save(); };
+  tx.oninput = () => { M.t = tx.value; merken(); frisch(); if (window.Gimmicks) window.Gimmicks.aktiv(); };
+  frisch();
+  if (M.fertig) {
+    const kurz = erg.eigene < 60;
+    $('#aus').innerHTML = `<div class="msg ${pk >= 9 && !kurz ? 'ok' : 'tipp'}"><b>${pk} von ${PUNKTE.length} Punkten der Checkliste.</b> ${pk === PUNKTE.length ? 'Alles drin – stark!' : pk >= 9 ? 'Fast vollständig. Schau, was noch fehlt.' : 'Unten siehst du, was noch fehlt – mit Beispielsätzen.'}${kurz ? ` Du hast erst ${erg.eigene} eigene Wörter geschrieben; in der Arbeit sollten es mehr sein.` : ''}</div>
+      ${erg.hinweise.map(h => `<div class="msg no">${h}</div>`).join('')}<p class="small muted">Pauki prüft nur, ob die Bausteine da sind. Rechtschreibung und Grammatik liest am besten noch jemand mit dir durch.</p>`;
+  }
+  $('#zur').onclick = () => go('home');
+  if ($('#ab')) $('#ab').onclick = () => {
+    const erg = mailPruefen(tx.value, vorlage), pk = mailPunkte(erg, M.p);      // der Text hat sich seit dem Zeichnen geändert
+    if (erg.eigene < 15 && !confirm('Du hast erst wenige Wörter geschrieben. Trotzdem auswerten?')) return;
+    M.fertig = true;
+    const alt = S.mail[m.k] || { b: 0 }; S.mail[m.k] = { t: M.t.slice(0, 4000), b: Math.max(alt.b || 0, pk), p: M.p }; save();
+    // Punkte nur für das, was gegenüber dem bisher besten Stand neu dazukam – sonst ließe sich „Auswerten“ beliebig oft drücken
+    const neu = pk - (alt.b || 0);
+    for (let i = 0; i < neu; i++) treffer();
+    if (neu <= 0 && window.Gimmicks) window.Gimmicks.aktiv();
+    renderMail(); const y = $('#aus').getBoundingClientRect().top + window.scrollY - 90; window.scrollTo(0, y); sperre();
+  };
+  if ($('#weiter')) $('#weiter').onclick = () => { M.fertig = false; M.muster = false; renderMail(); };
+  if ($('#mu')) $('#mu').onclick = () => { M.muster = !M.muster; const y = window.scrollY; renderMail(); window.scrollTo(0, y); };
+}
+
+// ===================================================================
+// GENERALPROBE: alle vier Teile auf einer Seite, Auswertung erst am Ende
+// ===================================================================
+const NOTEN = [[92, '1'], [81, '2'], [67, '3'], [50, '4'], [30, '5'], [0, '6']];
+function startProbe(neu) {
+  if (neu || !S.pd) {
+    S.pd = { h: pick(HOEREN).k, m: pick(MAILS).k, g1: ziehe(LUECKEN.map((_, i) => i), 8), g2: ['+', '–', '?'].flatMap(a => ziehe(SCHREIB.map((s, i) => [s, i]).filter(([s]) => s[0] === a), 2).map(([, i]) => i)),
+      hn: 0, ha: [], g1a: [], g2a: [], mt: '', mp: false };
+    save();
+  }
+  const d = S.pd;
+  P = { d, h: HOEREN.find(x => x.k === d.h), m: MAILS.find(x => x.k === d.m), n: d.hn, laeuft: false, fertig: false, erg: null };
+  go('probe');
+}
+function renderProbe() {
+  const d = P.d, h = P.h, m = P.m, ha = h.f.map((_, i) => d.ha[i] === undefined ? null : d.ha[i]);
+  const teil = (nr, titel, pkt, inhalt) => `<div class="card"><div class="row" style="justify-content:space-between"><h2>Part ${nr}: ${titel}</h2><span class="tag">${pkt}</span></div>${inhalt}</div>`;
+  const E_ = P.erg;
+  app.innerHTML = `<header class="top"><div class="eyebrow">Generalprobe</div><h1>Klassenarbeit 2 – wie in echt</h1>
+    <p class="muted">${P.fertig ? 'Hier ist deine Auswertung.' : 'Vier Teile wie in der Arbeit. Hilfe gibt es erst nach dem Abgeben. Nimm dir Zeit – dein Stand bleibt gespeichert.'}</p></header>
+    <section>${P.fertig ? `<div class="card" style="text-align:center"><div class="gross">${E_.summe} von ${E_.max} Punkten</div><p>Das entspricht ungefähr der Note <b>${E_.note}</b>. <span class="small muted">(${E_.pz} %; die echte Arbeit bewertet die E-Mail genauer.)</span></p>
+        <div class="anzeige mitte">${E_.teile.map(t => `<span>${t[0]}: <b>${t[1]}/${t[2]}</b></span>`).join('')}</div><div class="mitte"><button class="btn" id="pneu" type="button">Neue Generalprobe</button><button class="btn ghost" id="pzur" type="button">Zur Übersicht</button></div></div>` : ''}
+    ${teil(1, 'Listening', `${h.f.length} points`, `<p class="muted">${esc(h.vor)}</p>${P.fertig ? '' : '<div id="sp"></div>'}<p class="q"><b>Listen and tick the right answer.</b></p>${fragenHtml(h, ha, P.fertig, 'p')}${P.fertig ? abschrift(h) : ''}`)}
+    ${teil(2, 'Grammar – much, many, a little, a few', '8 points', `<p class="q"><b>Complete the sentences.</b> Use ${MENGE.map(E).join(', ')}.</p><ol class="fragen">${d.g1.map((li, i) => { const l = LUECKEN[li], a = d.g1a[i];
+      return `<li><p class="msatz">${P.fertig ? gefuellt(l[0], MENGE[l[2]]) : luecke(l[0])} <span class="small muted">(${l[1]})</span></p><div class="opts">${MENGE.map((w, j) => `<button class="opt ${a === j ? 'sel' : ''} ${P.fertig ? (j === l[2] ? (a === j ? 'ok' : 'fehlt') : a === j ? 'no' : '') : ''}" type="button" data-g="${i}:${j}" ${P.fertig ? 'disabled' : ''}>${w}</button>`).join('')}</div></li>`; }).join('')}</ol>`)}
+    ${teil(3, 'Grammar – going to-future', '6 points', `<p class="q"><b>Write the sentences in the going to-future.</b> <span class="small muted">+ Aussage · – Verneinung · ? Frage</span></p><ol class="fragen">${d.g2.map((si, i) => { const s = SCHREIB[si], a = d.g2a[i] || '', ok = P.fertig && norm(a) === norm(s[2]);
+      return `<li><div class="cue"><span class="tag">${s[0]}</span> (${esc(s[1])})</div><input class="eingabe ${P.fertig ? (ok ? 'ok' : 'no') : ''}" type="text" data-s="${i}" value="${esc(a)}" ${TIPP} ${P.fertig ? 'readonly' : ''} aria-label="Satz ${i + 1}">${P.fertig && !ok ? `<p class="small">Richtig ist: ${E(esc(s[2]))}</p>` : ''}</li>`; }).join('')}</ol>`)}
+    ${teil(4, 'Writing an email', `${PUNKTE.length} points`, `<p class="q">Read ${esc(m.von)}’s email.</p>${mailHtml(m)}<p class="q"><b>Write ${esc(m.an)}’s answer to ${esc(m.von)}’s email.</b> Use the checklist. <span class="small muted">Ungefähr 80 bis 120 Wörter.</span></p>
+      ${P.fertig ? '' : `<ul class="check still">${PUNKTE.map(p => `<li>${esc(p.en)}</li>`).join('')}</ul>`}
+      <textarea class="ueb mailfeld" id="ptx" rows="12" ${TIPP} ${P.fertig ? 'readonly' : ''} placeholder="Hi ${esc(m.von)}, …">${esc(d.mt)}</textarea><span class="small muted" id="pwz"></span>
+      ${P.fertig ? `${listeHtml(E_.mail, d.mp, true)}${E_.mail.hinweise.map(x => `<div class="msg no">${x}</div>`).join('')}<div class="muster"><p class="small muted">Eine mögliche Antwort:</p><div class="mail">${m.muster.split('\n\n').map(a => `<p>${esc(a).replace(/\n/g, '<br>')}</p>`).join('')}</div></div>`
+        : `<label class="small"><input type="checkbox" id="pselbst" ${d.mp ? 'checked' : ''}> Ich habe die Wendungen aus dem Buch (A8 b und c) benutzt.</label>`}`)}
+    ${P.fertig ? '' : '<div class="mitte"><button class="btn gross" id="pab" type="button">Arbeit abgeben</button><button class="btn ghost" id="pzur" type="button">Später weitermachen</button></div>'}</section>`;
+  if (!P.fertig) spieler($('#sp'), h, P, () => { d.hn = P.n; save(); });
+  else if ($('#selbst')) $('#selbst').disabled = true;
+  const wz = () => { $('#pwz').textContent = `${mailPruefen($('#ptx').value, m.text.join('\n')).woerter} Wörter`; }; wz();
+  const neuZ = () => { const y = window.scrollY; renderProbe(); window.scrollTo(0, y); };
+  const tun = () => { if (window.Gimmicks) window.Gimmicks.aktiv(); };
+  $$('[data-p]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.p.split(':').map(Number); d.ha = h.f.map((_, k) => k === i ? j : ha[k]); save(); tun(); neuZ(); });
+  $$('[data-g]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.g.split(':').map(Number); d.g1a = d.g1.map((_, k) => k === i ? j : d.g1a[k] === undefined ? null : d.g1a[k]); save(); tun(); neuZ(); });
+  $$('[data-s]').forEach(e => e.oninput = () => { d.g2a = d.g2.map((_, k) => k === +e.dataset.s ? e.value : d.g2a[k] || ''); save(); tun(); });
+  $('#ptx').oninput = () => { d.mt = $('#ptx').value; save(); wz(); tun(); };
+  if ($('#pselbst')) $('#pselbst').onchange = e => { d.mp = e.target.checked; save(); };
+  $('#pzur').onclick = () => go('home');
+  if ($('#pneu')) $('#pneu').onclick = () => startProbe(true);
+  if ($('#pab')) $('#pab').onclick = () => {
+    const offen = ha.filter(x => x === null).length + d.g1.filter((_, i) => d.g1a[i] === null || d.g1a[i] === undefined).length + d.g2.filter((_, i) => !(d.g2a[i] || '').trim()).length + (d.mt.trim() ? 0 : 1);
+    if (!confirm(offen ? `Es sind noch ${offen} Aufgaben offen. Trotzdem abgeben?` : 'Arbeit jetzt abgeben?')) return;
+    stimmeStopp(); P.laeuft = false;
+    const hOk = h.f.map((f, i) => ha[i] === f.ok), g1Ok = d.g1.map((li, i) => d.g1a[i] === LUECKEN[li][2]), g2Ok = d.g2.map((si, i) => norm(d.g2a[i] || '') === norm(SCHREIB[si][2]));
+    const mail = mailPruefen(d.mt, m.text.join('\n')), mp = d.mt.trim() ? mailPunkte(mail, d.mp) : 0, z = a => a.filter(Boolean).length;
+    const teile = [['Listening', z(hOk), hOk.length], ['much / many', z(g1Ok), g1Ok.length], ['going to', z(g2Ok), g2Ok.length], ['Email', mp, PUNKTE.length]];
+    const summe = teile.reduce((s, t) => s + t[1], 0), max = teile.reduce((s, t) => s + t[2], 0), pz = Math.round(100 * summe / max);
+    [...hOk, ...g1Ok, ...g2Ok].forEach(ok => { if (window.Gimmicks) window.Gimmicks.antwort(ok); });
+    for (let i = 0; i < mp; i++) treffer();
+    P.fertig = true; P.erg = { teile, summe, max, pz, note: NOTEN.find(n => pz >= n[0])[1], mail };
+    const alt = S.probe || { n: 0, b: 0 }; S.probe = { n: alt.n + 1, b: Math.max(alt.b, pz) };
+    P.d = { ...d }; S.pd = null; save();      // abgegeben: die nächste Generalprobe beginnt neu
+    renderProbe(); window.scrollTo(0, 0); sperre();
+  };
+}
+
+// ===================================================================
+// MERKBLATT (auch zum Drucken)
+// ===================================================================
+const blatt = () => `<div class="blatt"><div class="kopf"><h2>Merkblatt: Klassenarbeit 2</h2><span class="wo">Englisch · Theme 2: Celebrations · Pauki</span></div>
+  <div class="kasten"><h3>much · many · a little · a few</h3>${TAFEL}<p class="small"><b>Probe mit Deutsch:</b> viel<b>e</b> → many · viel → much · ein paar → a few · ein bisschen → a little. <b>Ausnahme:</b> viele Hausaufgaben → much homework.</p>
+    <p class="small"><b>Die Frage:</b> Passt eine Zahl direkt vor das Wort? <s>two moneys</s> → nein. Gezählt werden die Stücke: money → coins, pounds · lemonade → bottles · time → minutes · music → songs · work → jobs.</p>
+    <p class="small"><b>Nicht zählbar:</b> money, time, homework, food, fun, work, music, water, milk, bread. &nbsp;<b>Zählbar ohne -s:</b> people, children.</p></div>
+  <div class="kasten"><h3>going to-future: Pläne und was voraussichtlich passiert</h3>${BAUPLAN}
+    <p class="small"><b>+</b> I <b>am</b> going to <b>make</b> a playlist. · Mum <b>is</b> going to <b>buy</b> fireworks. · We <b>are</b> going to <b>dance</b>.</p>
+    <p class="small"><b>–</b> I’m <b>not</b> going to tell anyone. · He <b>isn’t</b> going to come. · They <b>aren’t</b> going to help.</p>
+    <p class="small"><b>?</b> <b>Are</b> you going to come? · <b>Is</b> he going to invite them? · What <b>are</b> you going to wear?</p>
+    <p class="small">Nach going to immer die <b>Grundform</b>: going to buy – nie buys, buying, bought.</p></div>
+  <div class="kasten"><h3>E-Mail: die Checkliste</h3><div class="zwei">${[0, 1, 2].map(t => `<div><b>${TEILE[t]}</b><ul class="plain small">${PUNKTE.filter(p => p.teil === t).map(p => `<li>${p.de}: <i>${esc(p.bsp.slice(0, 2).join(' / '))}</i></li>`).join('')}</ul></div>`).join('')}
+    <div><b>Sprache</b><ul class="plain small"><li>Wendungen aus dem Buch (A8 b und c)</li><li>mindestens 3 × going to</li><li>I immer groß · am Ende Punkt für Punkt durchgehen und abhaken</li></ul></div></div></div>
+  <div class="kasten"><h3>Listening</h3><p class="small">Erst die Fragen lesen, dann hören. Beim ersten Hören ankreuzen, was sicher ist; beim zweiten Hören den Rest prüfen. Auf Zahlen, Tage, Uhrzeiten und Namen achten.</p></div></div>`;
+function renderBlatt() {
+  app.innerHTML = `<section><div class="row"><button class="btn" id="dr" type="button">Merkblatt drucken</button><button class="btn ghost" id="zur" type="button">Zurück</button></div><div class="card">${blatt()}</div></section>`;
+  $('#dr').onclick = () => window.print(); $('#zur').onclick = () => go('home');
+}
+
+// ===================================================================
+// ÜBERSICHT
+// ===================================================================
+// Feuerwerks-Strauß: zwölf Strahlen und ein Kern. x, y in Prozent, g Größe, f Farbe, d Verzögerung
+const strauss = (x, y, g, f, d) => `<svg class="fw" style="--x:${x}%;--y:${y}%;--g:${g}px;--f:${f};--d:${d}s" viewBox="-50 -50 100 100" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => { const w = i * Math.PI / 6, c = Math.cos(w), n = Math.sin(w); return `<line x1="${(c * 14).toFixed(1)}" y1="${(n * 14).toFixed(1)}" x2="${(c * (i % 2 ? 34 : 44)).toFixed(1)}" y2="${(n * (i % 2 ? 34 : 44)).toFixed(1)}"/>`; }).join('')}<circle r="4"/></svg>`;
+// Pauki mit Partyhut: die Eule aus der Kopfleiste, dazu Hut und Bommel
+const partyEule = () => { const e = $('a.pauki svg.pk-e'); return e ? `<svg class="eule" viewBox="${e.getAttribute('viewBox')}" aria-hidden="true">${e.innerHTML}<g><polygon points="100,-34 72,42 128,42" fill="#7c4dff"/><polygon points="89,-4 111,-4 116,10 84,10" fill="#ffd54f"/><polygon points="80,22 120,22 125,36 75,36" fill="#ff8a3d"/><circle cx="100" cy="-36" r="9" fill="#ffd54f"/></g></svg>` : ''; };
+// Welche der fünf Teile sind geschafft? Jeder geschaffte Teil zündet eine Rakete.
+function stand() {
+  const st = SKEYS.filter(k => S.st[k]).length, ue = MKEYS.filter(k => S.best[k] && S.best[k].b >= 75).length,
+    ho = HOEREN.filter(h => S.hoer[h.k] && S.hoer[h.k].b >= h.f.length - 1).length, ma = MAILS.filter(m => S.mail[m.k] && S.mail[m.k].b >= 9).length, pr = S.probe && S.probe.b >= 67 ? 1 : 0;
+  return [['🎓', 'Verstehen', st, SKEYS.length], ['🎯', 'Üben', ue, MKEYS.length], ['🎧', 'Hören', ho, HOEREN.length], ['✉️', 'E-Mail', ma, 1], ['🎆', 'Probe', pr, 1]].map(t => ({ ico: t[0], name: t[1], hat: Math.min(t[2], t[3]), von: t[3], an: t[2] >= t[3] }));
+}
+function renderHome() {
+  const next = SKEYS.find(k => !S.st[k]), alleSt = !next, checkFaellig = alleSt && (!S.chk || S.chk.d !== heute());
+  const best = k => S.best[k] ? `<span class="tag">Bestwert ${S.best[k].b} %</span>` : '';
+  const teile = stand(), an = teile.filter(t => t.an).length, finale = an === teile.length;
+  const kopf = n => `<span class="nr">${n}</span>`;
+  app.innerHTML = `<div class="himmel ${finale ? 'finale' : ''}">${strauss(74, -14, 120, '#ffd54f', 0)}${strauss(-4, 34, 80, '#ff8ac0', 1.8)}${strauss(88, 30, 70, '#7fe3ff', 3.4)}${finale ? strauss(82, -30, 110, '#b6ff8a', 0.9) + strauss(94, 4, 60, '#ffb36b', 2.5) : ''}
+      <div class="kopfzeile">${partyEule()}<div class="kopftext"><div class="eyebrow">Englisch · Klassenarbeit 2</div><h1>Countdown to the party!</h1><p>Celebrations: Grammatik, E-Mail und Hören – alles für die Arbeit an einem Ort.</p></div></div>
+      <div class="raketen" role="list" aria-label="Dein Fortschritt">${teile.map((t, i) => `<a class="rakete ${t.an ? 'an' : ''}" role="listitem" href="#teil${i + 1}" style="text-decoration:none"><span class="ico">${t.an ? '🎆' : '🚀'}</span><b>${t.name}</b><small>${t.von > 1 ? `${t.hat} von ${t.von}` : t.an ? '✓ fertig' : 'offen'}</small></a>`).join('')}</div>
+      <p class="motto">${finale ? '🎉 <b>Alle fünf Raketen sind gezündet – du bist bereit für die Arbeit!</b>' : an ? `<b>${an} von 5 Raketen gezündet.</b> Jeder geschaffte Teil zündet die nächste.` : 'Fünf Raketen warten. Jeder geschaffte Teil zündet eine – fang bei <b>Verstehen</b> an.'}</p></div>
+    <section class="sek sek1" id="teil1"><h2>${kopf(1)}Verstehen</h2><div class="grid">${SKEYS.map((k, i) => `<button class="tile ${S.st[k] ? 'done' : k === next ? 'next' : ''}" type="button" data-st="${k}"><b>${i + 1} · ${STATION[k].titel}</b><span>${STATION[k].kurz}</span>${S.st[k] ? sterne(S.st[k]) : k === next ? '<span class="tag">hier geht es weiter</span>' : ''}</button>`).join('')}
+      ${alleSt ? `<button class="tile ${checkFaellig ? 'next' : ''}" type="button" id="hCheck"><b>🔁 Kurz-Check</b><span>Acht gemischte Fragen – sitzt es noch?</span>${checkFaellig ? '<span class="tag">heute noch offen</span>' : '<span class="tag">heute erledigt</span>'}</button>` : ''}</div></section>
+    <section class="sek sek2" id="teil2"><h2>${kopf(2)}Üben</h2><div class="grid">${MKEYS.map(k => `<button class="tile ${S.best[k] && S.best[k].b >= 75 ? 'done' : ''}" type="button" data-m="${k}"><b>${MODI[k].icon} ${MODI[k].titel}</b><span>${MODI[k].info}</span>${best(k)}</button>`).join('')}</div><p class="small muted">Ab 75 % bekommt eine Übung ihren Stern.</p></section>
+    <section class="sek sek3" id="teil3"><h2>${kopf(3)}Hören</h2><p class="small muted">Pauki liest vor – du kreuzt an. Am besten mit Kopfhörern oder in einem ruhigen Zimmer.</p><div class="grid">${HOEREN.map(h => { const v = S.hoer[h.k]; return `<button class="tile ${v && v.b >= h.f.length - 1 ? 'done' : ''}" type="button" data-h="${h.k}"><b>🎧 ${esc(h.titel)}</b><span>${esc(h.vor)}</span>${v ? `<span class="tag">Bestwert ${v.b} von ${h.f.length}</span>` : ''}</button>`; }).join('')}</div></section>
+    <section class="sek sek4" id="teil4"><h2>${kopf(4)}E-Mail schreiben</h2><p class="small muted">Du bekommst eine E-Mail und schreibst die Antwort – mit der Checkliste vom Arbeitsblatt. Eine gute E-Mail (9 von 11 Punkten) zündet die Rakete.</p><div class="grid">${MAILS.map(m => { const v = S.mail[m.k]; return `<button class="tile ${v && v.b >= 9 ? 'done' : ''}" type="button" data-mail="${m.k}"><b>✉️ ${esc(m.titel)}</b><span>${esc(m.von)} schreibt an ${esc(m.an)}</span>${v && v.b ? `<span class="tag">${v.b} von ${PUNKTE.length} Punkten</span>` : v && v.t ? '<span class="tag">angefangen</span>' : ''}</button>`; }).join('')}</div></section>
+    <section class="sek sek5" id="teil5"><h2>${kopf(5)}Generalprobe</h2><div class="grid"><button class="tile gross ${S.probe && S.probe.b >= 67 ? 'done' : S.pd ? 'next' : ''}" type="button" id="hProbe"><b>📝 ${S.pd ? 'Generalprobe fortsetzen' : 'Generalprobe starten'}</b><span>Hören, much/many, going to und eine E-Mail – am Stück, mit Punkten und ungefährer Note</span>${S.probe ? `<span class="tag">bisher ${S.probe.n}× · Bestwert ${S.probe.b} %</span>` : ''}</button></div></section>
+    <section><h2>Auch für die Arbeit</h2><div class="grid"><a class="tile" href="index.html#englisch"><b>📖 Vokabeln Theme 2</b><span>Celebrations: 71 Vokabeln und Vokabelheft</span></a>
+      <button class="tile" type="button" id="hBlatt"><b>🖨️ Merkblatt</b><span>Alles Wichtige auf einer Seite – zum Drucken und Aufhängen</span></button></div></section>`;
+  $$('[data-st]').forEach(b => b.onclick = () => startFolge('station', b.dataset.st));
+  $$('[data-m]').forEach(b => b.onclick = () => startFolge('modus', b.dataset.m));
+  $$('[data-h]').forEach(b => b.onclick = () => startHoer(b.dataset.h));
+  $$('[data-mail]').forEach(b => b.onclick = () => startMail(b.dataset.mail));
+  $$('.rakete').forEach(a => a.onclick = e => { e.preventDefault(); const z = $(a.getAttribute('href')); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  if ($('#hCheck')) $('#hCheck').onclick = () => startFolge('modus', 'check');
+  $('#hProbe').onclick = () => startProbe(false);
+  $('#hBlatt').onclick = () => go('blatt');
+}
+function render() {
+  ({ home: renderHome, folge: renderFolge, hoer: renderHoer, mail: renderMail, probe: renderProbe, blatt: renderBlatt }[VIEW] || renderHome)();
+  sperre();
+}
+// mitten in einer Runde? (E-Mail und Generalprobe sind gespeichert – dort geht nichts verloren.)
+const mittendrin = () => VIEW === 'folge' || (VIEW === 'hoer' && H && !H.fertig && H.a.some(x => x !== null));
+$('#homeBtn').onclick = () => { if (mittendrin() && !confirm('Zur Übersicht? Der Stand dieser Runde geht verloren.')) return; go('home'); };
+$('#zurueck').onclick = e => { if (mittendrin() && !confirm('Zurück zu Englisch? Der Stand dieser Runde geht verloren.')) e.preventDefault(); };
+$('a.pauki').onclick = e => { if (mittendrin() && !confirm('Zur Startseite? Der Stand dieser Runde geht verloren.')) e.preventDefault(); };
+document.body.classList.add('druckt');
+$('#druck').innerHTML = blatt();
+render();
+</script>
+<script src="gimmicks.js?v=61e444a2" data-gim="voll"></script>
+</body>
+</html>

@@ -457,6 +457,74 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.60.0 (27.12.2026)
+- **Englisch: Klassenarbeit 2** (`englisch-arbeit.html`, `data-gim="voll"`; Kachel in der Englisch-Auswahl ersetzt
+  „kommt bald“, Neu-Punkt `en-ka2`; Rücksprung `index.html#englisch`). Themen laut Ansage: much / many / a little /
+  a few, going to-future, E-Mail schreiben, Hörverstehen mit Ankreuz-Fragen. Grundlage: Hefteintrag und Tabelle der
+  Klasse, Buch S. 32–38, Checkliste des Arbeitsblatts (elf Punkte, Wortlaut übernommen), Klassenarbeit 1 als Maß für
+  Niveau und Aufgabenstil. Alle Sätze, Hörtexte und E-Mails sind eigene.
+  - **Verstehen:** drei Stationen (Kernidee zuerst: „Kann man es zählen?“; Bauplan am/is/are + going to + Grundform;
+    Bauplan einer E-Mail). Sind alle geschafft, erscheint ein täglicher Kurz-Check.
+  - **„Aber Geld kann man doch zählen!“** (Einwand des Kindes): Die Leitfrage heißt „Passt eine Zahl direkt vor das
+    Wort?“ statt „Kann man es zählen?“. Wortpaare `PAARE` stellen den Stoff (money, lemonade, time …) den Stücken
+    gegenüber, in denen man ihn zählt (coins/pounds, bottles, minutes …) – als Tafel, in der Rückmeldung beim
+    Sortieren und als eigene Übung „Stoff oder Stücke?“.
+  - **Üben:** Zählbar oder nicht · Stoff oder Stücke? · much/many/a little/a few (Lücken mit deutschem Hinweis, damit genau eine Antwort
+    passt) · am/is/are + Grundform · Sätze bauen (Wortkarten) · Sätze selbst schreiben (Stichwörter wie in der Arbeit,
+    Kurzformen gelten) · Was tut der Satz? · E-Mail ordnen.
+  - **Zurückblättern:** Jede Karte mit Rückmeldung wird beim Wegklicken als abgeschaltetes Abbild gemerkt
+    (`merkeKarte`, `blaettern`); „← Zurückblättern“ zeigt sie, ohne die laufende Aufgabe anzufassen. Am Rundenende
+    klappt „Meine Fehler noch einmal ansehen“ die falsch gelösten Karten auf. Gezählt wird dabei nichts.
+  - **Aufnahmen:** Liegt `audio/ka2-<text>.m4a` vor, spielt der Abspieler die Aufnahme (Tempo über `playbackRate`
+    0,8 / 1 / 1,15); sonst liest die Geräte-Stimme. Die Aufnahmen entstehen am Mac mit den Premium-Stimmen:
+    `python3 tools/hoertexte-aufnehmen.py` (braucht nur `say` und `afconvert`; wählt Premium vor Erweitert, Frau und
+    Mann getrennt nach `st` je Sprecher). Das Skript trägt eine Kopie der Texte – nach Textänderungen
+    `node tools/hoer-gen.mjs` laufen lassen und neu aufnehmen; der Check meldet Abweichungen.
+  - **Hören:** vier eigene Texte, vorgelesen über Web Speech (nur Stimmen des Geräts; zwei Sprecher = zwei Stimmen,
+    sonst höhere Tonlage; die im Hör-Detektiv gewählte Stimme steht vorn). Alle Äußerungen gehen im Tipp in die
+    Warteschlange (iOS). Ohne englische Stimme: Text lesen. Nach dem Abgeben Beleg-Stelle und Text.
+  - **E-Mail schreiben:** drei Aufgaben mit Musterantwort. `mailPruefen` sucht die Bausteine der Checkliste im Text
+    (Muster, keine KI) und gibt drei Sprachhinweise (fehlendes am/is/are, -ing nach going to, kleines i). „Use the
+    phrases from A8 b and A8 c“ hakt das Kind selbst ab – die Wendungen aus A8 lagen nicht vor.
+  - **Generalprobe:** Hören 6–7, much/many 8, going to 6, E-Mail 11 Punkte; Stand bleibt gespeichert; ungefähre Note.
+  - **Merkblatt** zum Drucken. Speicher: localStorage `englisch-arbeit2-v1`.
+  - **Motto der Übersicht: Silvester.** Kopf als Nachthimmel mit Feuerwerk (CSS, steht still bei reduzierter Bewegung),
+    Pauki mit Partyhut, fünf Raketen als Fortschritt: Verstehen (alle Stationen), Üben (jede Übung ≥ 75 %), Hören (jeder
+    Text höchstens ein Fehler), E-Mail (eine mit ≥ 9 von 11), Probe (≥ 67 %). Die Aufgaben selbst bleiben ungeschmückt.
+  - **Vorlese-Tempo** langsam / normal / schnell (0,72 / 0,9 / 1,05), gemerkt in `tempo`. Ein Wächter bricht ab, wenn die
+    Sprachausgabe 4 s kein Lebenszeichen gibt; Stimmen werden nach 0,5 / 1,5 / 3,5 s noch einmal gesucht.
+  - Nach zwei Prüfern eingearbeitet: zwei unlogische Musterantworten, „viele Hausaufgaben → much homework“ als Ausnahme
+    der Probe mit Deutsch, Hinweis auf a lot of, eindeutigere Sätze beim Zuordnen und Ordnen; `mailPruefen` erkennt
+    Texte ohne Apostroph und mehr Formulierungen, hakt „We can't …“, „I think it is going to rain“ und Schlusssätze
+    ohne Grußformel nicht mehr ab, wertet abgeschriebene Sätze der Aufgaben-E-Mail nicht (nur Sätze über 30 Zeichen;
+    ist mehr als die Hälfte abgeschrieben, zählt nichts) und meldet bei Fragen kein fehlendes am/is/are mehr. Kein
+    Lookbehind in regulären Ausdrücken – Safari vor 16.4 lädt die Seite sonst gar nicht (der Check achtet darauf); Punkte beim Hören nur für Zuwachs; Doppel-Enter beim Schreiben verbraucht keinen Versuch.
+- **Wort-Rotation im Vokabeltrainer** (`rundeZiehen`, Englisch und Latein, normale Auswahl): je Wortliste ein Beutel
+  (localStorage `vokabelBeutel`) mit den im laufenden Durchgang noch nicht beantworteten Wörtern, zufällig gemischt –
+  auf jedem Gerät anders. Zwei Drittel der 15 Plätze kommen aus dem Beutel; erst wenn er leer ist, beginnt ein neuer
+  Durchgang. Ein Drittel ist Zugabe: Wörter mit Fehlerlast und im Heft markierte (Gewicht 2 × Last + 3 für die
+  Markierung, mal 1 + Tage seit der letzten Abfrage, höchstens 3; nach der Prüfung: Markierung zählt 11 und liegt
+  damit über jeder Fehlerlast, und ein einzelner Fehler der letzten 10 Minuten wird nicht nachgereicht). Ein Wort
+  verlässt den Beutel erst mit einer Antwort. Der Beutel führt Rotations-Schlüssel ohne Richtung, Person und Fall
+  (`basisSchluessel`) – in Latein würfelt jede Runde die Form neu, und erst so erkennt er das Wort wieder (gemessen:
+  48 Verben nach 4 Runden alle dran, vorher nie). An der Grenze zweier Durchgänge bleiben die Wörter, die noch aus
+  dem alten Beutel kamen, im neuen. Neu in eine Liste gekommene Wörter kommen sofort in den Beutel.
+  Beim ersten Durchgang kommt zuerst, was noch nie dran war. Gemessen (71 Wörter, 10 dauerhaft schwere): alle gesehen
+  nach 6–7 Runden (vorher nach 10 Runden noch 2–3 offen), schwere etwa doppelt so oft wie leichte.
+  - **Fehlerlast** `f` je Fortschritts-Eintrag: Fehler +1 (höchstens 5), die erste richtige Antwort eines Tages halbiert
+    (`ld` = Tag). `vocabProgress` behält `correct`, `wrong`, `lastSeen` unverändert; alte Einträge ohne `f` werden aus
+    den Zählern geschätzt (Fehler − Richtige / 3). Ältere Seitenversionen ignorieren die neuen Felder.
+  - Der Knackpunkte-Modus (🎯) arbeitet wie bisher mit `weightedSample`; Redewendungen ebenso.
+- **Rückmeldung am Rundenende:** statt „x / y gelernt“ vier Stufen mit Balken (sitzt = 3× richtig, 2×, 1×, noch offen),
+  dazu „in dieser Runde aufgestiegen“ und die Zahl der schweren Wörter. Das Ergebnis-Fenster hat am Handy jetzt eine
+  feste Breite (vorher schrumpfte es auf die halbe Bildschirmbreite).
+- **Winter:** Der Versatz des Schnee-Zeichenfelds wird geklemmt (`versatz`: nie negativ, nie weiter als der Ausschnitt
+  kleiner ist als das Fenster – also 0 ohne Zoom und Tastatur), und Lage und Größe werden alle 350 ms nachgeprüft. Anlass: Nach dem Herunterziehen über den Seitenanfang (iOS-Gummiband) blieb
+  der Schnee verschoben stehen. Auf einem echten Gerät noch nicht nachgeprüft.
+  - `tools/englisch-arbeit-check.mjs` prüft den Daten-Block: Lösung passt zu Zählbarkeit und deutschem Hinweis, Form
+    von be zur Person, Kurzformen werden erkannt, jede Musterantwort erfüllt die Checkliste, jeder Beleg steht
+    wörtlich im Hörtext.
+
 ### Version 2.59.2 (23.12.2026)
 - **Weißer Text auf weißer Karte:** `.game-container` setzt jetzt selbst `color: #000`. Bisher erbte Text ohne eigene
   Farbe (z. B. die Punkte in „Was ist neu?“) die Standard-Textfarbe des Browsers; in einem dunkel gestellten Rahmen
