@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Namens-Umfrage freigeben · Pauki</title>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<!-- Eltern-Seite zur Namens-Umfrage („Wie soll Pauki heißen?“, gimmicks.js, Abschnitt NAMENS-UMFRAGE).
+     Zeigt alle Vorschläge, auch die wartenden, und gibt sie frei oder löscht sie. Geschützt durch den Schlüssel
+     (Geheimnis NAMEN_ADMIN im Worker); ohne ihn antwortet der Server mit 403. Die Seite ist nirgends verlinkt.
+     Der Schlüssel wird nur für diese Sitzung gemerkt (sessionStorage „namenAdminSchluessel“) – schließt man den Tab,
+     ist er weg. Er sollte lang und zufällig sein (mindestens 24 Zeichen); der Server sperrt eine Internet-Adresse nach
+     20 falschen Versuchen für den Rest des Tages. -->
+<style>
+body{margin:0;background:#f3f4f8;color:#1d2340;font-family:Verdana,system-ui,sans-serif;font-size:16px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:16px}
+h1{font-size:1.4rem;margin:0}
+.karte{background:#fff;border:1px solid #d9dcea;border-radius:12px;padding:16px;display:grid;gap:10px}
+input{font:inherit;padding:9px 11px;border:1.5px solid #c9cde0;border-radius:8px;min-width:0}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:8px 14px;min-height:42px;border:1px solid #c9cde0;background:#fff;word-break:normal;overflow-wrap:normal}
+@media (max-width:560px){td button{padding:8px 6px;font-size:.85rem}}
+button.haupt{background:#4c3fb5;color:#fff;border-color:#4c3fb5;font-weight:700}
+button.weg{color:#b3372e;border-color:#e6b5b0}
+.zeile{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:8px 6px;border-top:1px solid #e6e8f2;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+table{table-layout:fixed}
+th:nth-child(1){width:26%}th:nth-child(3){width:14%}th:nth-child(4){width:28%}
+@media (max-width:560px){th:nth-child(3),td:nth-child(3){display:none}th:nth-child(1){width:34%}th:nth-child(4){width:34%}}
+th{font-size:.8rem;color:#6a7090;border-top:0}
+tr.wartet td:first-child{font-weight:700}
+.marke{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;background:#fff3c4;color:#7a5600}
+.marke.frei{background:#dff1e6;color:#1b6b3f}
+.marke.weg{background:#f8e1de;color:#8f2a22}
+tr.abgelehnt td{color:#8a8fa6}
+.klein{font-size:.85rem;color:#6a7090}
+#meldung{color:#b3372e;min-height:1.3em}
+</style>
+</head>
+<body>
+<main>
+  <h1>Namens-Umfrage: Vorschläge freigeben</h1>
+  <div class="karte">
+    <label for="schluessel">Schlüssel <span class="klein">(das Geheimnis NAMEN_ADMIN aus dem Cloudflare-Dashboard; bleibt nur gemerkt, solange dieser Tab offen ist)</span></label>
+    <div class="zeile"><input id="schluessel" type="password" autocomplete="off" style="flex:1 1 220px"><button class="haupt" id="laden" type="button">Laden</button></div>
+    <div id="meldung" role="status"></div>
+  </div>
+  <div class="karte">
+    <b>Namen selbst anlegen</b> <span class="klein">– ist sofort für alle sichtbar</span>
+    <div class="zeile"><input id="neuName" maxlength="15" placeholder="Name" style="flex:1 1 140px"><input id="neuWarum" maxlength="90" placeholder="Warum? (eine Zeile)" style="flex:3 1 240px"><button id="neu" type="button">Anlegen</button></div>
+  </div>
+  <div class="karte">
+    <div class="zeile" style="justify-content:space-between"><b id="kopf">Vorschläge</b><span class="klein" id="stand"></span></div>
+    <div class="zeile"><button class="weg" id="leeren" type="button">Alle wartenden löschen</button><span class="klein">– falls jemand die Umfrage mit Unsinn gefüllt hat</span></div>
+    <table><thead><tr><th>Name</th><th>Warum</th><th>Stimmen</th><th></th></tr></thead><tbody id="liste"><tr><td colspan="4" class="klein">Erst den Schlüssel eingeben und „Laden“ drücken.</td></tr></tbody></table>
+  </div>
+</main>
+<script>
+'use strict';
+const API = 'https://bertha-presence.marcator.workers.dev/namen';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let geraet = '';
+try { geraet = localStorage.getItem('namenAdminGeraet') || ''; localStorage.removeItem('namenAdminSchluessel'); $('schluessel').value = sessionStorage.getItem('namenAdminSchluessel') || ''; } catch (e) { }
+if (!/^[A-Za-z0-9_-]{8,40}$/.test(geraet)) { geraet = 'admin-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { localStorage.setItem('namenAdminGeraet', geraet); } catch (e) { } }
+async function ruf(aktion, mehr) {
+  $('meldung').textContent = '';
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ id: geraet, aktion: aktion, schluessel: $('schluessel').value }, mehr || {})) });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 403) { $('meldung').textContent = 'Der Schlüssel stimmt nicht (oder NAMEN_ADMIN ist im Worker noch nicht gesetzt). Nach 20 falschen Versuchen sperrt der Server diese Internet-Adresse bis morgen.'; return; }
+    if (!r.ok || !Array.isArray(d.namen)) { $('meldung').textContent = d.fehler === 'name' ? 'Name: nur Buchstaben, 3 bis 15 Zeichen.' : 'Der Server antwortet nicht wie erwartet (' + (d.fehler || r.status) + ').'; return; }
+    try { sessionStorage.setItem('namenAdminSchluessel', $('schluessel').value); } catch (e) { }
+    malen(d.namen);
+  } catch (e) { $('meldung').textContent = 'Keine Verbindung zum Server.'; }
+}
+function malen(namen) {
+  const wartend = namen.filter(n => n.wartet).length, weg = namen.filter(n => n.abgelehnt).length;
+  $('kopf').textContent = namen.length + ' Vorschläge';
+  $('stand').textContent = (wartend ? wartend + ' warten auf Freigabe' : 'nichts wartet') + (weg ? ' · ' + weg + ' abgelehnt' : '');
+  // Wartende zuerst, Abgelehnte ans Ende
+  const rang = n => n.wartet ? 0 : n.abgelehnt ? 2 : 1;
+  namen.sort((a, b) => (rang(a) - rang(b)) || (b.stimmen - a.stimmen));
+  $('liste').innerHTML = namen.map(n => `<tr class="${n.wartet ? 'wartet' : n.abgelehnt ? 'abgelehnt' : ''}"><td>${esc(n.name)}<br><span class="marke ${n.wartet ? '' : n.abgelehnt ? 'weg' : 'frei'}">${n.wartet ? 'wartet' : n.abgelehnt ? 'abgelehnt' : 'sichtbar'}</span></td><td>${esc(n.warum || '')}</td><td>${Number(n.stimmen) || 0}</td>
+    <td><div class="zeile">${n.wartet || n.abgelehnt ? `<button class="haupt" data-frei="${esc(n.name)}" type="button">Freigeben</button>` : ''}${n.abgelehnt ? '' : `<button class="weg" data-weg="${esc(n.name)}" type="button">Ablehnen</button>`}</div></td></tr>`).join('')
+    || '<tr><td colspan="4" class="klein">Noch keine Vorschläge.</td></tr>';
+}
+$('laden').onclick = () => ruf('admin-liste');
+$('schluessel').onkeydown = e => { if (e.key === 'Enter') ruf('admin-liste'); };
+const anlegen = async () => { await ruf('admin-neu', { name: $('neuName').value, warum: $('neuWarum').value }); if (!$('meldung').textContent) { $('neuName').value = ''; $('neuWarum').value = ''; } };
+$('neu').onclick = anlegen;
+$('neuName').onkeydown = $('neuWarum').onkeydown = e => { if (e.key === 'Enter') anlegen(); };
+$('leeren').onclick = () => { if (window.confirm('Wirklich ALLE wartenden Vorschläge löschen? Freigegebene bleiben.')) ruf('admin-leeren'); };
+$('liste').onclick = e => {
+  const f = e.target.closest('[data-frei]'), w = e.target.closest('[data-weg]');
+  if (f) ruf('admin-frei', { name: f.dataset.frei });
+  if (w && window.confirm('„' + w.dataset.weg + '“ ablehnen? Der Name verschwindet für alle, seine Stimmen werden gelöscht, und er kann nicht neu eingereicht werden.')) ruf('admin-weg', { name: w.dataset.weg });
+};
+if ($('schluessel').value) ruf('admin-liste');
+</script>
+</body>
+</html>

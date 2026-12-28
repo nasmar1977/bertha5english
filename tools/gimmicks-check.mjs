@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const setzen = process.argv.includes('--setzen');
 // Seiten, die nicht zum Trainer gehören und deshalb nichts einbinden müssen
-const OHNE = new Set(['datenschutz.html', 'rocket-prototype.html']);
+const OHNE = new Set(['datenschutz.html', 'rocket-prototype.html', 'namen-admin.html']);      // namen-admin: Eltern-Seite zur Namens-Umfrage
 const ARTEN = new Set(['haupt', 'voll', 'knoepfe']);
 // So viele Stellen melden auf diesen Seiten eine Antwort (Gimmicks.antwort). Kommt eine dazu oder fällt eine weg: hier nachziehen.
 const HAKEN = { 'latein-arbeit.html': 4, 'latein-perfekt.html': 4, 'englisch-arbeit.html': 4 };

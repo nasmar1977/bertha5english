@@ -608,6 +608,176 @@ async function gesamtplan(body, env) {
     return json(Object.assign(k, { rest: Math.max(0, KORR_PRO_GERAET - z.eigene) }));
 }
 
+// ============================================================================
+// Namens-Umfrage: „Wie soll Pauki heißen?“
+// ============================================================================
+// Kinder schlagen Namen vor und klicken an, was ihnen gefällt; die App zeigt
+// daraus eine Namenswolke. Ein neuer Vorschlag ist zunächst nur für das Gerät
+// sichtbar, das ihn gemacht hat. Erst die Freigabe (Eltern-Seite
+// namen-admin.html, Schlüssel = Geheimnis NAMEN_ADMIN) zeigt ihn allen.
+//
+// POST /namen  { id, aktion, name?, warum?, an?, schluessel? }
+//   aktion 'liste'        → nur lesen
+//          'vorschlag'    → name vorschlagen, dazu optional warum (eine Zeile Erklärung); wartet auf Freigabe,
+//                           zählt gleich als eigene Stimme
+//          'stimme'       → an: true/false – Stimme für name setzen oder zurücknehmen
+//          'admin-liste'  → alles, auch Wartendes und Abgelehntes (nur mit Schlüssel)
+//          'admin-frei'   → name freigeben · 'admin-weg' → name ablehnen (bleibt gesperrt, Stimmen weg)
+//          'admin-neu'    → name anlegen und gleich freigeben (überschreibt Schreibweise und Erklärung eines Wartenden)
+//          'admin-leeren' → alles Wartende löschen (nach einer Flut von Unsinn)
+// Antwort: { namen: [{ name, warum, stimmen, ich, wartet, abgelehnt? }] }, nach Stimmen sortiert;
+//          bei 'vorschlag' zusätzlich schonDa: true, wenn es den Namen (wartend oder abgelehnt) schon gab.
+//
+// Die id ist eine eigene Zufalls-Kennung der Umfrage (App: localStorage „namenGeraeteId“) – NICHT die Geräte-ID der
+// Anwesenheitsliste, denn die steht in deren Antwort und wäre für jeden lesbar.
+//
+// Bremsen gegen Unfug von außen (es gibt keine Konten): je Internet-Adresse und Tag höchstens NAMEN_IP_SCHREIBEN
+// Schreibzugriffe, NAMEN_IP_NEU neue Namen und NAMEN_IP_FALSCH falsche Schlüssel; höchstens NAMEN_WARTEND wartende
+// Namen insgesamt, NAMEN_JE_GERAET Vorschläge je Kennung, NAMEN_STIMMEN Stimmen je Name. Gespeichert wird nicht die
+// Adresse selbst, sondern ein Tages-Hash davon (namen_ip), der nach zwei Tagen gelöscht wird.
+//
+// Tabellen (einmal in der D1-Konsole anlegen, jede Zeile einzeln):
+//   CREATE TABLE IF NOT EXISTS namen (k TEXT PRIMARY KEY, anzeige TEXT NOT NULL, warum TEXT NOT NULL DEFAULT '', von TEXT NOT NULL, erstellt INTEGER NOT NULL, frei INTEGER NOT NULL DEFAULT 0);
+//   CREATE TABLE IF NOT EXISTS namen_stimmen (k TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (k, id));
+//   CREATE TABLE IF NOT EXISTS namen_ip (tag TEXT NOT NULL, ip TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, neu INTEGER NOT NULL DEFAULT 0, falsch INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (tag, ip));
+// Fehlt auch nur eine der drei, antwortet die Route mit 503 – die App blendet die Umfrage dann aus.
+// frei: 0 = wartet, 1 = für alle sichtbar, -1 = abgelehnt (unsichtbar, der Name bleibt gesperrt)
+const NAMEN_WARTEND = 60;        // so viele Namen dürfen gleichzeitig auf Freigabe warten
+const NAMEN_JE_GERAET = 6;       // so viele eigene Vorschläge je Kennung
+const NAMEN_STIMMEN = 300;       // mehr Stimmen je Name werden nicht gespeichert
+const NAMEN_IP_SCHREIBEN = 600;  // Vorschläge + Stimmen je Internet-Adresse und Tag (eine Klasse im Schul-WLAN teilt sich eine)
+const NAMEN_IP_NEU = 40;         // neue Namen je Internet-Adresse und Tag
+const NAMEN_IP_FALSCH = 20;      // falsche Schlüssel je Internet-Adresse und Tag
+
+// 3 bis 15 Zeichen, nur Buchstaben, dazwischen auch Leerzeichen, Bindestrich, Apostroph
+function namenSauber(roh) {
+    const s = String(roh == null ? '' : roh).slice(0, 60).normalize('NFC').replace(/\s+/g, ' ').trim();
+    return /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß' -]{1,13}[A-Za-zÄÖÜäöüß]$/.test(s) ? s : '';
+}
+
+// Erklärungszeile: höchstens 90 Zeichen, eine Zeile, ohne spitze Klammern, Steuer-, Richtungs- und unsichtbare
+// Zeichen, ohne Türme aus Akzenten; ein Emoji wird beim Kürzen nicht halbiert
+function warumSauber(roh) {
+    let s = String(roh == null ? '' : roh).slice(0, 400).normalize('NFC')
+        .replace(/[<>\u0000-\u001f\u007f\u00ad\u061c\u115f\u1160\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\u3164\ufeff]/g, ' ')
+        .replace(/\p{M}{3,}/gu, '').replace(/\s+/g, ' ').trim();
+    s = Array.from(s).slice(0, 90).join('').trim();
+    return typeof s.toWellFormed === 'function' ? s.toWellFormed() : s;
+}
+
+// Tages-Hash der Internet-Adresse: reicht zum Zählen, die Adresse selbst wird nicht gespeichert
+async function namenIp(request, env, tag) {
+    const ip = (request && request.headers && request.headers.get('CF-Connecting-IP')) || 'unbekannt';
+    const roh = new TextEncoder().encode(ip + '|' + tag + '|' + (env.NAMEN_ADMIN || 'pauki'));
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', roh));
+    return Array.from(h.slice(0, 12)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function namen(body, env, request) {
+    const id = String(body.id || '').slice(0, 40);
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(id)) return json({ fehler: 'id fehlt oder ist ungültig' }, 400);
+    const aktion = String(body.aktion || 'liste');
+    const jetzt = Date.now(), tag = tagesschluessel(jetzt);
+    const schluesselOk = !!env.NAMEN_ADMIN && typeof body.schluessel === 'string' && body.schluessel === env.NAMEN_ADMIN;
+    const will = aktion.indexOf('admin') === 0;
+    try {
+        const ip = await namenIp(request, env, tag);
+        const zaehler = await env.DB.prepare('SELECT n, neu, falsch FROM namen_ip WHERE tag = ?1 AND ip = ?2').bind(tag, ip).first() || { n: 0, neu: 0, falsch: 0 };
+        const zaehle = spalte => env.DB.prepare(
+            `INSERT INTO namen_ip (tag, ip, ${spalte}) VALUES (?1, ?2, 1) ON CONFLICT(tag, ip) DO UPDATE SET ${spalte} = ${spalte} + 1`
+        ).bind(tag, ip).run();
+        if (will) {
+            // Schlüssel durchprobieren lohnt nicht: nach einigen falschen ist für diese Adresse heute Schluss
+            if (zaehler.falsch >= NAMEN_IP_FALSCH) return json({ fehler: 'schluessel' }, 403);
+            if (!schluesselOk) { await zaehle('falsch'); return json({ fehler: 'schluessel' }, 403); }
+        }
+        const admin = will && schluesselOk;
+        const schreibt = aktion === 'vorschlag' || aktion === 'stimme';
+        if (schreibt && zaehler.n >= NAMEN_IP_SCHREIBEN) return json({ fehler: 'pause' }, 429);
+        let schonDa = false;
+
+        if (aktion === 'vorschlag' || aktion === 'admin-neu') {
+            const anzeige = namenSauber(body.name);
+            if (!anzeige) return json({ fehler: 'name' }, 400);
+            const k = anzeige.toLowerCase(), warum = warumSauber(typeof body.warum === 'string' ? body.warum : '');
+            if (admin) {
+                // Legt der Vater einen Namen an, den schon jemand wartend eingereicht hat, gelten SEINE Schreibweise
+                // und SEINE Erklärung – nie ungesehener fremder Text.
+                await env.DB.prepare(
+                    `INSERT INTO namen (k, anzeige, warum, von, erstellt, frei) VALUES (?1, ?2, ?5, ?3, ?4, 1)
+                     ON CONFLICT(k) DO UPDATE SET anzeige = ?2, warum = CASE WHEN ?5 = '' AND frei = 1 THEN warum ELSE ?5 END, frei = 1`
+                ).bind(k, anzeige, id, jetzt, warum).run();
+            } else {
+                const da = await env.DB.prepare('SELECT frei, von FROM namen WHERE k = ?1').bind(k).first();
+                if (!da) {
+                    if (zaehler.neu >= NAMEN_IP_NEU) return json({ fehler: 'pause' }, 429);
+                    const eigene = await env.DB.prepare('SELECT COUNT(*) AS n FROM namen WHERE von = ?1').bind(id).first();
+                    if (eigene && eigene.n >= NAMEN_JE_GERAET) return json({ fehler: 'genug' }, 429);
+                    const wartend = await env.DB.prepare('SELECT COUNT(*) AS n FROM namen WHERE frei = 0').first();
+                    if (wartend && wartend.n >= NAMEN_WARTEND) return json({ fehler: 'voll' }, 429);
+                    await env.DB.prepare(
+                        `INSERT INTO namen (k, anzeige, warum, von, erstellt, frei) VALUES (?1, ?2, ?5, ?3, ?4, 0)
+                         ON CONFLICT(k) DO NOTHING`
+                    ).bind(k, anzeige, id, jetzt, warum).run();
+                    await zaehle('neu');
+                    await env.DB.prepare('INSERT OR IGNORE INTO namen_stimmen (k, id) VALUES (?1, ?2)').bind(k, id).run();
+                } else if (da.frei === 1 || (da.frei === 0 && da.von === id)) {
+                    // schon für alle da (oder der eigene wartende): Das Eintippen zählt als Stimme
+                    const schon = await env.DB.prepare('SELECT COUNT(*) AS n FROM namen_stimmen WHERE k = ?1').bind(k).first();
+                    if (!schon || schon.n < NAMEN_STIMMEN) await env.DB.prepare('INSERT OR IGNORE INTO namen_stimmen (k, id) VALUES (?1, ?2)').bind(k, id).run();
+                } else {
+                    schonDa = true;      // wartet bei jemand anderem oder wurde abgelehnt: nichts eintragen, nichts verraten
+                }
+                await zaehle('n');
+            }
+        } else if (aktion === 'stimme') {
+            const k = String(body.name || '').slice(0, 60).normalize('NFC').trim().toLowerCase();
+            // nur für Namen, die das Gerät sehen darf: freigegebene und eigene wartende
+            const da = await env.DB.prepare('SELECT k FROM namen WHERE k = ?1 AND (frei = 1 OR (frei = 0 AND von = ?2))').bind(k, id).first();
+            if (!da) return json({ fehler: 'name' }, 404);
+            if (body.an === false) await env.DB.prepare('DELETE FROM namen_stimmen WHERE k = ?1 AND id = ?2').bind(k, id).run();
+            else {
+                const schon = await env.DB.prepare('SELECT COUNT(*) AS n FROM namen_stimmen WHERE k = ?1').bind(k).first();
+                if (!schon || schon.n < NAMEN_STIMMEN) await env.DB.prepare('INSERT OR IGNORE INTO namen_stimmen (k, id) VALUES (?1, ?2)').bind(k, id).run();
+            }
+            await zaehle('n');
+        } else if (aktion === 'admin-frei' || aktion === 'admin-weg') {
+            const k = String(body.name || '').slice(0, 60).normalize('NFC').trim().toLowerCase();
+            if (aktion === 'admin-frei') await env.DB.prepare('UPDATE namen SET frei = 1 WHERE k = ?1').bind(k).run();
+            else {
+                // ablehnen statt löschen: Der Name bleibt gesperrt und zählt weiter zu den Vorschlägen des Geräts
+                await env.DB.prepare('UPDATE namen SET frei = -1 WHERE k = ?1').bind(k).run();
+                await env.DB.prepare('DELETE FROM namen_stimmen WHERE k = ?1').bind(k).run();
+            }
+        } else if (aktion === 'admin-leeren') {
+            await env.DB.prepare('DELETE FROM namen_stimmen WHERE k IN (SELECT k FROM namen WHERE frei = 0)').run();
+            await env.DB.prepare('DELETE FROM namen WHERE frei = 0').run();
+        } else if (aktion !== 'liste' && aktion !== 'admin-liste') {
+            return json({ fehler: 'aktion' }, 400);
+        }
+
+        if (Math.random() < 0.02) {      // alte Tageszähler wegräumen
+            try { await env.DB.prepare('DELETE FROM namen_ip WHERE tag < ?1').bind(tagesschluessel(jetzt - 2 * 86400000)).run(); } catch (e) {}
+        }
+        const { results } = await env.DB.prepare(
+            `SELECT n.anzeige AS name, n.warum AS warum, n.frei AS frei,
+                    (SELECT COUNT(*) FROM namen_stimmen s WHERE s.k = n.k) AS stimmen,
+                    (SELECT COUNT(*) FROM namen_stimmen s WHERE s.k = n.k AND s.id = ?1) AS ich
+             FROM namen n WHERE n.frei = 1 OR (n.frei = 0 AND n.von = ?1) OR ?2 = 1
+             ORDER BY stimmen DESC, n.erstellt ASC LIMIT 300`
+        ).bind(id, admin ? 1 : 0).all();
+        const antwort = { namen: (results || []).map(r => Object.assign(
+            { name: r.name, warum: r.warum || '', stimmen: Number(r.stimmen) || 0, ich: r.ich > 0, wartet: r.frei === 0 },
+            r.frei === -1 ? { abgelehnt: true } : {})) };
+        if (schonDa) antwort.schonDa = true;
+        return json(antwort);
+    } catch (e) {
+        // Tabellen fehlen noch oder die Datenbank streikt: Die App blendet die Umfrage dann aus.
+        console.error('namen:', e && e.message ? e.message : e);
+        return json({ fehler: 'nicht eingerichtet' }, 503);
+    }
+}
+
 export default {
     async fetch(request, env) {
         if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -626,6 +796,7 @@ export default {
         if (pfad === '/pruefen')   return pruefen(body, env);
         if (pfad === '/text')      return textBewerten(body, env);
         if (pfad === '/lernplan')  return lernplan(body, env);
+        if (pfad === '/namen')     return namen(body, env, request);
 
         // Geräte-ID: von der App erzeugt, liegt dort im localStorage. Sie sorgt
         // dafür, dass ein geänderter Vorname dieselbe Zeile überschreibt,

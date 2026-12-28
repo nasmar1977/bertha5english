@@ -457,6 +457,37 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.61.0 (28.12.2026)
+- **Namens-Umfrage „Wie soll Pauki heißen?“** – Anlass: Unter pauki.at/.eu gibt es eine gleichnamige Lern-App; die Kinder
+  suchen den neuen Namen mit aus.
+  - **App** (`gimmicks.js`, Abschnitt NAMENS-UMFRAGE, nur `data-gim="haupt"`, nur im Startmenü): Kasten rechts neben der
+    Seite (ab 1260 px, Gegenstück zu „Gerade da“ links); schmal über den runden Knopf 🏷️ unten rechts, beim ersten Mal
+    klappt er von selbst auf. Name vorschlagen (3–15 Buchstaben) mit freiwilliger Zeile „Warum?“, Namen antippen =
+    Stimme geben oder zurücknehmen, Namenswolke (13–28 px nach Stimmen). Antwortet der Server nicht oder kennt er die
+    Route nicht, erscheint nichts. Die Eingabefelder tragen `data-vorschlag-ok` (keine „Selbst tippen“-Sperre).
+  - **Server** (`worker/src/worker.js`, Route `POST /namen`, Tabellen `namen`, `namen_stimmen`, `namen_ip`, siehe
+    `worker/schema.sql`): Ein Vorschlag ist zunächst nur für die Kennung sichtbar, die ihn gemacht hat (`frei` 0 =
+    wartet, 1 = sichtbar, −1 = abgelehnt und gesperrt). Die Umfrage hat eine **eigene Zufalls-Kennung**
+    (`namenGeraeteId`) – nicht die der Anwesenheitsliste, denn die steht in deren Antwort. Grenzen: 6 Vorschläge je
+    Kennung, 60 wartende Namen insgesamt, 300 Stimmen je Name; je Internet-Adresse und Tag 600 Schreibzugriffe, 40 neue
+    Namen, 20 falsche Schlüssel (gespeichert wird ein Tages-Hash der Adresse, nach zwei Tagen gelöscht). Erklärung
+    höchstens 90 Zeichen, ohne spitze Klammern, Richtungs- und unsichtbare Zeichen.
+  - **Freigabe** (`namen-admin.html`, nirgends verlinkt, `noindex`): alles sehen, freigeben, ablehnen, selbst anlegen
+    (dabei gelten eigene Schreibweise und Erklärung, nie fremder ungesehener Text), alles Wartende leeren. Geschützt
+    durch das Geheimnis `NAMEN_ADMIN` im Worker – lang und zufällig wählen (mindestens 24 Zeichen); ohne gesetztes
+    Geheimnis gibt es keinen Admin-Zugang. Der Schlüssel wird nur für die Sitzung gemerkt.
+  - Einrichten im Cloudflare-Dashboard: die drei `CREATE TABLE`-Zeilen in der D1-Konsole einzeln ausführen, den
+    Worker-Code einsetzen, `NAMEN_ADMIN` als Geheimnis anlegen.
+  - **Datenschutz:** `datenschutz.html` (noch nicht online) kennt die Umfrage nicht und sagt, die IP werde nicht
+    gespeichert – vor dem Onlinegehen anpassen (Vorschlag, Erklärungszeile, Stimmen, Zufalls-Kennung, Tages-Hash der
+    Adresse; Freigabe durch den Betreiber; Löschung der drei Tabellen nach Ende der Umfrage).
+  - Nach zwei Prüfern korrigiert: eigene Kennung, Warteschlangen- statt Gesamtgrenze, Bremsen je Adresse, kein
+    fremder Text bei `admin-neu`, Ablehnen statt Löschen; am Handy schloss ein Tipp auf einen Namen den Kasten, im
+    Nachtmodus war der eigene Name unlesbar, Stimmen bei Serverfehler bleiben nicht fälschlich stehen, schnelle Tipps
+    laufen der Reihe nach, Fokus bleibt beim Neuzeichnen.
+  - Getestet: Worker-Route gegen SQLite (rund 50 Fälle), App und Eltern-Seite mit nachgebautem Server im Test-Browser.
+    Gegen den echten Worker erst nach dem Einrichten im Dashboard prüfbar.
+
 ### Version 2.60.3 (28.12.2026)
 - **Player für die Aufnahmen** (`englisch-arbeit.html`, `playerZeichnen`, `welleLaden`, `welleMalen`): Wellenform auf
   einem Canvas (120 Ausschläge, einmal je Datei per `fetch` + `decodeAudioData` berechnet; klappt das nicht, bleibt ein

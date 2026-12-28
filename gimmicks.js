@@ -1428,3 +1428,196 @@ html.gim-platz{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
   }, true);
   window.paukiZwinkern = () => zwinkern([...document.querySelectorAll('svg.pk-e')].filter(sichtbar));
 })();
+
+/* ============================================================================
+   NAMENS-UMFRAGE: „Wie soll Pauki heißen?“
+   ============================================================================
+   Nur im Haupttrainer (data-gim="haupt") und nur, solange das Startmenü zu sehen ist. Breit (ab 1260 px) steht der
+   Kasten rechts neben der Seite – das Gegenstück zur Liste „Gerade da“ links. Schmal klappt er über einen runden
+   Knopf unten rechts auf; beim allerersten Mal von selbst.
+   Kinder schlagen einen Namen vor (dazu, wenn sie mögen, eine Zeile „Warum?“) und tippen an, was ihnen gefällt.
+   Daraus wird eine Namenswolke: je mehr Stimmen, desto größer. Ein neuer Vorschlag ist erst nur für das eigene Gerät
+   sichtbar („wartet auf Freigabe“); freigegeben wird auf namen-admin.html. Server: Route /namen des Workers
+   (worker/src/worker.js). Antwortet er nicht oder kennt er die Route noch nicht, erscheint gar nichts.
+   Die beiden Eingabefelder tragen data-vorschlag-ok: Die Sperre „selbst tippen“ aus index.html (keine
+   Tastatur-Vorschläge, kein Einfügen) gilt für Vokabeln, nicht für Namensideen.
+   Speicher: namenGesehen (die Erklärung wurde schon einmal gezeigt), namenGeraeteId (eigene Zufalls-Kennung nur für die
+   Umfrage – bewusst nicht vokabelGeraeteId: Die steht in der Antwort der Anwesenheitsliste und wäre für alle lesbar). */
+(function () {
+  'use strict';
+  const skript = document.currentScript;
+  if (!skript || skript.dataset.gim !== 'haupt' || !window.fetch) return;
+  const API = 'https://bertha-presence.marcator.workers.dev/namen', GERAET_KEY = 'namenGeraeteId', GESEHEN_KEY = 'namenGesehen';
+  const lesen = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const schreiben = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const schmal = () => window.matchMedia && window.matchMedia('(max-width: 1259px)').matches;
+  function geraet() {
+    let id = lesen(GERAET_KEY);
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(id)) { id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2) + Date.now().toString(36); schreiben(GERAET_KEY, id); }
+    return id;
+  }
+
+  const css = document.createElement('style');
+  css.textContent = `
+.gim-namen{display:none;position:fixed;right:16px;top:max(84px,calc(50% - 290px));width:210px;max-height:calc(100vh - max(84px,calc(50vh - 290px)) - 16px);overflow-y:auto;z-index:50;background:rgba(255,255,255,.96);color:#333;border-radius:18px;padding:14px 14px 12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.22);font-family:Verdana,system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:center}
+.gim-namen.an{display:block}
+.gim-namen h6{margin:0 0 6px;font-size:15px;font-weight:700;color:#4c3fb5}
+.gim-namen .erkl{margin:0 0 10px;font-size:12.5px;color:#555;overflow-wrap:anywhere}
+.gim-namen form{display:grid;gap:6px;margin:0 0 8px}
+.gim-namen input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:7px 9px;border:1.5px solid #d0d3e2;border-radius:10px;background:#fff;color:#222}
+.gim-namen input.warum::placeholder{font-size:13px}
+.gim-namen button.los{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 10px;min-height:40px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;cursor:pointer}
+.gim-namen button.los:disabled{opacity:.5;cursor:default}
+.gim-namen .hinweis{margin:6px 0 8px;font-size:11.5px;color:#6b6f85}
+.gim-namen .meldung{margin:0 0 8px;font-size:12px;color:#1b7f4b;min-height:0}
+.gim-namen .meldung.fehl{color:#b3372e}
+.gim-namen .meldung:empty{display:none}
+.gim-namen .wolke{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;align-items:center;padding:4px 0}
+.gim-namen .wolke:empty::before{content:"Noch kein Name da – mach den Anfang!";font-size:12px;color:#8a8a9e}
+.gim-namen .nw{font:inherit;line-height:1.15;border:1.5px solid transparent;border-radius:999px;padding:3px 9px;background:#eef0fb;color:#3a3f6b;cursor:pointer;font-weight:700;max-width:100%;overflow-wrap:anywhere;min-height:30px}
+.gim-namen .nw.ich{background:linear-gradient(135deg,#ffd54f,#ffb74d);color:#4a3200;border-color:#ffb300}
+.gim-namen .nw.wartet{background:#fff;border:1.5px dashed #9a9fb8;color:#6b6f85;font-weight:400}
+.gim-namen .nw sup{font-size:10px;font-weight:400;margin-left:3px;opacity:.75}
+.gim-namen .warumzeile{margin:8px 0 0;padding-top:8px;border-top:1px solid #ececf2;font-size:12px;color:#555;text-align:left;overflow-wrap:anywhere}
+.gim-namen .warumzeile:empty{display:none}
+.gim-namen .zu{display:none;margin:8px auto 0;padding:4px 8px;border:0;background:none;font:inherit;font-size:12px;color:#6b6f85;text-decoration:underline;cursor:pointer;min-height:32px}
+.gim-nk{display:none;position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:21;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;font-size:24px;line-height:1;
+  background:linear-gradient(135deg,#667eea,#764ba2);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.gim-nk .neu{position:absolute;top:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:#ff3b30;border:2px solid #fff;display:none}
+.gim-nk.frisch .neu{display:block}
+@media (max-width:1259px){
+  .gim-namen.an{display:none}
+  .gim-namen.an.offen{display:block;top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:12px;width:min(320px,calc(100vw - 24px));max-height:min(70vh,560px);z-index:60}
+  .gim-namen .zu{display:block}
+  .gim-nk.an{display:block}
+}
+body.april-dark .gim-namen{background:rgba(27,29,46,.97);color:#e8eaf6}
+body.april-dark .gim-namen h6{color:#b9b3ff}
+body.april-dark .gim-namen .erkl,body.april-dark .gim-namen .warumzeile{color:#c5c9e0}
+body.april-dark .gim-namen input{background:#12141f;color:#e8eaf6;border-color:#3b3f5c}
+body.april-dark .gim-namen .nw:not(.ich):not(.wartet){background:#2d3142;color:#dfe2ff}
+body.april-dark .gim-namen .hinweis,body.april-dark .gim-namen .zu{color:#a9aec8}
+body.april-dark .gim-namen .meldung{color:#7be495}
+body.april-dark .gim-namen .meldung.fehl{color:#ff9d94}
+body.april-dark .gim-namen .nw.wartet{background:transparent;color:#9aa0b4;border-color:#4a4f6a}
+body.april-dark .gim-namen .warumzeile{border-top-color:#33374f}
+@media print{.gim-namen,.gim-nk{display:none!important}}`;
+  document.head.appendChild(css);
+
+  let box = null, knopf = null, liste = null, offen = false, gewaehlt = '', uhr = 0, beschaeftigt = false, offeneStimmen = 0, kette = Promise.resolve();
+  const gesehen = () => lesen(GESEHEN_KEY) === '1';
+  const merkeGesehen = () => { if (!gesehen()) { schreiben(GESEHEN_KEY, '1'); if (knopf) knopf.classList.remove('frisch'); } };
+
+  async function ruf(daten) {
+    const ctl = window.AbortController ? new AbortController() : null, t = setTimeout(() => { if (ctl) ctl.abort(); }, 8000);
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ id: geraet() }, daten)), signal: ctl ? ctl.signal : undefined });
+      const d = await r.json().catch(() => ({}));
+      const namen = Array.isArray(d.namen) ? d.namen.filter(x => x && typeof x.name === 'string') : null;      // nur brauchbare Einträge
+      return { ok: r.ok && !!namen, fehler: d.fehler || (r.ok ? '' : 'netz'), namen: namen, schonDa: d.schonDa === true };
+    } catch (e) { return { ok: false, fehler: 'netz', namen: null }; } finally { clearTimeout(t); }
+  }
+
+  function bauen() {
+    knopf = document.createElement('button'); knopf.type = 'button'; knopf.className = 'gim-nk' + (gesehen() ? '' : ' frisch');
+    knopf.setAttribute('aria-label', 'Umfrage: Wie soll Pauki heißen?'); knopf.innerHTML = '🏷️<span class="neu"></span>';
+    box = document.createElement('div'); box.className = 'gim-namen'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Umfrage: Wie soll Pauki heißen?');
+    box.innerHTML = `<h6>Wie soll Pauki heißen?</h6>
+      <p class="erkl">Den Namen <b>Pauki</b> gibt es leider schon. Darum denken wir uns zusammen einen neuen, kurzen Namen aus. Was fällt dir ein?</p>
+      <form><input class="name" type="text" data-vorschlag-ok maxlength="15" placeholder="Dein Vorschlag" aria-label="Dein Namensvorschlag" autocomplete="off" autocapitalize="words" spellcheck="false">
+        <input class="warum" type="text" data-vorschlag-ok maxlength="90" placeholder="Warum? (wenn du magst)" aria-label="Warum dieser Name? (freiwillig)" autocomplete="off">
+        <button class="los" type="submit">Vorschlagen</button></form>
+      <p class="meldung" role="status"></p>
+      <p class="hinweis">Tippe auf die Namen, die dir gefallen. Je mehr Stimmen, desto größer.</p>
+      <div class="wolke"></div><p class="warumzeile" aria-live="polite"></p>
+      <button type="button" class="zu">schließen</button>`;
+    document.body.appendChild(box); document.body.appendChild(knopf);
+    knopf.onclick = () => { offen = !offen; merkeGesehen(); sicht(); if (offen) holen(); };
+    box.querySelector('.zu').onclick = () => { offen = false; merkeGesehen(); sicht(); };      // auch wer nur schließt, hat sie gesehen
+    box.querySelector('form').onsubmit = async e => {
+      e.preventDefault(); if (beschaeftigt) return;
+      const n = box.querySelector('input.name'), w = box.querySelector('input.warum'), name = n.value.replace(/\s+/g, ' ').trim();
+      if (!/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß' -]{1,13}[A-Za-zÄÖÜäöüß]$/.test(name)) return melde(NUR, true);
+      beschaeftigt = true; box.querySelector('.los').disabled = true; merkeGesehen();
+      const a = await ruf({ aktion: 'vorschlag', name: name, warum: w.value });
+      beschaeftigt = false; box.querySelector('.los').disabled = false;
+      if (a.ok) { const neu = a.namen.find(x => x.name.toLowerCase() === name.toLowerCase()); n.value = ''; w.value = ''; liste = a.namen; gewaehlt = neu ? neu.name : ''; malen();
+        melde(a.schonDa ? 'Den Namen hat schon jemand vorgeschlagen. Probier einen anderen!' : neu && neu.wartet ? 'Danke! Dein Vorschlag wartet auf Freigabe – dann sehen ihn alle.' : 'Den Namen gab es schon – deine Stimme zählt jetzt dafür.'); }
+      else melde(a.fehler === 'genug' ? 'Du hast schon sechs Namen vorgeschlagen – stimm jetzt ab!' : a.fehler === 'name' ? NUR : a.fehler === 'voll' ? 'Es warten schon sehr viele Vorschläge – stimm jetzt ab!' : a.fehler === 'pause' ? PAUSE : 'Das hat gerade nicht geklappt. Versuch es gleich noch einmal.', true);
+    };
+    box.querySelector('.wolke').onclick = e => {
+      const b = e.target.closest && e.target.closest('.nw'); if (!b) return;
+      const eintrag = (liste || []).find(x => x.name === b.dataset.n); if (!eintrag) return;
+      merkeGesehen(); gewaehlt = eintrag.name; melde('');
+      // gleich zeigen, dann den Server fragen. Schnelle Tipps laufen der Reihe nach; erst die letzte Antwort ersetzt die Liste.
+      const an = !eintrag.ich; eintrag.ich = an; eintrag.stimmen += an ? 1 : -1; malen();
+      offeneStimmen++;
+      kette = kette.then(() => ruf({ aktion: 'stimme', name: eintrag.name, an: an })).then(a => {
+        offeneStimmen = Math.max(0, offeneStimmen - 1);
+        if (a.ok) { if (!offeneStimmen) { liste = a.namen; malen(); } return; }
+        // nicht angekommen: die vorschnelle Anzeige zurücknehmen und es sagen
+        const x = (liste || []).find(y => y.name === eintrag.name);
+        if (x && x.ich === an) { x.ich = !an; x.stimmen += an ? -1 : 1; malen(); }
+        melde(a.fehler === 'pause' ? PAUSE : 'Deine Stimme ist gerade nicht angekommen. Versuch es gleich noch einmal.', true);
+        if (!offeneStimmen) holen();
+      }).catch(() => { offeneStimmen = 0; });      // was auch schiefgeht: Die Kette läuft weiter
+    };
+    window.addEventListener('resize', sicht);
+    // Tipp daneben schließt – aber nicht der Tipp auf einen Namen, dessen Knopf beim Neuzeichnen gerade ersetzt wurde
+    document.addEventListener('click', e => { if (offen && schmal() && document.contains(e.target) && !e.target.closest('.gim-namen') && !e.target.closest('.gim-nk')) { offen = false; merkeGesehen(); sicht(); } });
+  }
+  const NUR = 'Nur Buchstaben von a bis z (auch ä, ö, ü, ß), 3 bis 15 Zeichen.', PAUSE = 'Für heute ist hier Pause – morgen geht es weiter.';
+  function melde(text, fehl) { const m = box.querySelector('.meldung'); m.textContent = text || ''; m.classList.toggle('fehl', !!fehl); }
+  function malen() {
+    if (!box || !liste) return;
+    const st = liste.map(x => x.stimmen), min = Math.min.apply(null, st.concat([0])), max = Math.max.apply(null, st.concat([1]));
+    // Reihenfolge fürs Auge mischen (immer gleich je Name), damit nicht alle großen oben stehen
+    const wert = n => { let h = 7; for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973; return h; };
+    const wolke = box.querySelector('.wolke'), fokus = document.activeElement && wolke.contains(document.activeElement) ? document.activeElement.dataset.n : null;
+    wolke.innerHTML = liste.slice().sort((a, b) => wert(a.name) - wert(b.name)).map(x => {
+      const gr = Math.round(13 + 15 * (max > min ? (x.stimmen - min) / (max - min) : 0));
+      return `<button type="button" class="nw${x.ich ? ' ich' : ''}${x.wartet ? ' wartet' : ''}" data-n="${esc(x.name)}" style="font-size:${gr}px" aria-pressed="${x.ich ? 'true' : 'false'}" aria-label="${esc(x.name + ', ' + (x.wartet ? 'wartet auf Freigabe' : Number(x.stimmen) + (x.stimmen === 1 ? ' Stimme' : ' Stimmen')))}" title="${esc(x.wartet ? 'wartet auf Freigabe' : Number(x.stimmen) + (x.stimmen === 1 ? ' Stimme' : ' Stimmen'))}">${esc(x.name)}<sup aria-hidden="true">${x.wartet ? '⏳' : Number(x.stimmen)}</sup></button>`;
+    }).join('');
+    // Tastatur: der Fokus bleibt auf dem Namen, auf dem er war
+    if (fokus) { const b = Array.prototype.find.call(wolke.querySelectorAll('.nw'), x => x.dataset.n === fokus); if (b) b.focus({ preventScroll: true }); }
+    const g = liste.find(x => x.name === gewaehlt);
+    box.querySelector('.warumzeile').innerHTML = g ? `<b>${esc(g.name)}</b>${g.warum ? ' – ' + esc(g.warum) : ''}${g.wartet ? ' <i>(wartet auf Freigabe)</i>' : ''}` : '';
+  }
+  async function holen() {
+    const a = await ruf({ aktion: 'liste' });
+    if (!a.ok) { if (!liste) aus(); return false; }      // Server kennt die Umfrage (noch) nicht: nichts zeigen
+    if (!beschaeftigt && !offeneStimmen) { liste = a.namen; malen(); }
+    return true;
+  }
+  let aktiv = false, bereit = false;
+  function aus() { bereit = false; if (box) { box.classList.remove('an', 'offen'); knopf.classList.remove('an'); } }
+  function sicht() {
+    if (!box) return;
+    const zeigen = aktiv && bereit;
+    box.classList.toggle('an', zeigen); knopf.classList.toggle('an', zeigen);
+    box.classList.toggle('offen', zeigen && offen);
+    knopf.setAttribute('aria-expanded', offen ? 'true' : 'false');
+  }
+  // Nur im Startmenü, nicht während Startanimation, „Was ist neu?“ oder Namensfrage
+  function imMenue() {
+    const sichtbar = id => { const e = document.getElementById(id); return !!e && e.style.display !== 'none' && e.getClientRects().length > 0; };
+    return sichtbar('languageSelection') && !sichtbar('paukiStart') && !sichtbar('changelogSplash') && !sichtbar('nameSplash');
+  }
+  let gestartet = false;
+  async function abgleich() {
+    const soll = imMenue() && !document.hidden;
+    if (soll && !gestartet) {
+      gestartet = true; if (!box) bauen();
+      bereit = await holen();
+      if (bereit && !gesehen() && schmal()) { offen = true; }      // beim allerersten Mal klappt die Umfrage am Handy von selbst auf
+      clearInterval(uhr); uhr = setInterval(() => { if (aktiv && bereit && !document.hidden && (!schmal() || offen)) holen(); }, 45000);
+    }
+    if (soll !== aktiv) { aktiv = soll; if (!aktiv) offen = false; sicht(); if (aktiv && bereit) holen(); }
+    else if (aktiv) sicht();
+  }
+  const los = () => { abgleich(); setInterval(abgleich, 600); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', los); else los();
+  window.PaukiNamen = { holen: holen, stand: () => ({ aktiv: aktiv, bereit: bereit, offen: offen, namen: liste }) };
+})();
