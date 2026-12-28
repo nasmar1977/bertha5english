@@ -319,6 +319,9 @@ section.sek .tile.done::after{content:"⭐";position:absolute;top:-9px;right:-6p
 section.sek .tile .tag{background:var(--sb);color:var(--st)}
 section.sek .tile.done .tag,section.sek .tile.next .tag{background:var(--paper)}
 .tempo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.player{display:grid;gap:10px}
+.welle{display:block;width:100%;height:64px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer;touch-action:none}
+.player .btn.ghost{padding:10px 12px}
 @media print{.himmel{display:none}}
 /* hier stehen zwei Knöpfe neben der Eule: schmal nur die Eule, sonst bräche die Leiste um */
 @media (max-width:420px){a.pauki .pk-w{display:none}}
@@ -1033,11 +1036,87 @@ window.addEventListener('pagehide', stimmeStopp);
 
 // Abspieler: Knopf, Zähler, Hinweis. z: Zustand mit { n: wie oft gehört, laeuft }, text: Hörtext
 let spielerZeichnen = () => { };
+// ---------- Player für die Aufnahmen: Wellenform, Springen, Pause ----------
+const mmss = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+// Wellenform: die Datei einmal laden und entschlüsseln, daraus 120 Ausschläge. Klappt das nicht (alter Browser, file://),
+// bleibt ein schlichter Balken – springen kann man trotzdem.
+function welleLaden(t, url) {
+  if (t.welle !== undefined) return;
+  t.welle = null;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !window.fetch) return;
+  fetch(url).then(a => a.ok ? a.arrayBuffer() : Promise.reject()).then(buf => new Promise((gut, schlecht) => {
+    const ac = new AC(), fertig = d => { try { ac.close(); } catch (e) { } gut(d); };
+    const p = ac.decodeAudioData(buf, fertig, schlecht);      // ältere Safari kennen nur die Fassung mit Rückrufen
+    if (p && p.catch) p.catch(schlecht);
+  })).then(d => {
+    const k = d.getChannelData(0), n = 120, schritt = Math.floor(k.length / n) || 1, w = [];
+    for (let i = 0; i < n; i++) { let m = 0; for (let j = i * schritt, e = Math.min(k.length, j + schritt); j < e; j += 8) { const v = Math.abs(k[j]); if (v > m) m = v; } w.push(m); }
+    const max = Math.max.apply(null, w) || 1;
+    t.welle = w.map(v => Math.max(0.06, v / max)); welleMalen(t);
+  }).catch(() => { });
+}
+function welleMalen(t) {
+  const cv = $('#welle'), el = t.el; if (!cv || cv._ton !== t) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = cv.clientHeight; if (!W) return;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+  const g = cv.getContext('2d'), stil = getComputedStyle(document.documentElement), an = stil.getPropertyValue('--acc').trim() || '#2c6b5a', aus = stil.getPropertyValue('--line').trim() || '#ccc';
+  const dauer = isFinite(el.duration) && el.duration > 0 ? el.duration : 0, teil = dauer ? Math.min(1, el.currentTime / dauer) : 0;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+  if (t.welle) {
+    const n = t.welle.length, b = W / n;
+    for (let i = 0; i < n; i++) { const h = Math.max(2, t.welle[i] * (Hh - 6)); g.fillStyle = (i + 0.5) / n <= teil ? an : aus; g.fillRect(i * b + b * 0.15, (Hh - h) / 2, Math.max(1, b * 0.7), h); }
+  } else { g.fillStyle = aus; g.fillRect(0, Hh / 2 - 4, W, 8); g.fillStyle = an; g.fillRect(0, Hh / 2 - 4, W * teil, 8); }
+  g.fillStyle = an; g.fillRect(Math.min(W - 2, W * teil), 0, 2, Hh);      // Abspielmarke
+  const z = $('#zeit'); if (z) z.textContent = mmss(el.currentTime) + ' / ' + (dauer ? mmss(dauer) : '–:––');
+  cv.setAttribute('aria-valuenow', String(Math.round(el.currentTime))); cv.setAttribute('aria-valuemax', String(Math.round(dauer)));
+}
+function playerZeichnen(host, text, z, merk, t) {
+  const el = t.el, tempo = () => TONTEMPO[S.tempo] || 1;
+  host.innerHTML = `<div class="player"><div class="row"><button class="btn gross" id="spiel" type="button">${z.laeuft ? '⏸ Pause' : el.currentTime > 0.3 && !el.ended ? '▶ Weiter' : z.n ? '▶ Noch einmal hören' : '▶ Anhören'}</button>
+      <button class="btn ghost" id="zur5" type="button" aria-label="5 Sekunden zurück">⏪ 5 s</button><button class="btn ghost" id="vor5" type="button" aria-label="5 Sekunden vor">5 s ⏩</button><button class="btn ghost" id="anfang" type="button" aria-label="Von vorn">⏮</button></div>
+    <canvas id="welle" class="welle" role="slider" tabindex="0" aria-label="Stelle in der Aufnahme" aria-valuemin="0"></canvas>
+    <div class="row" style="justify-content:space-between"><span class="small muted" id="zeit"></span><span class="small muted">${z.laeuft ? 'läuft …' : z.n ? `${z.n}× ganz gehört` : 'noch nicht gehört'}</span></div>
+    <div class="tempo"><span>Tempo:</span><span class="seg">${Object.keys(TONTEMPO).map(k => `<button type="button" data-tempo="${k}" class="${S.tempo === k ? 'on' : ''}">${k}</button>`).join('')}</span></div>
+    <p class="small muted">In der Arbeit hörst du den Text meistens zweimal. Lies zuerst die Fragen. Tippe in die Welle, um zu einer Stelle zu springen.</p></div>`;
+  const cv = $('#welle', host); cv._ton = t;
+  welleLaden(t, el.currentSrc || el.src); welleMalen(t);
+  const ende = ok => { z.laeuft = false; t.weg = null; if (ok) { z.n++; merk(); } spielerZeichnen(); };
+  el.onended = () => ende(true);
+  el.ontimeupdate = () => welleMalen(t);
+  // während es läuft, die Marke flüssig mitführen (timeupdate kommt nur etwa viermal je Sekunde)
+  const lauf = () => { if (!cv.isConnected || !z.laeuft) return; welleMalen(t); requestAnimationFrame(lauf); };
+  if (z.laeuft) requestAnimationFrame(lauf);
+  const springe = sek => { const d = isFinite(el.duration) ? el.duration : 0; try { el.currentTime = Math.max(0, Math.min(d ? d - 0.05 : 1e6, sek)); } catch (e) { } welleMalen(t); if (window.Gimmicks) window.Gimmicks.aktiv(); };
+  $('#spiel', host).onclick = () => {
+    if (doppeltipp(host)) return;
+    if (z.laeuft) { el.pause(); z.laeuft = false; return spielerZeichnen(); }      // Pause: die Stelle bleibt
+    if (window.Gimmicks) window.Gimmicks.aktiv();
+    stimmeStopp(); t.weg = () => ende(false);
+    try { if (el.ended || (isFinite(el.duration) && el.currentTime >= el.duration - 0.1)) el.currentTime = 0; el.defaultPlaybackRate = tempo(); el.playbackRate = tempo(); } catch (e) { }
+    z.laeuft = true;
+    const p = el.play();      // lässt sich die Aufnahme doch nicht spielen: Geräte-Stimme. Ein Abbruch durch Pause zählt nicht dazu.
+    if (p && p.catch) p.catch(e => { if (e && e.name === 'AbortError') return; t.ok = false; t.weg = null; z.laeuft = false; spielerZeichnen(); });
+    spielerZeichnen();
+  };
+  $('#zur5', host).onclick = () => springe(el.currentTime - 5); $('#vor5', host).onclick = () => springe(el.currentTime + 5);
+  $('#anfang', host).onclick = () => { springe(0); if (!z.laeuft) spielerZeichnen(); };
+  // in die Welle tippen oder ziehen
+  const zu = e => { const r = cv.getBoundingClientRect(), d = isFinite(el.duration) ? el.duration : 0; if (d && r.width) springe((e.clientX - r.left) / r.width * d); };
+  let zieht = false;
+  cv.onpointerdown = e => { zieht = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { } zu(e); };
+  cv.onpointermove = e => { if (zieht) zu(e); };
+  cv.onpointerup = cv.onpointercancel = () => { if (zieht) { zieht = false; if (!z.laeuft) spielerZeichnen(); } };
+  cv.onkeydown = e => { if (e.key === 'ArrowLeft') { springe(el.currentTime - 5); e.preventDefault(); } else if (e.key === 'ArrowRight') { springe(el.currentTime + 5); e.preventDefault(); } };
+  $$('[data-tempo]', host).forEach(b => b.onclick = () => { S.tempo = b.dataset.tempo; save(); try { el.defaultPlaybackRate = tempo(); el.playbackRate = tempo(); } catch (e) { } spielerZeichnen(); });
+}
+window.addEventListener('resize', () => { for (const k in TON) welleMalen(TON[k]); });
 function spieler(host, text, z, merk) {
   const t = ton(text.k);
   spielerZeichnen = () => {
     if (!host.isConnected) return;
     const aufnahme = t.ok === true, wartet = t.ok === null, da = aufnahme || wartet || stimmen().length > 0;
+    if (aufnahme) return playerZeichnen(host, text, z, merk, t);
     host.innerHTML = da ? `<div class="row"><button class="btn gross" id="spiel" type="button" ${wartet ? 'disabled' : ''}>${wartet ? '… einen Moment' : z.laeuft ? '■ Stopp' : z.n ? '▶ Noch einmal hören' : '▶ Anhören'}</button><span class="small muted">${z.laeuft ? 'läuft …' : z.n ? `${z.n}× gehört` : 'noch nicht gehört'}</span></div>
         <div class="tempo"><span>Tempo:</span><span class="seg">${Object.keys(TEMPO).map(k => `<button type="button" data-tempo="${k}" class="${S.tempo === k ? 'on' : ''}" ${z.laeuft ? 'disabled' : ''}>${k}</button>`).join('')}</span></div>
         <p class="small muted">In der Arbeit hörst du den Text meistens zweimal. Lies zuerst die Fragen.${aufnahme || wartet ? '' : ' Für diesen Text gibt es noch keine Aufnahme – es liest die Stimme deines Geräts.'}</p>`
@@ -1047,15 +1126,7 @@ function spieler(host, text, z, merk) {
       if (z.laeuft) { stimmeStopp(); z.laeuft = false; return spielerZeichnen(); }
       if (window.Gimmicks) window.Gimmicks.aktiv();
       const fertig = ok => { z.laeuft = false; if (ok) { z.n++; merk(); } spielerZeichnen(); };
-      if (t.ok === true) {
-        stimmeStopp();
-        const el = t.el, tempo = TONTEMPO[S.tempo] || 1; el.onended = () => { t.weg = null; fertig(true); };
-        t.weg = () => fertig(false);
-        try { el.currentTime = 0; el.defaultPlaybackRate = tempo; el.playbackRate = tempo; } catch (e) { }
-        z.laeuft = true;
-        const p = el.play();      // lässt sich die Aufnahme doch nicht spielen: Geräte-Stimme. Ein Abbruch durch Stopp zählt nicht dazu.
-        if (p && p.catch) p.catch(e => { if (e && e.name === 'AbortError') return; t.ok = false; t.weg = null; z.laeuft = false; spielerZeichnen(); });
-      } else z.laeuft = vorlesen(text.z, fertig, text.st);
+      z.laeuft = vorlesen(text.z, fertig, text.st);
       spielerZeichnen();
     };
     $$('[data-tempo]', host).forEach(b => b.onclick = () => { S.tempo = b.dataset.tempo; save(); spielerZeichnen(); });
@@ -1072,7 +1143,7 @@ function fragenHtml(text, a, fertig, name) {
   return `${gast ? `<p class="q">Who is going to come? Tick ✓, ✗ or ?.</p>` : ''}<ol class="fragen">${text.f.map((f, i) => { const reihe = f.o.map((o, j) => j);
     return `<li><p class="q">${esc(f.q)}</p><div class="opts ${f.o === GAST ? '' : 'liste'}">${reihe.map(j => `<button class="opt ${a[i] === j ? 'sel' : ''} ${fertig ? (j === f.ok ? (a[i] === j ? 'ok' : 'fehlt') : a[i] === j ? 'no' : '') : ''}" type="button" data-${name}="${i}:${j}" ${fertig ? 'disabled' : ''}>${f.o === GAST ? esc(f.o[j]) : `<b>${'ABC'[j]}</b>&nbsp; ${esc(f.o[j])}`}</button>`).join('')}</div>${fertig ? `<p class="small muted">Im Text: „${esc(f.b)}“</p>` : ''}</li>`; }).join('')}</ol>`;
 }
-function startHoer(k) { const t = HOEREN.find(h => h.k === k); H = { t, a: t.f.map(() => null), n: 0, laeuft: false, fertig: false, zeig: false }; go('hoer'); }
+function startHoer(k) { const t = HOEREN.find(h => h.k === k); if (TON[k] && TON[k].el) { try { TON[k].el.currentTime = 0; } catch (e) { } } H = { t, a: t.f.map(() => null), n: 0, laeuft: false, fertig: false, zeig: false }; go('hoer'); }
 function renderHoer() {
   const t = H.t, offen = H.a.filter(x => x === null).length, gut = t.f.filter((f, i) => H.a[i] === f.ok).length;
   app.innerHTML = `<header class="top"><div class="eyebrow">Listening</div><h1>${esc(t.titel)}</h1><p class="muted">${esc(t.vor)}</p></header>

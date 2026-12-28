@@ -457,6 +457,15 @@ Live: [https://nasmar1977.github.io/bertha5english/](https://nasmar1977.github.i
 
 ## 📝 Changelog
 
+### Version 2.60.3 (28.12.2026)
+- **Player für die Aufnahmen** (`englisch-arbeit.html`, `playerZeichnen`, `welleLaden`, `welleMalen`): Wellenform auf
+  einem Canvas (120 Ausschläge, einmal je Datei per `fetch` + `decodeAudioData` berechnet; klappt das nicht, bleibt ein
+  schlichter Balken), Abspielmarke, Zeit, Pause mit Weiterhören an derselben Stelle, ⏪ / ⏩ 5 s, ⏮ von vorn, Tippen
+  und Ziehen in der Welle, Pfeiltasten. Das Tempo lässt sich jetzt auch während des Abspielens umschalten. „Ganz
+  gehört“ zählt weiterhin erst, wenn die Aufnahme bis zum Ende lief. Die Geräte-Stimme behält den einfachen Abspieler.
+  Getestet mit einer WAV-Attrappe über einen lokalen Server mit Teilabrufen; die echten AAC-Dateien spielt der
+  Test-Browser hier nicht – auf dem iPad gegenprüfen.
+
 ### Version 2.60.2 (27.12.2026)
 - **Aufnahmen der vier Hörtexte** in `audio/ka2-*.m4a` (AAC, je rund eine Minute, zusammen 1,8 MB), vom User am Mac mit
   `tools/hoertexte-aufnehmen.py` erzeugt (Stimmen laut Absprache: Stephanie, Jamie, Daniel, Serena). Der Abspieler nimmt
